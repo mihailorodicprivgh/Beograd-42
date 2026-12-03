@@ -48,6 +48,8 @@ namespace Beograd42.Gameplay
             }
             lastDistance = session.Distance;
             Energy = MaxEnergy;
+            // sprint (Shift) ubrzava trkaca dok ima energije
+            session.AddSpeedSource(() => IsSprinting && Difficulty != null ? Difficulty.sprintSpeedMultiplier : 1f);
             ApplyState();
             EnergyChanged?.Invoke(Normalized);
         }
@@ -56,8 +58,7 @@ namespace Beograd42.Gameplay
         {
             if (Difficulty == null) return;
             bool running = session.IsRunning && !session.IsFinished;
-            var kb = Keyboard.current;
-            IsSprinting = running && kb != null && kb[sprintKey].isPressed && !IsExhausted;
+            IsSprinting = running && GameInput.IsHeld(sprintKey) && !IsExhausted;
 
             // trosak: predjeni metri * cena po metru, skuplje dok se sprintuje
             float drain = 0f;

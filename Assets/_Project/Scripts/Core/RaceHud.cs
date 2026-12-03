@@ -1,0 +1,302 @@
+using Beograd42.Gameplay;
+using Beograd42.Runner;
+using Beograd42.Track;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Beograd42.Core
+{
+    /// <summary>
+    /// HUD trke (srpski, latinica). Gradi se iz koda pri pokretanju (Canvas + Text/Image), bez prefaba.
+    /// Observer: slusa RaceSession (km, cilj), EnergySystem (energija), SkillCheckDirector/SkillCheck (prompt, ishod)
+    /// i ne zavisi od toga ko ih pokrece. Takodje vodi odbrojavanje pre starta (3, 2, 1, KRENI!).
+    /// </summary>
+    public class RaceHud : MonoBehaviour
+    {
+        public RunnerController runner;
+        public EnergySystem energy;
+        public SkillCheckDirector director;
+        public TrackSpawner track;
+        public ObstacleSpawner obstacles;
+        [Tooltip("Trajanje odbrojavanja pre starta (s)")]
+        public float countdown = 3f;
+
+        private static readonly Color Panel = new(0.05f, 0.06f, 0.09f, 0.72f);
+        private static readonly Color RaceBlue = new(0.16f, 0.55f, 0.95f);
+        private static readonly Color Good = new(0.98f, 0.80f, 0.15f);
+        private static readonly Color Perfect = new(0.30f, 0.95f, 0.40f);
+
+        private RaceSession session;
+        private Font font;
+        private Text kmText, timeText, sectionText, energyLabel, centerText, promptText, resultText, lessonText, toastText, hintText;
+        private Image energyFill, progressFill, skillGood, skillPerfect, skillPointer, mashFill;
+        private RectTransform skillPanel, lessonPanel, finishPanel;
+        private Text finishText;
+        private float countdownLeft, resultTimer, lessonTimer, toastTimer, nextExhaustToast;
+        private Obstacle shownHit;
+        private SkillCheck shown;
+
+        private void Start()
+        {
+            session = RaceSession.Current;
+            font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            Build();
+            countdownLeft = countdown;
+
+            // Observer: dogadjaji iz sesije, energije i skill check-ova
+            session.OnKmPassed += km => { if (km % 5 == 0 || km == 1) Toast($"{km}. kilometar!"); };
+            session.OnRaceFinished += ShowFinish;
+            // energija "skace" oko nule (mala regeneracija), pa poruka ide najvise jednom u 15 s
+            if (energy != null) energy.Exhausted += () =>
+            {
+                if (Time.time < nextExhaustToast) return;
+                nextExhaustToast = Time.time + 15f;
+                Toast("Nemaš snage... hodaš! Uzmi vodu.");
+            };
+            if (director != null)
+            {
+                director.CheckStarted += c => shown = c;
+                foreach (var c in new SkillCheck[] { director.water, director.highFive, director.wall, director.finishStorm })
+                    if (c != null) c.Completed += ok => ShowResult(c.LastResult);
+            }
+        }
+
+        private void Update()
+        {
+            UpdateCountdown();
+            var ts = System.TimeSpan.FromSeconds(session.DisplayedTime);
+            kmText.text = $"{session.DisplayedKm:0.0} km <size=26>/ {session.Difficulty.raceLengthKm:0.#}</size>";
+            timeText.text = $"{(int)ts.TotalHours}:{ts.Minutes:00}:{ts.Seconds:00}";
+            var seg = track != null ? track.SegmentAt(session.Distance) : null;
+            sectionText.text = seg?.section ?? "";
+            progressFill.fillAmount = session.Progress;
+
+            if (energy != null)
+            {
+                float e = energy.Normalized;
+                energyFill.fillAmount = e;
+                energyFill.color = e < 0.15f ? new Color(0.95f, 0.25f, 0.2f) : e < 0.35f ? Good : new Color(0.35f, 0.85f, 0.35f);
+                energyLabel.text = energy.IsSprinting ? "ENERGIJA  <color=#ffd23f>SPRINT!</color>" : "ENERGIJA";
+            }
+
+            UpdateSkill();
+            UpdateLesson();
+            Fade(resultText, ref resultTimer);
+            Fade(toastText, ref toastTimer);
+        }
+
+        private void UpdateCountdown()
+        {
+            if (session.IsRunning || session.IsFinished)
+            {
+                if (countdownLeft > -1f) { countdownLeft -= Time.deltaTime; centerText.text = countdownLeft > -1f ? "KRENI!" : ""; }
+                if (countdownLeft <= -1f) hintText.enabled = false;
+                return;
+            }
+            countdownLeft -= Time.deltaTime;
+            centerText.text = Mathf.CeilToInt(Mathf.Max(countdownLeft, 0.01f)).ToString();
+            if (countdownLeft <= 0f) { countdownLeft = 0f; session.StartRace(); }
+        }
+
+        private void UpdateSkill()
+        {
+            bool on = shown != null && shown.IsActive;
+            skillPanel.gameObject.SetActive(on);
+            if (!on) return;
+            promptText.text = shown.Prompt;
+            bool timing = shown is TimingSkillCheck;
+            skillGood.enabled = skillPerfect.enabled = skillPointer.enabled = timing;
+            mashFill.enabled = !timing;
+            if (shown is TimingSkillCheck t)
+            {
+                PlaceZone(skillGood.rectTransform, t.ZoneCenter, t.GoodWidth);
+                PlaceZone(skillPerfect.rectTransform, t.ZoneCenter, t.PerfectWidth);
+                PlaceZone(skillPointer.rectTransform, t.Pointer, 0.008f);
+            }
+            else mashFill.fillAmount = shown.MashProgress;
+        }
+
+        private void UpdateLesson()
+        {
+            if (runner != null && runner.LastHit != shownHit)
+            {
+                shownHit = runner.LastHit;
+                if (shownHit != null && !string.IsNullOrEmpty(shownHit.lesson))
+                {
+                    lessonText.text = shownHit.lesson;
+                    lessonTimer = 3.5f;
+                }
+            }
+            lessonTimer -= Time.deltaTime;
+            lessonPanel.gameObject.SetActive(lessonTimer > 0f);
+        }
+
+        private void ShowResult(SkillResult r)
+        {
+            (resultText.text, resultText.color) = r switch
+            {
+                SkillResult.Perfect => ("SAVRŠENO!", Perfect),
+                SkillResult.Good => ("DOBRO!", Good),
+                _ => ("PROMAŠAJ", new Color(0.95f, 0.3f, 0.25f)),
+            };
+            resultTimer = 1.4f;
+        }
+
+        private void Toast(string msg)
+        {
+            toastText.text = msg;
+            toastTimer = 2.5f;
+        }
+
+        private void ShowFinish()
+        {
+            var ts = System.TimeSpan.FromSeconds(session.DisplayedTime);
+            int hits = obstacles != null ? obstacles.HitCount : 0;
+            finishText.text = $"CILJ!\n<size=40>{session.Difficulty.displayName}  •  {(int)ts.TotalHours}:{ts.Minutes:00}:{ts.Seconds:00}</size>\n" +
+                              $"<size=28>Sudara sa preprekama: {hits}</size>";
+            finishPanel.gameObject.SetActive(true);
+        }
+
+        private static void Fade(Text t, ref float timer)
+        {
+            timer -= Time.deltaTime;
+            var c = t.color;
+            c.a = Mathf.Clamp01(timer / 0.4f);
+            t.color = c;
+        }
+
+        private static void PlaceZone(RectTransform rt, float center, float width)
+        {
+            rt.anchorMin = new Vector2(Mathf.Clamp01(center - width * 0.5f), 0f);
+            rt.anchorMax = new Vector2(Mathf.Clamp01(center + width * 0.5f), 1f);
+            rt.offsetMin = rt.offsetMax = Vector2.zero;
+        }
+
+        // ---------- gradnja UI-a ----------
+        private void Build()
+        {
+            var canvasGo = new GameObject("HUD", typeof(Canvas), typeof(CanvasScaler));
+            canvasGo.transform.SetParent(transform, false);
+            // Screen Space - Camera: HUD se crta kroz kameru igre (vidi se i na snimcima iz DevFrameCapture)
+            var canvas = canvasGo.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceCamera;
+            canvas.worldCamera = Camera.main;
+            canvas.planeDistance = 0.5f;
+            var scaler = canvasGo.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920, 1080);
+            scaler.matchWidthOrHeight = 0.5f;
+            var root = canvasGo.transform;
+
+            // gore levo: km i vreme
+            var info = Box(root, "Info", new Vector2(0, 1), new Vector2(24, -24), new Vector2(380, 130), Panel);
+            kmText = Label(info, "Km", 50, TextAnchor.UpperLeft, new Vector2(18, -8), new Vector2(360, 64));
+            timeText = Label(info, "Time", 34, TextAnchor.UpperLeft, new Vector2(18, -72), new Vector2(360, 48));
+            timeText.color = new Color(0.85f, 0.9f, 1f);
+
+            // gore sredina: deonica i napredak trke
+            var sec = Box(root, "Section", new Vector2(0.5f, 1), new Vector2(0, -24), new Vector2(620, 74), Panel);
+            sectionText = Label(sec, "SectionText", 30, TextAnchor.UpperCenter, new Vector2(0, -6), new Vector2(600, 40), center: true);
+            var bar = Box(sec, "Progress", new Vector2(0.5f, 1), new Vector2(0, -50), new Vector2(560, 12), new Color(1, 1, 1, 0.18f));
+            progressFill = Fill(bar, RaceBlue);
+
+            // dole levo: energija
+            var en = Box(root, "Energy", new Vector2(0, 0), new Vector2(24, 24), new Vector2(460, 84), Panel, pivotBottom: true);
+            energyLabel = Label(en, "EnergyLabel", 26, TextAnchor.UpperLeft, new Vector2(16, -6), new Vector2(430, 34));
+            var ebar = Box(en, "EnergyBar", new Vector2(0, 1), new Vector2(16, -44), new Vector2(428, 26), new Color(1, 1, 1, 0.15f));
+            energyFill = Fill(ebar, Perfect);
+
+            // kontrole (nestaju posle starta)
+            hintText = Label(root, "Hint", 26, TextAnchor.LowerCenter, new Vector2(0, 40), new Vector2(1400, 40), center: true, anchor: new Vector2(0.5f, 0));
+            hintText.text = "A / D – traka     W – skok     Shift – sprint     E – voda i petak";
+
+            // sredina: odbrojavanje i kratke poruke
+            centerText = Label(root, "Center", 150, TextAnchor.MiddleCenter, new Vector2(0, 120), new Vector2(800, 200), center: true, anchor: new Vector2(0.5f, 0.5f));
+            toastText = Label(root, "Toast", 40, TextAnchor.MiddleCenter, new Vector2(0, 390), new Vector2(1200, 60), center: true, anchor: new Vector2(0.5f, 0.5f));
+            toastText.color = new Color(1, 1, 1, 0);
+
+            // skill check: tekst + skala (zone i pokazivac) ili traka koja se puni
+            skillPanel = Box(root, "Skill", new Vector2(0.5f, 0.5f), new Vector2(0, 200), new Vector2(760, 130), Panel);
+            promptText = Label(skillPanel, "Prompt", 32, TextAnchor.UpperCenter, new Vector2(0, -10), new Vector2(740, 44), center: true);
+            var sbar = Box(skillPanel, "Bar", new Vector2(0.5f, 1), new Vector2(0, -66), new Vector2(680, 40), new Color(1, 1, 1, 0.15f));
+            skillGood = Child(sbar, "Good", Good);
+            skillPerfect = Child(sbar, "Perfect", Perfect);
+            skillPointer = Child(sbar, "Pointer", Color.white);
+            mashFill = Fill(sbar, RaceBlue);
+            skillPanel.gameObject.SetActive(false);
+            resultText = Label(root, "Result", 64, TextAnchor.MiddleCenter, new Vector2(0, 95), new Vector2(900, 90), center: true, anchor: new Vector2(0.5f, 0.5f));
+            resultText.color = new Color(1, 1, 1, 0);
+
+            // "pouka" o prljavim ulicama
+            lessonPanel = Box(root, "Lesson", new Vector2(0.5f, 0), new Vector2(0, 150), new Vector2(900, 70), new Color(0.45f, 0.08f, 0.06f, 0.85f), pivotBottom: true);
+            lessonText = Label(lessonPanel, "LessonText", 32, TextAnchor.MiddleCenter, Vector2.zero, new Vector2(880, 70), center: true, anchor: new Vector2(0.5f, 0.5f));
+            lessonPanel.gameObject.SetActive(false);
+
+            // cilj
+            finishPanel = Box(root, "Finish", new Vector2(0.5f, 0.5f), new Vector2(0, 60), new Vector2(900, 300), Panel);
+            finishText = Label(finishPanel, "FinishText", 110, TextAnchor.MiddleCenter, Vector2.zero, new Vector2(880, 290), center: true, anchor: new Vector2(0.5f, 0.5f));
+            finishText.color = Good;
+            finishPanel.gameObject.SetActive(false);
+        }
+
+        private static RectTransform Box(Transform parent, string name, Vector2 anchor, Vector2 pos, Vector2 size, Color color, bool pivotBottom = false)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image));
+            var rt = (RectTransform)go.transform;
+            rt.SetParent(parent, false);
+            rt.anchorMin = rt.anchorMax = anchor;
+            rt.pivot = new Vector2(anchor.x, pivotBottom ? 0f : anchor.y == 0.5f ? 0.5f : 1f);
+            rt.anchoredPosition = pos;
+            rt.sizeDelta = size;
+            go.GetComponent<Image>().color = color;
+            return rt;
+        }
+
+        private static Image Fill(RectTransform parent, Color color)
+        {
+            var img = Child(parent, "Fill", color);
+            img.sprite = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 4, 4), Vector2.zero);
+            img.type = Image.Type.Filled;
+            img.fillMethod = Image.FillMethod.Horizontal;
+            img.fillAmount = 0f;
+            return img;
+        }
+
+        private static Image Child(RectTransform parent, string name, Color color)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image));
+            var rt = (RectTransform)go.transform;
+            rt.SetParent(parent, false);
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = rt.offsetMax = Vector2.zero;
+            var img = go.GetComponent<Image>();
+            img.color = color;
+            return img;
+        }
+
+        private Text Label(Transform parent, string name, int size, TextAnchor align, Vector2 pos, Vector2 box,
+            bool center = false, Vector2? anchor = null)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Text), typeof(Outline));
+            var rt = (RectTransform)go.transform;
+            rt.SetParent(parent, false);
+            var a = anchor ?? (center ? new Vector2(0.5f, 1f) : new Vector2(0f, 1f));
+            rt.anchorMin = rt.anchorMax = a;
+            rt.pivot = new Vector2(a.x, a.y == 0.5f ? 0.5f : a.y);
+            rt.anchoredPosition = pos;
+            rt.sizeDelta = box;
+            var t = go.GetComponent<Text>();
+            t.font = font;
+            t.fontSize = size;
+            t.fontStyle = FontStyle.Bold;
+            t.alignment = align;
+            t.color = Color.white;
+            t.supportRichText = true;
+            t.horizontalOverflow = HorizontalWrapMode.Overflow;
+            t.verticalOverflow = VerticalWrapMode.Overflow;
+            go.GetComponent<Outline>().effectColor = new Color(0, 0, 0, 0.8f);
+            return t;
+        }
+    }
+}

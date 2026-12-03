@@ -16,13 +16,13 @@ namespace Beograd42.Gameplay
 
         protected override string PromptText => "Sprint do cilja! Brzo pritiskaj Space!";
         protected override float WindowSeconds => 3.5f;
+        public override float MashProgress => Difficulty != null ? (float)presses / Difficulty.finishStormPressesRequired : 0f;
 
         protected override void OnPrepare() => presses = 0;
 
         protected override bool EvaluateInput()
         {
-            var kb = Keyboard.current;
-            if (kb != null && kb.spaceKey.wasPressedThisFrame) presses++;
+            if (Core.GameInput.WasPressed(Key.Space)) presses++;
             return Difficulty != null && presses >= Difficulty.finishStormPressesRequired;
         }
 

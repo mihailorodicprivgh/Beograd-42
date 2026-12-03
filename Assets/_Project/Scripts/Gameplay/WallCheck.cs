@@ -1,4 +1,4 @@
-using Beograd42.Config;
+using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace Beograd42.Gameplay
@@ -9,15 +9,18 @@ namespace Beograd42.Gameplay
     /// </summary>
     public class WallCheck : SkillCheck
     {
-        [UnityEngine.Tooltip("Zid postoji samo posle ovoliko kilometara")]
+        [Tooltip("Zid postoji samo posle ovoliko kilometara")]
         public float minKm = 30f;
 
         private int presses;
         private int lastKey; // 0 = nijedan, 1 = A, 2 = D
 
         protected override string PromptText => "Zid! Brzo naizmenično pritiskaj A i D!";
+        public override float MashProgress => Difficulty != null ? (float)presses / Difficulty.wallPressesRequired : 0f;
         protected override float WindowSeconds => 3f;
-        protected override bool IsAvailable => Difficulty != null && session != null && session.DisplayedKm >= minKm;
+        // u maratonu posle 30 km; u kracim trkama na 70% staze (da i one imaju "zid")
+        protected override bool IsAvailable => Difficulty != null && session != null &&
+                                               session.DisplayedKm >= Mathf.Min(minKm, Difficulty.raceLengthKm * 0.7f);
 
         protected override void OnPrepare()
         {
@@ -27,11 +30,9 @@ namespace Beograd42.Gameplay
 
         protected override bool EvaluateInput()
         {
-            var kb = Keyboard.current;
-            if (kb == null) return false;
             // racuna se samo promena tastera - naizmenicno A, D, A, D...
-            if (kb.aKey.wasPressedThisFrame && lastKey != 1) { lastKey = 1; presses++; }
-            else if (kb.dKey.wasPressedThisFrame && lastKey != 2) { lastKey = 2; presses++; }
+            if (Core.GameInput.WasPressed(Key.A) && lastKey != 1) { lastKey = 1; presses++; }
+            else if (Core.GameInput.WasPressed(Key.D) && lastKey != 2) { lastKey = 2; presses++; }
             return Difficulty != null && presses >= Difficulty.wallPressesRequired;
         }
 

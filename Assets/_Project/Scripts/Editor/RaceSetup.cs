@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using Beograd42.Config;
 using Beograd42.Core;
+using Beograd42.Gameplay;
 using Beograd42.Runner;
 using Beograd42.Track;
 using UnityEditor;
@@ -125,13 +126,54 @@ namespace Beograd42.EditorTools
             camGo.AddComponent<CameraFollow>().target = runnerGo.transform;
             camGo.transform.position = new Vector3(0, 3.4f, -6.5f);
 
-            var hud = new GameObject("DebugHud").AddComponent<RaceDebugHud>();
-            hud.runner = runner;
-            hud.obstacles = obstacles;
+            WireGameplay(runner, track, obstacles);
 
             EditorSceneManager.SaveScene(scene, RaceScene);
             AddToBuildSettings(RaceScene);
             return $"Race scena: {catalog.entries.Count} modela u katalogu";
+        }
+
+        /// <summary>
+        /// Energija, skill check-ovi (voda, petak, zid, finis) sa rezijom i HUD na srpskom.
+        /// Moze se pozvati vise puta: stari DebugHud/Gameplay/Hud objekti se brisu.
+        /// </summary>
+        public static string WireGameplay(RunnerController runner, TrackSpawner track, ObstacleSpawner obstacles)
+        {
+            foreach (var n in new[] { "DebugHud", "Gameplay", "Hud" })
+            {
+                var old = GameObject.Find(n);
+                if (old != null) Object.DestroyImmediate(old);
+            }
+            var gp = new GameObject("Gameplay");
+            var energy = gp.AddComponent<EnergySystem>();
+            var director = gp.AddComponent<SkillCheckDirector>();
+            director.runner = runner;
+            director.track = track;
+            director.energy = energy;
+            director.water = gp.AddComponent<WaterCheck>();
+            director.highFive = gp.AddComponent<HighFiveCheck>();
+            director.wall = gp.AddComponent<WallCheck>();
+            director.finishStorm = gp.AddComponent<FinishStormCheck>();
+            director.finishStormStart = obstacles != null ? obstacles.finishStormStart : 0.94f;
+
+            var hud = new GameObject("Hud").AddComponent<RaceHud>();
+            hud.runner = runner;
+            hud.energy = energy;
+            hud.director = director;
+            hud.track = track;
+            hud.obstacles = obstacles;
+            return "gameplay + HUD povezani";
+        }
+
+        /// <summary>Doda energiju, skill check-ove i HUD u postojecu Race scenu i sacuva je.</summary>
+        [MenuItem("Beograd42/Povezi gameplay i HUD u Race sceni")]
+        public static string WireRaceScene()
+        {
+            var scene = EditorSceneManager.OpenScene(RaceScene);
+            var r = WireGameplay(Object.FindFirstObjectByType<RunnerController>(), Object.FindFirstObjectByType<TrackSpawner>(),
+                Object.FindFirstObjectByType<ObstacleSpawner>());
+            EditorSceneManager.SaveScene(scene);
+            return r;
         }
 
         /// <summary>

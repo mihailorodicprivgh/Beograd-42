@@ -30,6 +30,8 @@ namespace Beograd42.Runner
         public RunnerAnimator Animator { get; private set; }
         /// <summary>Poslednja prepreka u koju je trkac udario (HUD prikazuje njenu "pouku").</summary>
         public Obstacle LastHit { get; private set; }
+        /// <summary>A/D ne menjaju traku (npr. dok traje zid, gde se A/D koriste za probijanje).</summary>
+        public bool SteerLocked { get; set; }
 
         private RaceSession session;
         private float laneX;            // trenutni X (glatki prelaz)
@@ -84,7 +86,7 @@ namespace Beograd42.Runner
             var kb = Keyboard.current;
             if (kb == null || !session.IsRunning) return;
             var state = StateMachine.Current;
-            if (state.CanSteer)
+            if (state.CanSteer && !SteerLocked)
             {
                 if (kb.aKey.wasPressedThisFrame || kb.leftArrowKey.wasPressedThisFrame) Lane = Mathf.Max(-1, Lane - 1);
                 if (kb.dKey.wasPressedThisFrame || kb.rightArrowKey.wasPressedThisFrame) Lane = Mathf.Min(1, Lane + 1);

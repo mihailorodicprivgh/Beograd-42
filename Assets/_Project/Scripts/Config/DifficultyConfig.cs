@@ -43,6 +43,8 @@ namespace Beograd42.Config
         public float lowEnergySpeedMultiplier = 0.7f;
         [Tooltip("Mnozilac brzine kad je energija na nuli")]
         public float exhaustedSpeedMultiplier = 0.5f;
+        [Tooltip("Mnozilac brzine dok igrac drzi sprint (Shift)")]
+        public float sprintSpeedMultiplier = 1.25f;
 
         [Header("Skill check")]
         [Tooltip("Vreme za koje pokazivac predje celu skalu (s)")]
@@ -55,6 +57,8 @@ namespace Beograd42.Config
         public float skillCheckWindowSeconds = 1.2f;
         [Tooltip("Koliko energije vrati uzeta flasa vode")]
         public float waterRestoreAmount = 30f;
+        [Tooltip("Mnozilac nagrade za pogodak u zonu Savrseno")]
+        public float perfectRewardMultiplier = 1.5f;
         [Tooltip("Bonus energije za uspesan petak sa navijacima")]
         public float highFiveBonusEnergy = 12f;
         [Tooltip("Mnozilac brzine posle uspesnog petaka")]

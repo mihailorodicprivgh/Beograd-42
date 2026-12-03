@@ -5,6 +5,9 @@ using UnityEngine;
 
 namespace Beograd42.Gameplay
 {
+    /// <summary>Ishod skill check-a (HUD prikazuje "Savrseno!", "Dobro!" ili "Promasaj").</summary>
+    public enum SkillResult { None, Perfect, Good, Miss }
+
     /// <summary>
     /// TEMPLATE METHOD obrazac: Begin() uvek prolazi isti fiksni tok, a podklase popunjavaju korake.
     /// 1) OnPrepare()  - priprema stanja podklase
@@ -12,7 +15,8 @@ namespace Beograd42.Gameplay
     /// 3) prozor tajminga (WindowSeconds), svaki frejm EvaluateInput()
     /// 4) OnSuccess() ili OnFail()
     /// 5) Completed(success) - HUD/sesija reaguju
-    /// Podklase NE zovu Completed same i ne diraju tajming - samo EvaluateInput/OnSuccess/OnFail.
+    /// Podklase NE zovu Completed same i ne diraju tajming - samo EvaluateInput/OnSuccess/OnFail
+    /// (i FailNow() kad igrac promasi pre isteka prozora).
     /// </summary>
     public abstract class SkillCheck : MonoBehaviour
     {
@@ -28,6 +32,15 @@ namespace Beograd42.Gameplay
         public float WindowRemaining { get; private set; }
         /// <summary>0..1 napredak unutar prozora (za crtanje skale).</summary>
         public float WindowProgress => WindowSeconds > 0f ? Mathf.Clamp01(1f - WindowRemaining / WindowSeconds) : 0f;
+        /// <summary>Ishod poslednjeg pokretanja.</summary>
+        public SkillResult LastResult { get; protected set; }
+        /// <summary>Tekst prompta (za HUD koji se ukljuci kasnije).</summary>
+        public string Prompt => PromptText;
+
+        /// <summary>Skala sa pokazivacem (voda, petak) - HUD crta zone i pokazivac.</summary>
+        public virtual bool IsTimingBar => false;
+        /// <summary>Napredak brzih pritisaka 0..1 (zid, finis) - HUD crta traku koja se puni.</summary>
+        public virtual float MashProgress => 0f;
 
         protected DifficultyConfig Difficulty => session != null ? session.Difficulty : null;
 
@@ -38,6 +51,8 @@ namespace Beograd42.Gameplay
         /// <summary>Da li igrac trenutno sme da dobije ovaj check (npr. zid samo posle 30 km).</summary>
         protected virtual bool IsAvailable => true;
 
+        private bool failedEarly;
+
         protected virtual void Awake()
         {
             if (session == null) session = RaceSession.Current;
@@ -46,14 +61,20 @@ namespace Beograd42.Gameplay
         }
 
         /// <summary>Ulazna tacka - jedini nacin da se check pokrene. Tok je fiksan (Template Method).</summary>
-        public void Begin()
+        public bool Begin()
         {
-            if (IsActive || !IsAvailable) return;
+            if (IsActive || !IsAvailable) return false;
             IsActive = true;
+            failedEarly = false;
+            LastResult = SkillResult.None;
             OnPrepare();
             PromptShown?.Invoke(PromptText);
             WindowRemaining = WindowSeconds;
+            return true;
         }
+
+        /// <summary>Podklasa javlja promasaj pre isteka prozora (npr. pritisak van zone).</summary>
+        protected void FailNow() => failedEarly = true;
 
         private void Update()
         {
@@ -63,12 +84,14 @@ namespace Beograd42.Gameplay
             if (EvaluateInput())
             {
                 IsActive = false;
+                if (LastResult == SkillResult.None) LastResult = SkillResult.Good;
                 OnSuccess();
                 Completed?.Invoke(true);
             }
-            else if (WindowRemaining <= 0f)
+            else if (failedEarly || WindowRemaining <= 0f)
             {
                 IsActive = false;
+                LastResult = SkillResult.Miss;
                 OnFail();
                 Completed?.Invoke(false);
             }

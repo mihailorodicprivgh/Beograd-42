@@ -17,7 +17,41 @@ namespace Beograd42.Core
         public float duration = 11f;
         public float fps = 12f;
         public bool scriptedActions = true;
+        [Tooltip("Auto-igrac: sam resava skill check-ove (E u zoni, A/D za zid, Space za finis) preko Input System-a")]
+        public bool autoPlay;
+        [Tooltip("Auto-igrac namerno promasuje skalu (test ishoda Promasaj)")]
+        public bool autoMiss;
         public bool Done { get; private set; }
+
+        private bool keyDown;
+        private int mashToggle;
+
+        private void Update()
+        {
+            if (autoPlay) AutoPlay(); // svaki frejm, da pogodi zonu na skali
+        }
+
+        /// <summary>Auto-igrac: simulira pritiske preko GameInput (radi i kad Editor nije u fokusu), najvise jedan na 2 frejma.</summary>
+        private void AutoPlay()
+        {
+            if (keyDown) { keyDown = false; return; }
+            var dir = FindFirstObjectByType<Gameplay.SkillCheckDirector>();
+            var a = dir != null ? dir.Active : null;
+            if (a == null || !a.IsActive) return;
+            UnityEngine.InputSystem.Key key;
+            if (a is Gameplay.TimingSkillCheck t)
+            {
+                float d = Mathf.Abs(t.Pointer - t.ZoneCenter);
+                bool fire = autoMiss ? d > t.GoodWidth * 2f && t.Pointer > 0.1f : d < t.GoodWidth * 0.35f;
+                if (!fire) return;
+                key = UnityEngine.InputSystem.Key.E;
+            }
+            else if (a is Gameplay.WallCheck)
+                key = (mashToggle++ & 1) == 0 ? UnityEngine.InputSystem.Key.A : UnityEngine.InputSystem.Key.D;
+            else key = UnityEngine.InputSystem.Key.Space;
+            GameInput.Simulate(key);
+            keyDown = true;
+        }
 
         private IEnumerator Start()
         {
