@@ -22,7 +22,7 @@ MonoBehaviour:
   stumbleMultiplier: 0.45
   stumbleDuration: 1
   knockdownDuration: 1.9
-  tripDuration: 1.2333333
-  tripMultiplier: 0.55
+  tripDuration: 1.45
+  tripMultiplier: 0.4
   invulnerableTime: 1
   hitDepth: 0.6

@@ -103,23 +103,27 @@ namespace Beograd42.EditorTools
             g2r.exitTime = 0.85f;
             g2r.duration = 0.2f;
 
-            // bara: noge prokliznu napred (Slide_Start), pa ustaje (Slide_Exit) i nastavlja da trci
+            // bara: okliznuce (Slip_Fall, izvedeno iz Hit_Knockback) -> ustajanje (LayToIdle) -> trcanje.
+            // Prelaz krece od 22% klipa: preskace se cucanj sa pocetka Knockback-a.
+            SlipClipBuilder.Build();
             var trip = sm.AddState("Trip");
-            trip.motion = C("Slide_Start");
+            trip.motion = AssetDatabase.LoadAssetAtPath<AnimationClip>(SlipClipBuilder.Path);
             var tripUp = sm.AddState("TripUp");
-            tripUp.motion = C("Slide_Exit");
+            tripUp.motion = C("LayToIdle");
+            tripUp.speed = 1.5f;
             var anyTrip = sm.AddAnyStateTransition(trip);
             anyTrip.hasExitTime = false;
-            anyTrip.duration = 0.08f;
+            anyTrip.duration = 0.1f;
+            anyTrip.offset = 0.22f;
             anyTrip.canTransitionToSelf = false;
             anyTrip.AddCondition(AnimatorConditionMode.If, 0, "Trip");
             var t2u = trip.AddTransition(tripUp);
             t2u.hasExitTime = true;
-            t2u.exitTime = 0.95f;
-            t2u.duration = 0.08f;
+            t2u.exitTime = 0.92f;
+            t2u.duration = 0.1f;
             var u2r = tripUp.AddTransition(run);
             u2r.hasExitTime = true;
-            u2r.exitTime = 0.8f;
+            u2r.exitTime = 0.85f;
             u2r.duration = 0.2f;
 
             var anyFin = sm.AddAnyStateTransition(finish);

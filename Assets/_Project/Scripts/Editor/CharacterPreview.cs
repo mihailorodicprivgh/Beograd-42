@@ -18,6 +18,9 @@ namespace Beograd42.EditorTools
 
         public static AnimationClip Clip(string name)
         {
+            // izvedeni klipovi (.anim, npr. Slip_Fall) imaju prednost
+            var own = AssetDatabase.LoadAssetAtPath<AnimationClip>($"{AnimsDir}/{name}.anim");
+            if (own != null) return own;
             // sve biblioteke u Art/Animations (UAL, UAL2); ime klipa je "Rig|<ime>" ili samo "<ime>"
             foreach (var guid in AssetDatabase.FindAssets("t:Model", new[] { AnimsDir }))
                 foreach (var o in AssetDatabase.LoadAllAssetsAtPath(AssetDatabase.GUIDToAssetPath(guid)))
