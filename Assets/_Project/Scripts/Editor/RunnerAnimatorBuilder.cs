@@ -45,6 +45,7 @@ namespace Beograd42.EditorTools
             ac.AddParameter("Finished", AnimatorControllerParameterType.Bool);
             ac.AddParameter("Down", AnimatorControllerParameterType.Trigger);
             ac.AddParameter("Flinch", AnimatorControllerParameterType.Trigger);
+            ac.AddParameter("Trip", AnimatorControllerParameterType.Trigger);
             ac.AddParameter("Drink", AnimatorControllerParameterType.Trigger);
             ac.AddParameter("Throw", AnimatorControllerParameterType.Trigger);
             var ps = ac.parameters;
@@ -101,6 +102,25 @@ namespace Beograd42.EditorTools
             g2r.hasExitTime = true;
             g2r.exitTime = 0.85f;
             g2r.duration = 0.2f;
+
+            // bara: noge prokliznu napred (Slide_Start), pa ustaje (Slide_Exit) i nastavlja da trci
+            var trip = sm.AddState("Trip");
+            trip.motion = C("Slide_Start");
+            var tripUp = sm.AddState("TripUp");
+            tripUp.motion = C("Slide_Exit");
+            var anyTrip = sm.AddAnyStateTransition(trip);
+            anyTrip.hasExitTime = false;
+            anyTrip.duration = 0.08f;
+            anyTrip.canTransitionToSelf = false;
+            anyTrip.AddCondition(AnimatorConditionMode.If, 0, "Trip");
+            var t2u = trip.AddTransition(tripUp);
+            t2u.hasExitTime = true;
+            t2u.exitTime = 0.95f;
+            t2u.duration = 0.08f;
+            var u2r = tripUp.AddTransition(run);
+            u2r.hasExitTime = true;
+            u2r.exitTime = 0.8f;
+            u2r.duration = 0.2f;
 
             var anyFin = sm.AddAnyStateTransition(finish);
             anyFin.hasExitTime = false;

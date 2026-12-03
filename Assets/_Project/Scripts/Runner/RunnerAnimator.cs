@@ -33,9 +33,13 @@ namespace Beograd42.Runner
         private static readonly int FinishedId = Animator.StringToHash("Finished");
         private static readonly int DownId = Animator.StringToHash("Down");
         private static readonly int FlinchId = Animator.StringToHash("Flinch");
+        private static readonly int TripId = Animator.StringToHash("Trip");
         private static readonly int DrinkId = Animator.StringToHash("Drink");
         private static readonly int ThrowId = Animator.StringToHash("Throw");
         private static readonly int DrinkState = Animator.StringToHash("Drink");
+        private static readonly int EmptyState = Animator.StringToHash("Empty");
+        /// <summary>Trenutna tezina gornjeg sloja (za proveru).</summary>
+        public float UpperWeight => upperWeight;
 
         private void Awake()
         {
@@ -57,13 +61,28 @@ namespace Beograd42.Runner
             anim.SetBool(FinishedId, session.IsFinished);
 
             // gornji sloj: tezina 1 dok traje radnja (ili prelaz u nju), inace 0
-            bool busy = !anim.GetCurrentAnimatorStateInfo(1).IsName("Empty") || anim.IsInTransition(1);
+            bool busy = anim.GetCurrentAnimatorStateInfo(1).shortNameHash != EmptyState || anim.IsInTransition(1);
             upperWeight = Mathf.MoveTowards(upperWeight, busy ? 1f : 0f, Time.deltaTime * 8f);
             anim.SetLayerWeight(1, upperWeight);
         }
 
+        /// <summary>Prosecan ugao kukova (linija leva-desna noga) u stepenima - provera da trkac trci pravo.</summary>
+        public float AvgHipsYaw { get; private set; }
+
+        private void LateUpdate()
+        {
+            var l = anim.GetBoneTransform(HumanBodyBones.LeftUpperLeg);
+            var r = anim.GetBoneTransform(HumanBodyBones.RightUpperLeg);
+            if (l == null || r == null) return;
+            var v = r.position - l.position;
+            v.y = 0f;
+            var f = Quaternion.Inverse(transform.rotation) * Vector3.Cross(v.normalized, Vector3.up);
+            AvgHipsYaw = Mathf.Lerp(AvgHipsYaw, Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg, 0.05f);
+        }
+
         public void PlayDown() => anim.SetTrigger(DownId);
         public void PlayFlinch() => anim.SetTrigger(FlinchId);
+        public void PlayTrip() => anim.SetTrigger(TripId);
         public void PlayDrink() => anim.SetTrigger(DrinkId);
         public void PlayThrow() => anim.SetTrigger(ThrowId);
 

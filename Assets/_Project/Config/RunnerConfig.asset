@@ -21,5 +21,8 @@ MonoBehaviour:
   slowRunnerDuration: 1.5
   stumbleMultiplier: 0.45
   stumbleDuration: 1
+  knockdownDuration: 1.9
+  tripDuration: 1.2333333
+  tripMultiplier: 0.55
   invulnerableTime: 1
   hitDepth: 0.6

@@ -39,6 +39,10 @@ namespace Beograd42.EditorTools
             mi.importLights = false;
             mi.importBlendShapes = false;
             mi.importAnimation = isAnim;
+            // Root Motion Node = root kost rig-a (uputstvo Quaternius UAL). Bez ovoga Unity racuna smer
+            // iz tela, pa npr. Jog ima stalni ugao ~28° i lik trci ukoso.
+            if (isAnim)
+                mi.motionNodeName = assetPath.Contains("UAL2") ? "Armature/root" : "Rig/root";
             mi.materialImportMode = isChar ? ModelImporterMaterialImportMode.ImportViaMaterialDescription
                                            : ModelImporterMaterialImportMode.None;
         }
@@ -53,13 +57,14 @@ namespace Beograd42.EditorTools
                 string n = c.name.ToLowerInvariant();
                 // petlje: kretanje i stajanje; jednokratne: skok, udarac, smrt...
                 c.loopTime = c.name.EndsWith("_Loop");   // UAL: petlje se zavrsavaju na _Loop
-                // trkaca pomera kod (RaceSession), ne root motion; orijentacija po telu (uputstvo UAL)
+                // trkaca pomera kod (RaceSession), ne root motion: sve se "pece" u pozu,
+                // a smer i polozaj se racunaju od root kosti (Original), ne od tela
                 c.lockRootRotation = true;
-                c.keepOriginalOrientation = false;   // Body Orientation
+                c.keepOriginalOrientation = true;    // Original (root kost)
                 c.lockRootHeightY = true;
                 c.keepOriginalPositionY = true;      // Original
                 c.lockRootPositionXZ = true;
-                c.keepOriginalPositionXZ = false;    // Center of Mass
+                c.keepOriginalPositionXZ = true;     // Original
             }
             mi.clipAnimations = clips;
         }

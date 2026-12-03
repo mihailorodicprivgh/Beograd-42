@@ -14,7 +14,7 @@ namespace Beograd42.Core
     public class DevFrameCapture : MonoBehaviour
     {
         public string outDir;
-        public float duration = 9f;
+        public float duration = 11f;
         public float fps = 12f;
         public bool scriptedActions = true;
         public bool Done { get; private set; }
@@ -32,7 +32,7 @@ namespace Beograd42.Core
             var ra = runner.GetComponentInChildren<RunnerAnimator>();
             int frame = 0;
             float t0 = Time.time;
-            bool drank = false, threw = false, jumped = false, fell = false;
+            bool drank = false, threw = false, jumped = false, tripped = false, fell = false;
             while (Time.time - t0 < duration)
             {
                 float t = Time.time - t0;
@@ -41,10 +41,11 @@ namespace Beograd42.Core
                     if (!drank && t > 1f) { ra.PlayDrink(); drank = true; }
                     if (!threw && t > 3f) { ra.PlayThrow(); threw = true; }
                     if (!jumped && t > 5f) { jumped = true; SimulateJump(runner); }
-                    if (!fell && t > 6.3f) { fell = true; runner.StateMachine.ChangeState(new StumbleState(runner, 0f, runner.config.knockdownDuration, false)); }
+                    if (!tripped && t > 6.3f) { tripped = true; runner.StateMachine.ChangeState(new StumbleState(runner, runner.config.tripMultiplier, runner.config.tripDuration, false, StumbleKind.Trip)); }
+                    if (!fell && t > 8.3f) { fell = true; runner.StateMachine.ChangeState(new StumbleState(runner, 0f, runner.config.knockdownDuration, false)); }
                 }
                 var p = runner.transform.position;
-                side.transform.position = p + new Vector3(3.2f, 1.3f, 1.2f);
+                side.transform.position = p + new Vector3(3.4f, 1.2f, 0f);   // cisto sa strane (bez ugla koji lazno izgleda kao koso trcanje)
                 side.transform.LookAt(p + Vector3.up * 0.9f);
                 Save(main, rt, tex, $"game_{frame:000}.png");
                 Save(side, rt, tex, $"side_{frame:000}.png");

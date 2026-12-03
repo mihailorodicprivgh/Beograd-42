@@ -113,6 +113,12 @@ namespace Beograd42.Runner
             invulnerable = config.invulnerableTime;
             if (o.kind == ObstacleKind.SlowRunner)
                 StateMachine.ChangeState(new StumbleState(this, config.slowRunnerMultiplier, config.slowRunnerDuration, true));
+            else if (Animator != null && o.kind == ObstacleKind.SpilledWater)
+            {
+                // bara: saplitanje i kotrljanje napred (Roll), trkac i dalje napreduje, sporije
+                invulnerable = config.tripDuration + config.invulnerableTime * 0.5f;
+                StateMachine.ChangeState(new StumbleState(this, config.tripMultiplier, config.tripDuration, false, StumbleKind.Trip));
+            }
             else if (Animator != null)
             {
                 // pad i ustajanje (Hit_Knockback -> LayToIdle): trkac stoji dok ne ustane
@@ -153,15 +159,19 @@ namespace Beograd42.Runner
             visual.localRotation = Quaternion.Euler(lean, 0f, tilt);
         }
 
-        public void PlayStumble(bool hard)
+        public void PlayStumble(StumbleKind kind)
         {
             if (Animator != null)
             {
-                if (hard) Animator.PlayDown();     // pad na ledja pa ustajanje
-                else Animator.PlayFlinch();        // sudar sa sporim trkacem: trzaj gornjeg dela tela
+                switch (kind)
+                {
+                    case StumbleKind.Knockdown: Animator.PlayDown(); break;   // pad na ledja pa ustajanje
+                    case StumbleKind.Trip: Animator.PlayTrip(); break;        // saplitanje i kolut napred
+                    default: Animator.PlayFlinch(); break;                    // trzaj gornjeg dela tela
+                }
                 return;
             }
-            if (visual != null) visual.localPosition += Vector3.down * (hard ? 0.25f : 0.1f);
+            if (visual != null) visual.localPosition += Vector3.down * (kind == StumbleKind.Bump ? 0.1f : 0.25f);
         }
 
         /// <summary>Slavlje na cilju: Animator sam prelazi u Finish kad je trka zavrsena.</summary>

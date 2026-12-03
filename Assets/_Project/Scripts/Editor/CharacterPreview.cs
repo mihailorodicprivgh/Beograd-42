@@ -26,6 +26,37 @@ namespace Beograd42.EditorTools
             return null;
         }
 
+        /// <summary>
+        /// Prosecan/min/max ugao tela (yaw) kroz klip, preko Mecanim puta kao u igri (PlayableGraph),
+        /// za proveru da li lik trci pravo.
+        /// </summary>
+        public static string MeasureBodyYaw(string character, string clipName)
+        {
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(Chars + character + ".fbx"));
+            var an = go.GetComponent<Animator>();
+            var c = Clip(clipName);
+            var lLeg = an.GetBoneTransform(HumanBodyBones.LeftUpperLeg);
+            var rLeg = an.GetBoneTransform(HumanBodyBones.RightUpperLeg);
+            var p = AnimationPlayableUtilities.PlayClip(an, c, out var g);
+            g.SetTimeUpdateMode(DirectorUpdateMode.Manual);
+            float sum = 0, mn = 999, mx = -999;
+            int k = 0;
+            for (float t = 0; t < c.length; t += c.length / 16f)
+            {
+                p.SetTime(t);
+                g.Evaluate();
+                // linija kukova (desna - leva noga) -> smer napred; koren lika ostaje na identitetu
+                var v = rLeg.position - lLeg.position;
+                v.y = 0f;
+                var f = Vector3.Cross(v.normalized, Vector3.up);
+                float y = Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg;
+                sum += y; mn = Mathf.Min(mn, y); mx = Mathf.Max(mx, y); k++;
+            }
+            g.Destroy();
+            Object.DestroyImmediate(go);
+            return $"{clipName} avg={sum / k:0} [{mn:0}..{mx:0}]";
+        }
+
         /// <summary>Svi klipovi iz biblioteka u Art/Animations (bez T-poze i pomocnih __preview__).</summary>
         public static string[] AllClipNames()
         {
