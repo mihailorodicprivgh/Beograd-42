@@ -17,7 +17,7 @@ TEX_DIR = r"C:\Users\PC\UnityProjects\Beograd42\Assets\_Project\Art\Textures\Cha
 TEX_W, TEX_H = 512, 256   # atlas: levo 4x4 polja, desno lice (128x128) i traka tela po visini (32 px)
 TILE = 64          # mala polja atlasa (koza, majica, sorc...)
 ARM_U, ARM_F = 0.23, 0.20
-HEAD_SCALE = 1.2   # zaobljena kocka se posle subdivizije skupi ~15%, pa se glava pravi veca
+HEAD_SCALE = 1.0   # glava je uglasta kocka (bez subdivizije, ne skuplja se)
 
 # linearne boje
 SKIN_TONES = [(0.80, 0.50, 0.36), (0.66, 0.40, 0.26), (0.45, 0.26, 0.16), (0.86, 0.58, 0.46), (0.30, 0.17, 0.10)]
@@ -234,25 +234,25 @@ def build_body_mesh(name, b):
     for i, (_n, _p, rx, ry) in enumerate(P):
         me.skin_vertices[0].data[i].radius = (rx, ry)
     me.skin_vertices[0].data[idx["pelvis"]].use_root = True
-    sub = o.modifiers.new("sub", "SUBSURF")
-    sub.levels = 1
     bpy.context.view_layer.objects.active = o
     o.select_set(True)
-    bpy.ops.object.modifier_apply(modifier="skin")
-    bpy.ops.object.modifier_apply(modifier="sub")
+    bpy.ops.object.modifier_apply(modifier="skin")  # bez subdivizije: uglasti udovi (PS1/PS2 izgled)
     o.select_set(False)
     return o
 
 
-def rounded_box(name, center, size, subdiv=2):
+def rounded_box(name, center, size, subdiv=2, bevel=0.18):
+    """Uglasta kutija sa oborenim ivicama (bez zaobljavanja): 'subdiv' se ignorise, ostaje zbog poziva."""
     bpy.ops.mesh.primitive_cube_add(size=1, location=center)
     o = bpy.context.active_object
     o.name = name
     o.scale = size
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
-    m = o.modifiers.new("sub", "SUBSURF")
-    m.levels = subdiv
-    bpy.ops.object.modifier_apply(modifier="sub")
+    m = o.modifiers.new("bev", "BEVEL")
+    m.width = min(size) * bevel
+    m.segments = 1          # jedna kosa ivica = low-poly, ne oblo
+    m.limit_method = "NONE"
+    bpy.ops.object.modifier_apply(modifier="bev")
     return o
 
 
@@ -281,29 +281,28 @@ def build_hair(b, hc, hr):
     style = b["hair"]
     out = []
 
-    def cap(scale=1.06, lift=0.0, cut=0.05):
+    def cap(scale=1.06, lift=0.0, cut=0.35):
+        """Uglasta frizura: ploca preko temena (do linije cela) + ploca preko potiljka."""
         k = scale * HEAD_SCALE
-        h = rounded_box("hair", hc + Vector((0, hr * 0.04, lift)), (hr * 2.0 * k, hr * 1.85 * k, hr * 2.2 * k), 2)
-        bm = bmesh.new()
-        bm.from_mesh(h.data)
-        zc = hr * cut  # obrisi donji deo kape (ostaje "frizura" iznad celа i preko potiljka)
-        kill = [v for v in bm.verts if v.co.z < zc and v.co.y < hr * 0.3]
-        kill += [v for v in bm.verts if v.co.z < -hr * 0.55]
-        bmesh.ops.delete(bm, geom=list(set(kill)), context="VERTS")
-        bm.to_mesh(h.data)
-        bm.free()
-        h["part"] = "hair"
-        return h
+        top_z0 = hc.z + hr * cut
+        top_z1 = hc.z + hr * 1.1 * k + lift
+        top = rounded_box("hair", Vector((0, hr * 0.03, (top_z0 + top_z1) / 2)),
+                          (hr * 2.0 * k, hr * 1.85 * k, top_z1 - top_z0), bevel=0.25)
+        back = rounded_box("hair_back", hc + Vector((0, hr * 0.62, -hr * 0.05)),
+                           (hr * 2.0 * k, hr * 0.7, hr * 1.4), bevel=0.25)
+        for o in (top, back):
+            o["part"] = "hair"
+        return [top, back]
 
     if style == "short":
-        out.append(cap(1.07, 0.0, 0.35))
+        out += cap(1.06, 0.0, 0.40)
     elif style == "bald":
         for s in (1, -1):
             t = rounded_box("tuft", hc + Vector((s * hr * 0.95, hr * 0.25, hr * 0.1)), (0.05, hr * 1.1, hr * 0.7), 1)
             t["part"] = "hair"
             out.append(t)
     elif style == "ponytail":
-        out.append(cap(1.07, 0.0, 0.30))
+        out += cap(1.06, 0.0, 0.40)
         t = rounded_box("tail", hc + Vector((0, hr * 1.15, -hr * 0.1)), (hr * 0.45, hr * 0.45, hr * 1.2), 1)
         t["part"] = "hair"
         out.append(t)
@@ -323,11 +322,12 @@ def build_hair(b, hc, hr):
         out += [c, v]
     if b.get("headband"):
         # frotir traka: spljosten torus oko glave, iznad obrva
-        bpy.ops.mesh.primitive_torus_add(major_radius=hr * 1.0 * HEAD_SCALE * 0.9, minor_radius=0.03,
-                                         major_segments=20, minor_segments=6, location=hc + Vector((0, 0, hr * 0.45)))
+        bpy.ops.mesh.primitive_torus_add(major_radius=hr * 1.43, minor_radius=0.022,
+                                         major_segments=4, minor_segments=4, location=hc + Vector((0, 0, hr * 0.68)),
+                                         rotation=(0, 0, math.radians(45)))  # 4 segmenta = kvadratna traka
         hb = bpy.context.active_object
         hb.name = "band"
-        hb.scale = (1.0, 0.95, 1.6)
+        hb.scale = (1.0, 0.93, 1.3)
         bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
         hb["part"] = "sole"  # beli frotir
         out.append(hb)
@@ -518,7 +518,7 @@ def make_character(name, b, outfit, seed=1):
     mesh = bpy.context.active_object
     mesh.name = name + "_Mesh"
     for p in mesh.data.polygons:
-        p.use_smooth = True
+        p.use_smooth = False  # ravno senceni poligoni (fasetiran PS1/PS2 izgled)
     assign_uvs(mesh, b, outfit, hc)
 
     # materijal: jedna tekstura sa point filterom (piksel-art), bez sjaja
