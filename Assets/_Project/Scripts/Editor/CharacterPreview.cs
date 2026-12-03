@@ -45,13 +45,24 @@ namespace Beograd42.EditorTools
             ground.GetComponent<Renderer>().sharedMaterial = gm;
 
             // SampleAnimation (a ne PlayableGraph): u edit modu pouzdano pomera i kosti i skin
+            // Skin se u edit modu racuna jednom po frejmu editora, pa se svaki kadar "pece" (BakeMesh)
+            // u staticni proxy mesh, inace bi svi kadrovi imali istu pozu.
             var actors = new GameObject[characters.Length];
             var homes = new Vector3[characters.Length];
+            var skins = new SkinnedMeshRenderer[characters.Length];
+            var baked = new Mesh[characters.Length];
             for (int i = 0; i < characters.Length; i++)
             {
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Chars + characters[i] + ".fbx");
                 actors[i] = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
                 homes[i] = new Vector3((i - (characters.Length - 1) * 0.5f) * 1.3f, 0, 0);
+                skins[i] = actors[i].GetComponentInChildren<SkinnedMeshRenderer>();
+                baked[i] = new Mesh();
+                var proxy = new GameObject(characters[i] + "_Baked");
+                proxy.AddComponent<MeshFilter>().sharedMesh = baked[i];
+                proxy.AddComponent<MeshRenderer>().sharedMaterials = skins[i].sharedMaterials;
+                proxy.transform.SetParent(skins[i].transform, false);
+                skins[i].enabled = false;
             }
 
             var cam = new GameObject("Cam").AddComponent<Camera>();
@@ -72,6 +83,7 @@ namespace Beograd42.EditorTools
                 {
                     clip.SampleAnimation(actors[i], (float)t);
                     actors[i].transform.SetPositionAndRotation(homes[i], Quaternion.identity);
+                    skins[i].BakeMesh(baked[i], true);
                 }
                 cam.Render();
                 RenderTexture.active = rt;
