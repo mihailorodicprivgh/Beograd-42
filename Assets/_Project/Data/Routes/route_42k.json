@@ -1450,7 +1450,7 @@
    "x": 16,
    "progress": 0.34,
    "side": "R",
-   "halfAlong": 212.79904174804688,
+   "halfAlong": 237.0,
    "frontX": 0.0
   },
   {
@@ -1592,7 +1592,7 @@
    "y": 2223.0
   },
   {
-   "module": "BG_BulevarMihajlaPupina_11_R",
+   "module": "BG_Park_R",
    "y": 2223.0
   },
   {

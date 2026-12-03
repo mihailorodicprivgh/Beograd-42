@@ -17,6 +17,8 @@ namespace Beograd42.Track
         public int fromSide = 1;
         public float startX = 11f;
 
+        private static readonly int RunHash = Animator.StringToHash("Run");
+        private Animator anim;
         private RunnerController rc;
         private Obstacle obstacle;
         private Transform runner;
@@ -35,6 +37,7 @@ namespace Beograd42.Track
             // model trci u +X, pa se okrece ka suprotnoj strani ulice
             transform.rotation = Quaternion.Euler(0f, side > 0 ? 180f : 0f, 0f);
             obstacle = GetComponent<Obstacle>();
+            anim = GetComponentInChildren<Animator>();
             if (rc == null) rc = FindFirstObjectByType<RunnerController>();
             if (rc != null) runner = rc.transform;
         }
@@ -64,10 +67,12 @@ namespace Beograd42.Track
                 if (Mathf.Abs(p.x) < startX + 2f) p.x -= fromSide * speed * Time.deltaTime;
             }
 
-            if (!Mathf.Approximately(before, p.x))
+            bool moving = !Mathf.Approximately(before, p.x);
+            if (anim != null) anim.SetBool(RunHash, moving); // Idle u zaklonu, Gallop dok pretrcava
+            else if (moving)
             {
                 bobPhase += Time.deltaTime * 18f;
-                p.y = baseY + Mathf.Abs(Mathf.Sin(bobPhase)) * 0.12f; // galop: poskakivanje
+                p.y = baseY + Mathf.Abs(Mathf.Sin(bobPhase)) * 0.12f; // rezerva bez Animatora: poskakivanje
             }
             transform.position = p;
         }

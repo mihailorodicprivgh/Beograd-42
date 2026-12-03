@@ -53,7 +53,7 @@ namespace Beograd42.EditorTools
             var cat = LoadOrCreate<TrackCatalog>($"{ConfigDir}/TrackCatalog.asset");
             cat.entries = AssetDatabase.FindAssets("t:GameObject", new[] { ModelsDir })
                 .Select(AssetDatabase.GUIDToAssetPath)
-                .Where(p => p.EndsWith(".fbx"))
+                .Where(p => p.EndsWith(".fbx") || p.EndsWith(".prefab")) // prefab: npr. animirani pas Obs_Dog
                 .Select(p => new TrackCatalog.Entry
                     { name = Path.GetFileNameWithoutExtension(p), prefab = AssetDatabase.LoadAssetAtPath<GameObject>(p) })
                 .OrderBy(e => e.name).ToList();

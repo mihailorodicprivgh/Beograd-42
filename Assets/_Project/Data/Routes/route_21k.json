@@ -757,7 +757,7 @@
    "x": 16,
    "progress": 0.56,
    "side": "R",
-   "halfAlong": 212.79904174804688,
+   "halfAlong": 237.0,
    "frontX": 0.0
   },
   {
@@ -862,15 +862,11 @@
    "y": 1286.4
   },
   {
-   "module": "BG_Park_R",
-   "y": 1286.4
-  },
-  {
    "module": "BG_BulevarMihajlaPupina_07_L",
    "y": 1843.2
   },
   {
-   "module": "BG_BulevarMihajlaPupina_07_R",
+   "module": "BG_Park_R",
    "y": 1843.2
   },
   {

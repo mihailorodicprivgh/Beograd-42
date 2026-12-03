@@ -224,7 +224,7 @@ MonoBehaviour:
   - name: Obs_Cups
     prefab: {fileID: 919132149155446097, guid: 892fa9069ef8f33479cc6aef0702aed6, type: 3}
   - name: Obs_Dog
-    prefab: {fileID: 919132149155446097, guid: c63679c771244704d9e34da5d432a2fe, type: 3}
+    prefab: {fileID: 4892321010692845510, guid: e51418dea28ab284cb3830eda48d7157, type: 3}
   - name: Obs_DogPoop
     prefab: {fileID: 919132149155446097, guid: aca87a39ec2a9764ba98178a5ec3acf8, type: 3}
   - name: Obs_Manhole

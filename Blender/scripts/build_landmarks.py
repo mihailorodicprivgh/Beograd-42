@@ -167,13 +167,19 @@ def lm_most_na_adi_route(parts, rnd, road_x=-16.0, half=6.6, L=210.0):
     sajle se kace na ograde nase staze (x = road_x +- half, z = 0), lepeza ide napred i nazad po Y."""
     parts.append(frustum("pylon", 0, 0, -9, 7, 2.5, 209, lm("PylonWhite"), 4))
     parts.append(frustum("pylon_tip", 0, 0, 200, 2.5, 0.6, 8, lm("PylonWhite"), 4))
-    for i in range(1, 15):
-        t = i / 15.0
+    # sidrena greda: neprekidna celicna ivica mosta na strani pilona (sajle se kace na nju, ne na ogradu)
+    edge = road_x + half + 0.35
+    parts.append(box("anchor_beam", edge - 0.35, edge + 0.35, -L - 12, L + 12, -2.4, 0.6, lm("PylonWhite")))
+    # poprecna greda pilon -> most (da pilon ne stoji odvojeno od kolovoza)
+    parts.append(box("strut", edge, -5.5, -3.0, 3.0, -2.4, 0.0, lm("PylonWhite")))
+    # sajle u jednoj ravni (harfa/lepeza) ka sidrenoj gredi: ne prelaze preko staze
+    for i in range(1, 19):
+        t = i / 19.0
         zp = 90 + 105 * t
-        yd = L * (0.12 + 0.88 * t)
+        yd = L * (0.08 + 0.92 * t)
         for sy in (-1, 1):
-            for sx in (-1, 1):
-                parts.append(beam("cable", (0, 0, zp), (road_x + sx * half, sy * yd, 1.2), 0.3, lm("CableWhite")))
+            parts.append(beam("cable", (-1.2, 0, zp), (edge, sy * yd, 0.6), 0.16, lm("CableWhite")))
+            parts.append(box("anchor", edge - 0.45, edge + 0.45, sy * yd - 0.5, sy * yd + 0.5, 0.5, 0.9, mat("AnchorSteel", (0.35, 0.36, 0.38))))
 
 
 def lm_narodna_skupstina(parts, rnd):

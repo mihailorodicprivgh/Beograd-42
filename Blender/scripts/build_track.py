@@ -294,7 +294,11 @@ def seg_bridge(parts, rnd):
         parts.append(box("walk", cx0, cx1, 0, SEG_LEN, -0.1, CURB_H, mat("Sidewalk")))
         fence(parts, s, x=s * (half - 0.1))
         parts.append(box("girder", s * half - 0.3, s * half + 0.3, 0, SEG_LEN, -2.4, -1.2, mat("Steel")))
-    parts.append(box("water", -60, 60, 0, SEG_LEN, -9.0, -8.9, mat("Water")))
+    # reka do horizonta + daleke obale (bez praznog neba ispod linije horizonta)
+    parts.append(box("water", -800, 800, 0, SEG_LEN, -9.0, -8.9, mat("Water")))
+    for s in (-1, 1):
+        bx0, bx1 = sorted((s * 260, s * 800))
+        parts.append(box("bank", bx0, bx1, 0, SEG_LEN, -9.0, 0.0, mat("BankGrass", (0.30, 0.45, 0.22))))
 
 
 def seg_uphill(parts, rnd, rise=1.5):
@@ -453,22 +457,6 @@ def prop_scooter(parts, rnd):
         parts.append(cyl("wheel", x, 0.035, 0.0, 0.11, 0.06, black, 8))
 
 
-def prop_dog(parts, rnd):
-    """Lutalica (low-poly pas) koji trci u +X: telo, glava sa njuskom i usima, noge, rep. Visina ~0,5 m."""
-    fur, dark = mat("DogFur", (0.55, 0.38, 0.20)), mat("DogDark", (0.25, 0.16, 0.08))
-    parts.append(box("body", -0.35, 0.35, -0.13, 0.13, 0.25, 0.50, fur))
-    parts.append(box("head", 0.30, 0.55, -0.11, 0.11, 0.42, 0.66, fur))
-    parts.append(box("snout", 0.55, 0.70, -0.06, 0.06, 0.45, 0.55, dark))
-    for s in (-1, 1):
-        parts.append(box("ear", 0.33, 0.42, s * 0.06 - 0.03, s * 0.06 + 0.03, 0.66, 0.76, dark))
-    for x in (-0.25, 0.25):
-        for s in (-1, 1):
-            parts.append(box("leg", x - 0.05, x + 0.05, s * 0.08 - 0.04, s * 0.08 + 0.04, 0.0, 0.27, dark))
-    t = box("tail", -0.55, -0.33, -0.03, 0.03, 0.45, 0.50, fur)
-    t.rotation_euler.y = math.radians(-30)
-    parts.append(t)
-
-
 def prop_slow_runner(parts, rnd):
     person(parts, 0, 0, 0, rnd, 1.0)
 
@@ -492,7 +480,8 @@ SEGMENTS = {
 PROPS = {
     "Obs_Cone": prop_cone, "Obs_Cups": prop_cups, "Obs_Barrier": prop_barrier, "Obs_SlowRunner": prop_slow_runner,
     "Obs_DogPoop": prop_dog_poop, "Obs_PoopSmear": prop_poop_smear, "Obs_Pothole": prop_pothole,
-    "Obs_Manhole": prop_manhole, "Obs_TrashBags": prop_trash_bags, "Obs_Scooter": prop_scooter, "Obs_Dog": prop_dog,
+    "Obs_Manhole": prop_manhole, "Obs_TrashBags": prop_trash_bags, "Obs_Scooter": prop_scooter,
+    # Obs_Dog se vise ne izvozi odavde: animirani pas je prefab (export_dog.py + DogSetup u Unityju)
     "Prop_KmSign": prop_km_sign, "Prop_WaterSign": prop_water_sign,
 }
 
