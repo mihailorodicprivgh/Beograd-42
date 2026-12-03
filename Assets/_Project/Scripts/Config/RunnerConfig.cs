@@ -25,6 +25,8 @@ namespace Beograd42.Config
         [Tooltip("Posrtanje (voda, cunj, ivicnjak): mnozilac brzine i trajanje")]
         public float stumbleMultiplier = 0.45f;
         public float stumbleDuration = 1f;
+        [Tooltip("Pad sa animacijom (Hit_Knockback + LayToIdle): koliko trkac stoji dok ne ustane (s)")]
+        public float knockdownDuration = 1.9f;
         [Tooltip("Neranjivost posle sudara (s)")]
         public float invulnerableTime = 1f;
         [Tooltip("Polovina duzine zone sudara po Z (m)")]

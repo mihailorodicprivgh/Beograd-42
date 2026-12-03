@@ -26,6 +26,8 @@ namespace Beograd42.Runner
         public float JumpHeightNow { get; private set; }
         /// <summary>Broj skokova u trci (statistika i testovi).</summary>
         public int JumpCount { get; private set; }
+        /// <summary>Animacije lika (ako model ima Animator); bez njega ostaje proceduralno poskakivanje.</summary>
+        public RunnerAnimator Animator { get; private set; }
 
         private RaceSession session;
         private float laneX;            // trenutni X (glatki prelaz)
@@ -39,6 +41,7 @@ namespace Beograd42.Runner
         {
             session = RaceSession.Current;
             renderers = GetComponentsInChildren<Renderer>();
+            Animator = GetComponentInChildren<RunnerAnimator>();
             StateMachine.ChangeState(new RunningState(this));
             // brzina trkaca zavisi od trenutnog stanja (posrtanje, cilj...)
             session.AddSpeedSource(() => StateMachine.Current.SpeedMultiplier);
@@ -110,6 +113,12 @@ namespace Beograd42.Runner
             invulnerable = config.invulnerableTime;
             if (o.kind == ObstacleKind.SlowRunner)
                 StateMachine.ChangeState(new StumbleState(this, config.slowRunnerMultiplier, config.slowRunnerDuration, true));
+            else if (Animator != null)
+            {
+                // pad i ustajanje (Hit_Knockback -> LayToIdle): trkac stoji dok ne ustane
+                invulnerable = config.knockdownDuration + config.invulnerableTime;
+                StateMachine.ChangeState(new StumbleState(this, 0f, config.knockdownDuration, false));
+            }
             else
                 StateMachine.ChangeState(new StumbleState(this, config.stumbleMultiplier, config.stumbleDuration, false));
             obstacles.NotifyHit(o);
@@ -128,6 +137,13 @@ namespace Beograd42.Runner
         private void AnimateVisual(float dt)
         {
             if (visual == null) return;
+            if (Animator != null)
+            {
+                // telo animira Animator; ovde ostaje samo nagib u stranu pri promeni trake
+                visual.localPosition = Vector3.zero;
+                visual.localRotation = Quaternion.Euler(0f, 0f, -laneVelocity * 1.5f);
+                return;
+            }
             float speed01 = session.CurrentSpeed / Mathf.Max(1f, session.Difficulty.baseSpeed);
             runCycle += dt * 11f * Mathf.Clamp(speed01, 0.3f, 1.5f);
             float bob = IsAirborne || session.IsFinished ? 0f : Mathf.Abs(Mathf.Sin(runCycle)) * 0.12f;
@@ -139,13 +155,16 @@ namespace Beograd42.Runner
 
         public void PlayStumble(bool hard)
         {
-            // TODO (animacije): okidac posrtanja; za sada samo kratko spustanje modela
+            if (Animator != null)
+            {
+                if (hard) Animator.PlayDown();     // pad na ledja pa ustajanje
+                else Animator.PlayFlinch();        // sudar sa sporim trkacem: trzaj gornjeg dela tela
+                return;
+            }
             if (visual != null) visual.localPosition += Vector3.down * (hard ? 0.25f : 0.1f);
         }
 
-        public void PlayCelebrate()
-        {
-            // TODO (animacije): slavlje na cilju
-        }
+        /// <summary>Slavlje na cilju: Animator sam prelazi u Finish kad je trka zavrsena.</summary>
+        public void PlayCelebrate() { }
     }
 }

@@ -10,7 +10,9 @@ skriptama u Blenderu 5.2.
 - Rezultati se ne čuvaju u PlayerPrefs. Leaderboard ide preko Supabase-a.
 - Obavezni obrasci: Singleton (GameManager), State (RunnerStateMachine), Observer (događaji
   RaceSession/HUD), Template Method, Object Pool (ObjectPool/TrackSpawner).
-- Animacije se ne prave ručno. Izvor je Quaternius Universal Animation Library (CC0), u `Assets/_Project/Art/Animations/UAL_Standard.fbx`.
+- Animacije se ne prave ručno. Izvor su Quaternius UAL i UAL2 (CC0): `Assets/_Project/Art/Animations/UAL_Standard.fbx`, `UAL2_Standard.fbx`.
+  Animator trkača pravi `Beograd42/Napravi Animator trkaca` (`RunnerAnimatorBuilder` → `AC_Runner.controller`), a
+  `RunnerAnimator` ga vodi iz logike. Snimak iz Play moda: komponenta `DevFrameCapture` (samo Editor).
 - Korisnik želi da vidi rezultat (render, GIF) pre nego što se nastavi u istom pravcu.
 
 ## Struktura

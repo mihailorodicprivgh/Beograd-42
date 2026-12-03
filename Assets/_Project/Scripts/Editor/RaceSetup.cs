@@ -104,7 +104,7 @@ namespace Beograd42.EditorTools
             obstacles.catalog = catalog;
             obstacles.laneWidth = runnerCfg.laneWidth;
 
-            // trkac: model coveka iz Blendera sa crvenom majicom igraca
+            // trkac: lik igraca (CH_Player, Humanoid) sa Animatorom iz biblioteke animacija
             var runnerGo = new GameObject("Runner");
             var runner = runnerGo.AddComponent<RunnerController>();
             runner.config = runnerCfg;
@@ -112,10 +112,7 @@ namespace Beograd42.EditorTools
             runner.obstacles = obstacles;
             var visual = new GameObject("Visual").transform;
             visual.SetParent(runnerGo.transform, false);
-            var model = (GameObject)PrefabUtility.InstantiatePrefab(catalog.Get("Obs_SlowRunner"), visual);
-            PrefabUtility.UnpackPrefabInstance(model, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
-            model.transform.localRotation = Quaternion.identity;
-            ApplyPlayerShirt(model);
+            AddPlayerCharacter(visual);
 
             var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
             var cam = camGo.AddComponent<Camera>();
@@ -135,6 +132,23 @@ namespace Beograd42.EditorTools
             EditorSceneManager.SaveScene(scene, RaceScene);
             AddToBuildSettings(RaceScene);
             return $"Race scena: {catalog.entries.Count} modela u katalogu";
+        }
+
+        /// <summary>Lik igraca pod 'Visual': CH_Player + Animator (AC_Runner) + RunnerAnimator. Vraca model.</summary>
+        public static GameObject AddPlayerCharacter(Transform visual)
+        {
+            var ac = AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>(RunnerAnimatorBuilder.ControllerPath);
+            if (ac == null) { RunnerAnimatorBuilder.Build(); ac = AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>(RunnerAnimatorBuilder.ControllerPath); }
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Art/Characters/CH_Player.fbx");
+            var model = (GameObject)PrefabUtility.InstantiatePrefab(prefab, visual);
+            model.transform.localPosition = Vector3.zero;
+            model.transform.localRotation = Quaternion.identity;
+            var anim = model.GetComponent<Animator>() ?? model.AddComponent<Animator>();
+            anim.runtimeAnimatorController = ac;
+            anim.applyRootMotion = false;
+            anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            if (model.GetComponent<RunnerAnimator>() == null) model.AddComponent<RunnerAnimator>();
+            return model;
         }
 
         /// <summary>Majica igraca: poseban crveni materijal umesto majica navijaca.</summary>
