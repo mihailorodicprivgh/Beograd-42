@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: abe48acad7dc78e4ea816b2cc5dfd9e7, type: 3}
+  m_Name: Hard
+  m_EditorClassIdentifier: Assembly-CSharp::Beograd42.Config.DifficultyConfig
+  raceId: 42k
+  displayName: Maraton
+  raceLengthKm: 42.195
+  route: {fileID: 4900000, guid: 41c14af12df2b714f8a7720cd021c0d6, type: 3}
+  baseSpeed: 13
+  raceDurationSeconds: 450
+  timeFactor: 32
+  energyDrainPerSecond: 0.9
+  pointerTravelTime: 0.9
+  goodZoneWidth: 0.12
+  perfectZoneWidth: 0.03
+  obstaclesMin: 1
+  obstaclesMax: 3
+  safeStartSegments: 4

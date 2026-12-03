@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: abe48acad7dc78e4ea816b2cc5dfd9e7, type: 3}
+  m_Name: Easy
+  m_EditorClassIdentifier: Assembly-CSharp::Beograd42.Config.DifficultyConfig
+  raceId: 5k
+  displayName: 5 km
+  raceLengthKm: 5
+  route: {fileID: 4900000, guid: a7bc35a15ae5eb64ea0a38e952024ed1, type: 3}
+  baseSpeed: 10
+  raceDurationSeconds: 120
+  timeFactor: 15
+  energyDrainPerSecond: 0.6
+  pointerTravelTime: 1.4
+  goodZoneWidth: 0.25
+  perfectZoneWidth: 0.08
+  obstaclesMin: 0
+  obstaclesMax: 1
+  safeStartSegments: 4

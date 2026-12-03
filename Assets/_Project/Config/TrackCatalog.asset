@@ -1,0 +1,217 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0ee5f7b06e1725e4cb4de2103425d072, type: 3}
+  m_Name: TrackCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::Beograd42.Track.TrackCatalog
+  entries:
+  - name: BG_Beogradska_00_L
+    prefab: {fileID: 919132149155446097, guid: 7ea719e9f4542344cb9dd0a06718b1a8, type: 3}
+  - name: BG_Beogradska_00_R
+    prefab: {fileID: 919132149155446097, guid: e9d248726e203384cab24f919abf3443, type: 3}
+  - name: BG_Beogradska_01_L
+    prefab: {fileID: 919132149155446097, guid: 46890f7e769a8ae46b0b84825b5ef4c5, type: 3}
+  - name: BG_Beogradska_01_R
+    prefab: {fileID: 919132149155446097, guid: 53234ec88fae0f143b43914d6b9ec0b0, type: 3}
+  - name: BG_Beogradska_02_L
+    prefab: {fileID: 919132149155446097, guid: 3c9490f4c62bc844ea21c64ed8a03276, type: 3}
+  - name: BG_Beogradska_02_R
+    prefab: {fileID: 919132149155446097, guid: 57f41f7068559924ba5a44865f01a796, type: 3}
+  - name: BG_Beogradska_03_L
+    prefab: {fileID: 919132149155446097, guid: 73f0958fd96ae9540a5f5b24541d7788, type: 3}
+  - name: BG_Beogradska_03_R
+    prefab: {fileID: 919132149155446097, guid: 6e5238cd5dface64dbed6eb6e0d34264, type: 3}
+  - name: BG_Beogradska_04_L
+    prefab: {fileID: 919132149155446097, guid: fb6ccae0b3b18d943ab6347e3d6d4a37, type: 3}
+  - name: BG_Beogradska_04_R
+    prefab: {fileID: 919132149155446097, guid: 2592fbb424cd3a84e8f7f3807944fddc, type: 3}
+  - name: BG_BulevarkraljaAleksandra_00_L
+    prefab: {fileID: 919132149155446097, guid: e0459decda21d34458dfb9727368d82b, type: 3}
+  - name: BG_BulevarkraljaAleksandra_00_R
+    prefab: {fileID: 919132149155446097, guid: 63d42e65b659885458c3e84f6e7d06d5, type: 3}
+  - name: BG_BulevarkraljaAleksandra_01_L
+    prefab: {fileID: 919132149155446097, guid: 51d11312716992b47bb6e04c01dc40a3, type: 3}
+  - name: BG_BulevarkraljaAleksandra_01_R
+    prefab: {fileID: 919132149155446097, guid: d44215853f9bc8d44a86d0d079faf415, type: 3}
+  - name: BG_BulevarkraljaAleksandra_02_L
+    prefab: {fileID: 919132149155446097, guid: 2d0e221d1b7903144900c9cc61ddca0f, type: 3}
+  - name: BG_BulevarkraljaAleksandra_02_R
+    prefab: {fileID: 919132149155446097, guid: db22271d2f1180144982dd6474f88cf3, type: 3}
+  - name: BG_BulevarkraljaAleksandra_03_L
+    prefab: {fileID: 919132149155446097, guid: ce0fce119bd3f5542a94be39c72645e2, type: 3}
+  - name: BG_BulevarkraljaAleksandra_03_R
+    prefab: {fileID: 919132149155446097, guid: 5c16553e74b689e4db026080b8323b2f, type: 3}
+  - name: BG_BulevarkraljaAleksandra_04_L
+    prefab: {fileID: 919132149155446097, guid: ed2b690cf56ace94badb104a3be6136a, type: 3}
+  - name: BG_BulevarkraljaAleksandra_04_R
+    prefab: {fileID: 919132149155446097, guid: 582da4380f4689f42b5864948ecf0b82, type: 3}
+  - name: BG_BulevarkraljaAleksandra_05_R
+    prefab: {fileID: 919132149155446097, guid: 3b46c16d456be1045bddcc2f430063bf, type: 3}
+  - name: BG_BulevarkraljaAleksandra_06_R
+    prefab: {fileID: 919132149155446097, guid: 7c7f5f955af7449489c9df238660dcf8, type: 3}
+  - name: BG_BulevarMihajlaPupina_02_R
+    prefab: {fileID: 919132149155446097, guid: 96289c9c961041a4591556de90e98d2c, type: 3}
+  - name: BG_BulevarMihajlaPupina_03_R
+    prefab: {fileID: 919132149155446097, guid: 7126bb4f19344dd4da71fc31b35aafac, type: 3}
+  - name: BG_BulevarMihajlaPupina_04_L
+    prefab: {fileID: 919132149155446097, guid: 326ff7f31c83a9240952a38c2164ab7a, type: 3}
+  - name: BG_BulevarMihajlaPupina_04_R
+    prefab: {fileID: 919132149155446097, guid: 58fd204fe44e8f94693982ba070b29e5, type: 3}
+  - name: BG_BulevarMihajlaPupina_05_L
+    prefab: {fileID: 919132149155446097, guid: a9d11a37bb059c847a6733a8b5ee3564, type: 3}
+  - name: BG_BulevarMihajlaPupina_05_R
+    prefab: {fileID: 919132149155446097, guid: a2e682a0b44c78842b2d53e243cad200, type: 3}
+  - name: BG_BulevarMihajlaPupina_06_R
+    prefab: {fileID: 919132149155446097, guid: 2e86276db183d7041961fdc211523257, type: 3}
+  - name: BG_BulevarMihajlaPupina_07_R
+    prefab: {fileID: 919132149155446097, guid: eb359df6895e26544b78558fcc63687d, type: 3}
+  - name: BG_BulevarMihajlaPupina_08_L
+    prefab: {fileID: 919132149155446097, guid: 565c271f9590b75408902c4e1ce99501, type: 3}
+  - name: BG_BulevarMihajlaPupina_08_R
+    prefab: {fileID: 919132149155446097, guid: 293da1fc5efbf0e40b0f057d6af84dea, type: 3}
+  - name: BG_BulevarMihajlaPupina_09_L
+    prefab: {fileID: 919132149155446097, guid: e2f6cbdbe8414db44bc2a0f56448facd, type: 3}
+  - name: BG_BulevarMihajlaPupina_09_R
+    prefab: {fileID: 919132149155446097, guid: e70d11eba53e9bc4394233718dbd17d6, type: 3}
+  - name: BG_BulevarMihajlaPupina_11_L
+    prefab: {fileID: 919132149155446097, guid: 81a1acf1a608020478ac4a107db16eb3, type: 3}
+  - name: BG_BulevarMihajlaPupina_11_R
+    prefab: {fileID: 919132149155446097, guid: 6141fc395bb39f346a267019b2d0710f, type: 3}
+  - name: BG_BulevarMihajlaPupina_12_L
+    prefab: {fileID: 919132149155446097, guid: fa41c15c6d652dc4fa249add92dcbb75, type: 3}
+  - name: BG_BulevarMihajlaPupina_12_R
+    prefab: {fileID: 919132149155446097, guid: ebe644e30aaa198458965247c7c162ba, type: 3}
+  - name: BG_BulevarMihajlaPupina_13_R
+    prefab: {fileID: 919132149155446097, guid: 8a1699591dc30f042978fe1d57f0f5c3, type: 3}
+  - name: BG_BulevarMihajlaPupina_14_R
+    prefab: {fileID: 919132149155446097, guid: 78310bd3e0b5de7439451375dbc85e16, type: 3}
+  - name: BG_BulevarMihajlaPupina_15_R
+    prefab: {fileID: 919132149155446097, guid: 4ec81fc2f5e9e5c449440a9935ad6a6d, type: 3}
+  - name: BG_BulevarMihajlaPupina_16_R
+    prefab: {fileID: 919132149155446097, guid: ebe463a34856ef74fbd3a4ebd91297b8, type: 3}
+  - name: BG_Glavna_00_L
+    prefab: {fileID: 919132149155446097, guid: fac8f0f0205e8b34ea392559dc356bb6, type: 3}
+  - name: BG_Glavna_00_R
+    prefab: {fileID: 919132149155446097, guid: 9b33a543c282c4c46ba61f2116521f20, type: 3}
+  - name: BG_Glavna_01_L
+    prefab: {fileID: 919132149155446097, guid: ff283d23a82f51b48acc4d52710b636d, type: 3}
+  - name: BG_Glavna_01_R
+    prefab: {fileID: 919132149155446097, guid: ed83e8abc39b61e43b348deeec36c6eb, type: 3}
+  - name: BG_Glavna_02_L
+    prefab: {fileID: 919132149155446097, guid: 7f1eff3a21e814245b578cef1f2d02e1, type: 3}
+  - name: BG_Glavna_02_R
+    prefab: {fileID: 919132149155446097, guid: 9af0fd24d09c149458043f89ecbdcde4, type: 3}
+  - name: BG_Glavna_03_L
+    prefab: {fileID: 919132149155446097, guid: 86a3df98f0bb0704684ee3590ce30578, type: 3}
+  - name: BG_Glavna_03_R
+    prefab: {fileID: 919132149155446097, guid: 678d35cfcbebb1346bb10b07964b6314, type: 3}
+  - name: BG_Glavna_04_L
+    prefab: {fileID: 919132149155446097, guid: c7b55462a99f72c4cab502ab7dea962e, type: 3}
+  - name: BG_Glavna_04_R
+    prefab: {fileID: 919132149155446097, guid: dd6dd52b52943c5409f8625e40e33fea, type: 3}
+  - name: BG_Glavna_05_L
+    prefab: {fileID: 919132149155446097, guid: 7a660689d86f0cf44afe9fc208c8c2d8, type: 3}
+  - name: BG_Glavna_05_R
+    prefab: {fileID: 919132149155446097, guid: c8d3ac7d1fa61994485af43dc3a74d5e, type: 3}
+  - name: BG_Glavna_06_L
+    prefab: {fileID: 919132149155446097, guid: 850dc5a07a15cfc448216d1ae3461222, type: 3}
+  - name: BG_Glavna_06_R
+    prefab: {fileID: 919132149155446097, guid: cf955f23124f3d14288fe767fee1c9ce, type: 3}
+  - name: BG_Ground
+    prefab: {fileID: 919132149155446097, guid: 578acac47b447e24bb6d569baf59528f, type: 3}
+  - name: BG_Nemanjina_00_L
+    prefab: {fileID: 919132149155446097, guid: 299214487610a934ab7fa3932867a04d, type: 3}
+  - name: BG_Nemanjina_01_L
+    prefab: {fileID: 919132149155446097, guid: 30d3542c9d973144d964865e7bb9a735, type: 3}
+  - name: BG_Nemanjina_01_R
+    prefab: {fileID: 919132149155446097, guid: ad028fc6ba7f09f4f8b0dc21dd0127a8, type: 3}
+  - name: BG_Nemanjina_02_L
+    prefab: {fileID: 919132149155446097, guid: 75534f63f87cf4a4dadffabc3956809e, type: 3}
+  - name: BG_Nemanjina_02_R
+    prefab: {fileID: 919132149155446097, guid: 997ff7fc5ae13244690e56d77538cbcf, type: 3}
+  - name: BG_Nemanjina_03_L
+    prefab: {fileID: 919132149155446097, guid: 196db384f996f1b40bc41f4e3eb09596, type: 3}
+  - name: BG_Nemanjina_03_R
+    prefab: {fileID: 919132149155446097, guid: 0de99cf3b5f96e0489655fe42e038eda, type: 3}
+  - name: BG_Nemanjina_04_L
+    prefab: {fileID: 919132149155446097, guid: cd400fab50f612a4383b6e27c83bc1b4, type: 3}
+  - name: BG_Nemanjina_04_R
+    prefab: {fileID: 919132149155446097, guid: 95a30cfb7d0b4f546a60a739eccfa886, type: 3}
+  - name: BG_Nemanjina_05_R
+    prefab: {fileID: 919132149155446097, guid: 3938999de2c1a7444b7027687bb56967, type: 3}
+  - name: BG_Terazije_00_L
+    prefab: {fileID: 919132149155446097, guid: 6c11902cc4e89c140a2410748918cdc3, type: 3}
+  - name: BG_Terazije_00_R
+    prefab: {fileID: 919132149155446097, guid: 510becd390c42a24db5ae46864b812f6, type: 3}
+  - name: BG_Terazije_01_L
+    prefab: {fileID: 919132149155446097, guid: ef56acddeb587d2468a8a8c9f6ad6f14, type: 3}
+  - name: BG_Terazije_01_R
+    prefab: {fileID: 919132149155446097, guid: f7dfc3a1cafc1c74d95eb811b9a6f330, type: 3}
+  - name: BG_Terazije_02_L
+    prefab: {fileID: 919132149155446097, guid: b1704e61e3b69c84d896796c35ab9386, type: 3}
+  - name: BG_Terazije_02_R
+    prefab: {fileID: 919132149155446097, guid: a0cbf53213a40534ead02ec744c38ff7, type: 3}
+  - name: BG_Terazije_03_L
+    prefab: {fileID: 919132149155446097, guid: 2ad77e3a16201f5438868b4389667e07, type: 3}
+  - name: BG_Terazije_03_R
+    prefab: {fileID: 919132149155446097, guid: 1402ff38e3410664591081f754f0231d, type: 3}
+  - name: LM_Beogradjanka
+    prefab: {fileID: 919132149155446097, guid: 6560cc50c7fcf8645885112ea712d54b, type: 3}
+  - name: LM_Gardos
+    prefab: {fileID: 919132149155446097, guid: 2c082b21b57485348ac6a73b774e323a, type: 3}
+  - name: LM_HotelMoskva
+    prefab: {fileID: 919132149155446097, guid: 883b57d873bcdf8419cc5e1852e8122c, type: 3}
+  - name: LM_HramSvetogSave
+    prefab: {fileID: 919132149155446097, guid: 859b89a76099d3b498718af58b6d42dc, type: 3}
+  - name: LM_MostNaAdi
+    prefab: {fileID: 919132149155446097, guid: 0d7d48fb21a23994fbbc60a2fccc5b94, type: 3}
+  - name: LM_MostNaAdi_Route
+    prefab: {fileID: 919132149155446097, guid: 6440a64391e67e0469875b7446b5153c, type: 3}
+  - name: LM_NarodnaSkupstina
+    prefab: {fileID: 919132149155446097, guid: e207211ae958af14cba845990883b87a, type: 3}
+  - name: LM_PalataAlbanija
+    prefab: {fileID: 919132149155446097, guid: 3f199a6eb91ebb847ac36aa08539bac8, type: 3}
+  - name: LM_Pobednik
+    prefab: {fileID: 919132149155446097, guid: 04d33ed17bd2f054d84f19693005adb0, type: 3}
+  - name: LM_SvetiMarko
+    prefab: {fileID: 919132149155446097, guid: 1e46e61193ebe0349b6484f6b1eac819, type: 3}
+  - name: LM_Usce
+    prefab: {fileID: 919132149155446097, guid: b97bd6be4021a624d88722e07489cc57, type: 3}
+  - name: Obs_Barrier
+    prefab: {fileID: 919132149155446097, guid: 4f2c25b043c33d343a521951fab5ea8f, type: 3}
+  - name: Obs_Cone
+    prefab: {fileID: 919132149155446097, guid: 4e51aa6b737182e40ae59535c90152d3, type: 3}
+  - name: Obs_Cups
+    prefab: {fileID: 919132149155446097, guid: 892fa9069ef8f33479cc6aef0702aed6, type: 3}
+  - name: Obs_SlowRunner
+    prefab: {fileID: 919132149155446097, guid: 57b5eb06c1ecf644e8b18cae4ff84672, type: 3}
+  - name: Prop_KmSign
+    prefab: {fileID: 919132149155446097, guid: 10defad3cc24e0e46942caeb20c170be, type: 3}
+  - name: Prop_WaterSign
+    prefab: {fileID: 919132149155446097, guid: e647e54547a7889439148e93795e24a9, type: 3}
+  - name: Seg_Boulevard
+    prefab: {fileID: 919132149155446097, guid: 71d8d60f89991de43ae28a68a5dac26d, type: 3}
+  - name: Seg_Bridge
+    prefab: {fileID: 919132149155446097, guid: 4969e412dd9f59940af4099fbcc47950, type: 3}
+  - name: Seg_Downhill
+    prefab: {fileID: 919132149155446097, guid: 8bbaa6af057971f48bf7e9848cd2d1a6, type: 3}
+  - name: Seg_Fans
+    prefab: {fileID: 919132149155446097, guid: 41834b995e78d38419ba55ff9a77f356, type: 3}
+  - name: Seg_Finish
+    prefab: {fileID: 919132149155446097, guid: 785b1fd1f80080c4d8b3dc826e746599, type: 3}
+  - name: Seg_Plain
+    prefab: {fileID: 919132149155446097, guid: b983e131623b2054eb7721dc6783b02c, type: 3}
+  - name: Seg_Start
+    prefab: {fileID: 919132149155446097, guid: 99e8f12cfba71584184d2c4df41a1dfc, type: 3}
+  - name: Seg_Uphill
+    prefab: {fileID: 919132149155446097, guid: 67a46435bec65024d80456226c639a1e, type: 3}
+  - name: Seg_Water
+    prefab: {fileID: 919132149155446097, guid: 2b5748b4a76b2b241afec1a03c485833, type: 3}
