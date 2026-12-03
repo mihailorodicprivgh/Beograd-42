@@ -5,9 +5,15 @@ namespace Beograd42.Track
     public enum ObstacleKind
     {
         SlowRunner,   // spori trkac u traci: usporavanje 50% na 1,5 s, ne moze se preskociti
-        SpilledWater, // prosuta voda / bacene case: posrtanje, moze se preskociti
-        Cone,         // saobracajni cunj: posrtanje, moze se preskociti
-        Barrier,      // ivicnjak / barijera: posrtanje, moze se preskociti
+        SpilledWater, // prosuta voda / bacene case: okliznuce, moze se preskociti
+        Cone,         // saobracajni cunj (vise se ne postavlja samostalno)
+        Barrier,      // ograda "radovi na putu": pad, moze se preskociti
+        DogPoop,      // pseci izmet: okliznuce, posle toga ostaje razmazan trag
+        Pothole,      // rupa u asfaltu: pad
+        OpenManhole,  // otvoren saht bez poklopca: pad
+        TrashBags,    // kese sa smecem: saplitanje (usporavanje)
+        Scooter,      // bacen trotinet: pad
+        Dog,          // pas lutalica pretrcava ulicu: mora da se preskoci
     }
 
     /// <summary>Prepreka na stazi. Sudar proverava RunnerController (bez fizike, jeftino za WebGL).</summary>
@@ -21,6 +27,8 @@ namespace Beograd42.Track
         public float forwardSpeed;
         [Tooltip("Spori trkac krece tek kad mu igrac pridje na ovoliko metara (da ne odluta u druge prepreke)")]
         public float wakeDistance = 40f;
+        /// <summary>Kratka "pouka" za HUD kad igrac naleti na prepreku (prljave ulice Beograda).</summary>
+        public string lesson;
 
         private void Update()
         {

@@ -60,6 +60,54 @@ namespace Beograd42.EditorTools
             return $"{clipName} avg={sum / k:0} [{mn:0}..{mx:0}]";
         }
 
+        /// <summary>Krupni kadar svakog rekvizita/prepreke (Art/Models/Props/&lt;ime&gt;.fbx) na asfaltu: outDir/&lt;ime&gt;.png.</summary>
+        public static string RenderProps(string[] names, string outDir, int w = 480, int h = 320)
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var sun = new GameObject("Sun").AddComponent<Light>();
+            sun.type = LightType.Directional;
+            sun.intensity = 1.3f;
+            sun.shadows = LightShadows.Soft;
+            sun.transform.rotation = Quaternion.Euler(50f, -35f, 0f);
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+            RenderSettings.ambientLight = new Color(0.55f, 0.58f, 0.62f);
+            var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            var gm = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            gm.SetColor("_BaseColor", new Color(0.09f, 0.09f, 0.10f));
+            ground.GetComponent<Renderer>().sharedMaterial = gm;
+            var cam = new GameObject("Cam").AddComponent<Camera>();
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = new Color(0.62f, 0.72f, 0.85f);
+            cam.fieldOfView = 35f;
+            var rt = new RenderTexture(w, h, 24);
+            cam.targetTexture = rt;
+            var tex = new Texture2D(w, h, TextureFormat.RGB24, false);
+            Directory.CreateDirectory(outDir);
+            int n = 0;
+            foreach (var name in names)
+            {
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/_Project/Art/Models/Props/{name}.fbx");
+                if (prefab == null) continue;
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+                var b = new Bounds(go.transform.position, Vector3.zero);
+                foreach (var r in go.GetComponentsInChildren<Renderer>()) b.Encapsulate(r.bounds);
+                float size = Mathf.Max(0.8f, b.size.magnitude);
+                cam.transform.position = b.center + new Vector3(0.6f, 0.55f, -1f).normalized * size * 1.6f;
+                cam.transform.LookAt(b.center);
+                cam.Render();
+                RenderTexture.active = rt;
+                tex.ReadPixels(new Rect(0, 0, w, h), 0, 0);
+                tex.Apply();
+                RenderTexture.active = null;
+                File.WriteAllBytes(Path.Combine(outDir, name + ".png"), tex.EncodeToPNG());
+                Object.DestroyImmediate(go);
+                n++;
+            }
+            cam.targetTexture = null;
+            Object.DestroyImmediate(rt);
+            return n + " rekvizita";
+        }
+
         /// <summary>Svi klipovi iz biblioteka u Art/Animations (bez T-poze i pomocnih __preview__).</summary>
         public static string[] AllClipNames()
         {

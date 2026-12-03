@@ -1441,8 +1441,8 @@
    "x": 60,
    "progress": 0.17,
    "side": "R",
-   "halfAlong": 50.0,
-   "frontX": 30.0
+   "halfAlong": 50.150001525878906,
+   "frontX": 29.849998474121094
   },
   {
    "name": "LM_MostNaAdi_Route",
@@ -1468,8 +1468,8 @@
    "x": 38,
    "progress": 0.88,
    "side": "R",
-   "halfAlong": 45.0,
-   "frontX": 16.0
+   "halfAlong": 45.150001525878906,
+   "frontX": 15.849998474121094
   },
   {
    "name": "LM_HotelMoskva",
@@ -1486,8 +1486,8 @@
    "x": -25,
    "progress": 0.985,
    "side": "L",
-   "halfAlong": 29.0,
-   "frontX": 11.0
+   "halfAlong": 29.149999618530273,
+   "frontX": 10.850000381469727
   }
  ],
  "background": [

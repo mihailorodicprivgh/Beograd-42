@@ -27,23 +27,61 @@ namespace Beograd42.Track
         private RaceSession session;
         private System.Random rnd;
 
-        // modeli iz Blendera -> vrsta prepreke
-        private static readonly (string model, ObstacleKind kind, bool jumpable, float depth)[] Types =
+        // modeli iz Blendera -> vrsta prepreke, tezina (koliko cesto), "pouka" za HUD.
+        // Vecina prepreka prikazuje koliko su beogradske ulice neociscene cak i na dan maratona.
+        private static readonly (string model, ObstacleKind kind, bool jumpable, float depth, int weight, string lesson)[] Types =
         {
-            ("Obs_SlowRunner", ObstacleKind.SlowRunner, false, 0.3f),
-            ("Obs_Cups", ObstacleKind.SpilledWater, true, 0.9f),
-            ("Obs_Cone", ObstacleKind.Cone, true, 0.3f),
-            ("Obs_Barrier", ObstacleKind.Barrier, true, 0.15f),
+            ("Obs_SlowRunner", ObstacleKind.SlowRunner, false, 0.3f, 3, null),
+            ("Obs_Cups", ObstacleKind.SpilledWater, true, 0.9f, 2, "Prosute case niko ne kupi..."),
+            ("Obs_DogPoop", ObstacleKind.DogPoop, true, 0.3f, 3, "Neko nije pokupio za svojim psom!"),
+            ("Obs_Pothole", ObstacleKind.Pothole, true, 0.75f, 2, "Rupa u asfaltu - jos od prosle godine."),
+            ("Obs_Manhole", ObstacleKind.OpenManhole, true, 0.5f, 1, "Saht bez poklopca. Opet."),
+            ("Obs_TrashBags", ObstacleKind.TrashBags, true, 0.5f, 2, "Smece nije odneto ni za maraton."),
+            ("Obs_Scooter", ObstacleKind.Scooter, true, 0.3f, 2, "Trotinet bacen nasred ulice."),
+            ("Obs_Barrier", ObstacleKind.Barrier, true, 0.15f, 1, "Radovi na putu - kao i uvek."),
         };
+        private const string SmearModel = "Obs_PoopSmear";
+        private const string DogModel = "Obs_Dog";
+        [Tooltip("Sansa da na obicnom segmentu (ne na mostu) istrci pas lutalica")]
+        [Range(0f, 1f)] public float dogChance = 0.12f;
 
         private static readonly HashSet<string> AllowedSegments = new() { "Seg_Boulevard", "Seg_Plain", "Seg_Bridge" };
+        private int totalWeight;
 
         private void Awake()
         {
             session = FindFirstObjectByType<RaceSession>();
             pool = new ObjectPool(transform);
             rnd = new System.Random(42);
+            foreach (var t in Types) totalWeight += t.weight;
             track.OnSegmentSpawned += HandleSegment;
+        }
+
+        private int PickType()
+        {
+            int r = rnd.Next(totalWeight);
+            for (int i = 0; i < Types.Length; i++)
+            {
+                r -= Types[i].weight;
+                if (r < 0) return i;
+            }
+            return 0;
+        }
+
+        private Obstacle Spawn(string model, Vector3 pos, ObstacleKind kind, bool jumpable, float depth, string lesson)
+        {
+            var prefab = catalog.Get(model);
+            if (prefab == null) return null;
+            var go = pool.Get(prefab, pos, Quaternion.identity);
+            if (!go.TryGetComponent(out Obstacle o)) o = go.AddComponent<Obstacle>();
+            o.kind = kind;
+            o.jumpable = jumpable;
+            o.depth = depth;
+            o.lesson = lesson;
+            o.forwardSpeed = kind == ObstacleKind.SlowRunner ? slowRunnerSpeed : 0f;
+            o.enabled = true;
+            active.Add(o);
+            return o;
         }
 
         private void HandleSegment(RouteSegment seg, GameObject segmentObject)
@@ -55,24 +93,37 @@ namespace Beograd42.Track
 
             int count = rnd.Next(cfg.obstaclesMin, cfg.obstaclesMax + 1);
             float[] rows = { 7f, 15f, 23f };
+            // pas lutalica: samo na ulici (na mostu nema zgrada iza kojih bi se krio), umesto jednog reda prepreka
+            bool dog = seg.segment != "Seg_Bridge" && rnd.NextDouble() < dogChance;
             for (int i = 0; i < count && i < rows.Length; i++)
             {
+                if (dog && i == 1) continue;
                 int lane = rnd.Next(-1, 2); // jedna prepreka po redu = uvek dve slobodne trake
-                var t = Types[rnd.Next(Types.Length)];
-                var prefab = catalog.Get(t.model);
-                if (prefab == null) continue;
-                var pos = new Vector3(lane * laneWidth, seg.z, seg.y + rows[i]);
-                var go = pool.Get(prefab, pos, Quaternion.identity);
-                if (!go.TryGetComponent(out Obstacle o)) o = go.AddComponent<Obstacle>();
-                o.kind = t.kind;
-                o.jumpable = t.jumpable;
-                o.depth = t.depth;
-                o.forwardSpeed = t.kind == ObstacleKind.SlowRunner ? slowRunnerSpeed : 0f;
-                active.Add(o);
+                var t = Types[PickType()];
+                Spawn(t.model, new Vector3(lane * laneWidth, seg.z, seg.y + rows[i]), t.kind, t.jumpable, t.depth, t.lesson);
+            }
+            if (dog)
+            {
+                var o = Spawn(DogModel, new Vector3(0f, seg.z, seg.y + rows[1]), ObstacleKind.Dog, true, 0.2f,
+                    "Psi lutalice i dalje trce ulicama.");
+                if (o != null)
+                {
+                    if (!o.TryGetComponent(out StrayDog d)) d = o.gameObject.AddComponent<StrayDog>();
+                    d.Init(rnd.Next(2) == 0 ? -1 : 1);
+                }
             }
         }
 
-        public void NotifyHit(Obstacle o) => HitCount++;
+        /// <summary>Sudar: izmet se posle okliznuca razmaze po asfaltu (zamena modela tragom).</summary>
+        public void NotifyHit(Obstacle o)
+        {
+            HitCount++;
+            if (o.kind != ObstacleKind.DogPoop) return;
+            var smear = Spawn(SmearModel, o.transform.position, ObstacleKind.DogPoop, true, 0f, null);
+            if (smear != null) smear.enabled = false; // trag vise nije prepreka (depth 0 + ugasen)
+            active.Remove(o);
+            pool.Release(o.gameObject);
+        }
 
         private void LateUpdate()
         {

@@ -28,6 +28,8 @@ namespace Beograd42.Runner
         public int JumpCount { get; private set; }
         /// <summary>Animacije lika (ako model ima Animator); bez njega ostaje proceduralno poskakivanje.</summary>
         public RunnerAnimator Animator { get; private set; }
+        /// <summary>Poslednja prepreka u koju je trkac udario (HUD prikazuje njenu "pouku").</summary>
+        public Obstacle LastHit { get; private set; }
 
         private RaceSession session;
         private float laneX;            // trenutni X (glatki prelaz)
@@ -100,6 +102,7 @@ namespace Beograd42.Runner
             if (obstacles == null || invulnerable > 0f || !session.IsRunning) return;
             foreach (var o in obstacles.Active)
             {
+                if (!o.enabled) continue; // npr. razmazan trag posle okliznuca
                 if (Mathf.Abs(o.transform.position.z - transform.position.z) > config.hitDepth + o.depth) continue;
                 if (Mathf.Abs(o.transform.position.x - laneX) > config.laneWidth * 0.45f) continue;
                 if (o.jumpable && JumpHeightNow > config.clearHeight) continue;
@@ -111,11 +114,15 @@ namespace Beograd42.Runner
         private void Hit(Obstacle o)
         {
             invulnerable = config.invulnerableTime;
+            LastHit = o;
             if (o.kind == ObstacleKind.SlowRunner)
                 StateMachine.ChangeState(new StumbleState(this, config.slowRunnerMultiplier, config.slowRunnerDuration, true));
-            else if (Animator != null && o.kind == ObstacleKind.SpilledWater)
+            else if (o.kind == ObstacleKind.TrashBags)
+                // kese: saplitanje (trzaj) i usporavanje, trkac moze i dalje da menja traku
+                StateMachine.ChangeState(new StumbleState(this, config.stumbleMultiplier, config.stumbleDuration, true));
+            else if (Animator != null && (o.kind == ObstacleKind.SpilledWater || o.kind == ObstacleKind.DogPoop))
             {
-                // bara: okliznuce (noge odlete napred, pad na ledja, ustajanje); trkac stoji dok ne ustane
+                // bara / izmet: okliznuce (noge odlete napred, pad na ledja, ustajanje); trkac stoji dok ne ustane
                 invulnerable = config.tripDuration + config.invulnerableTime * 0.5f;
                 StateMachine.ChangeState(new StumbleState(this, config.tripMultiplier, config.tripDuration, false, StumbleKind.Trip));
             }

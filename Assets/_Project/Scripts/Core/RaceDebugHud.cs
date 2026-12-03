@@ -20,8 +20,19 @@ namespace Beograd42.Core
 
         private void Start() => session = RaceSession.Current;
 
+        private Obstacle shownHit;
+        private float lessonTimer;
+        private GUIStyle lessonStyle;
+
         private void Update()
         {
+            // "pouka": kratka poruka o prljavim ulicama kad trkac naleti na prepreku
+            if (runner.LastHit != shownHit)
+            {
+                shownHit = runner.LastHit;
+                lessonTimer = string.IsNullOrEmpty(shownHit != null ? shownHit.lesson : null) ? 0f : 3f;
+            }
+            lessonTimer -= Time.deltaTime;
             if (session.IsRunning || session.IsFinished) return;
             t += Time.deltaTime;
             if (t >= startDelay) session.StartRace();
@@ -37,6 +48,12 @@ namespace Beograd42.Core
                 $"Vreme: {(int)ts.TotalHours}:{ts.Minutes:00}:{ts.Seconds:00}   Brzina: {session.CurrentSpeed:0.0} m/s\n" +
                 $"Stanje: {runner.StateMachine.Current?.Name}   Traka: {runner.Lane}   Sudari: {obstacles.HitCount}\n" +
                 $"Deonica: {seg?.section}" + (session.IsFinished ? "\nCILJ!" : ""), style);
+            if (lessonTimer > 0f && shownHit != null)
+            {
+                lessonStyle ??= new GUIStyle(GUI.skin.box)
+                    { fontSize = 30, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, normal = { textColor = Color.white } };
+                GUI.Box(new Rect(Screen.width / 2f - 360, Screen.height * 0.18f, 720, 60), shownHit.lesson, lessonStyle);
+            }
         }
     }
 }

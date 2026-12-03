@@ -21,6 +21,7 @@ namespace Beograd42.Core
 
         private IEnumerator Start()
         {
+            if (duration <= 0f) yield break; // obilazak (StartTour) umesto snimanja trke
             Directory.CreateDirectory(outDir);
             var runner = FindFirstObjectByType<RunnerController>();
             var main = Camera.main;
@@ -54,6 +55,36 @@ namespace Beograd42.Core
             }
             Destroy(side.gameObject);
             Done = true;
+        }
+
+        /// <summary>
+        /// Obilazak grada: trkac se "teleportuje" na zadate udele staze (refleksija na RaceSession.Distance),
+        /// i posle kratkog cekanja snima se kadar kamere igre: tour_&lt;procenat&gt;.png.
+        /// </summary>
+        public static IEnumerator Tour(MonoBehaviour host, string outDir, float[] progress, System.Action done)
+        {
+            Directory.CreateDirectory(outDir);
+            var session = RaceSession.Current;
+            var track = FindFirstObjectByType<Track.TrackSpawner>();
+            var prop = typeof(RaceSession).GetProperty("Distance");
+            var rt = new RenderTexture(640, 360, 24);
+            var tex = new Texture2D(640, 360, TextureFormat.RGB24, false);
+            var cap = host as DevFrameCapture;
+            foreach (var p in progress)
+            {
+                prop.SetValue(session, p * track.Route.lengthMeters);
+                yield return new WaitForSecondsRealtime(1.2f);
+                cap.Save(Camera.main, rt, tex, $"tour_{Mathf.RoundToInt(p * 1000):0000}.png");
+            }
+            done?.Invoke();
+        }
+
+        /// <summary>Pokreni obilazak (poziva se iz Editora preko script_eval).</summary>
+        public void StartTour(float[] progress)
+        {
+            scriptedActions = false;
+            duration = 0f;
+            StartCoroutine(Tour(this, outDir, progress, () => Done = true));
         }
 
         /// <summary>Skok kao da je pritisnut taster (privatni brojac skoka, preko refleksije - samo za test).</summary>

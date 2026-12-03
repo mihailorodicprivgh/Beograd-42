@@ -224,6 +224,7 @@ def lm_palata_albanija(parts, rnd):
     """Palata Albanija: 13 spratova, tamna cigla, ravan krov, natpis."""
     parts.append(box("body", -11, 11, -11, 11, 0, 53, lm("BrickDark")))
     parts.append(box("base", -14, 14, -14, 14, 0, 8, lm("Stone")))
+    windows_all_sides(parts, -14, 14, -14, 14, 1, 7, 1, 4.5, 0.7, 0.6)
     windows_grid(parts, -10.5, 10.5, -11, 9, 52, 12, 6, 0.55, 0.6)
     parts.append(box("top", -9, 9, -9, 9, 53, 56, lm("BrickDark")))
     parts.append(text_mesh("txt", "ALBANIJA", 0, -11.3, 54.5, 2.2, lm("Text") if False else mat("Text")))
@@ -236,6 +237,7 @@ def lm_usce(parts, rnd):
         parts.append(box("band", -17.2, 17.2, -17.2, 17.2, z, z + 0.6, lm("GlassDark")))
     parts.append(box("crown", -15, 15, -15, 15, 135, 141, lm("GlassDark")))
     parts.append(box("podium", -35, 35, -30, 30, 0, 12, lm("Stone")))
+    windows_all_sides(parts, -35, 35, -30, 30, 1, 11, 2, 6.0, 0.7, 0.6)   # izlozi trznog centra
 
 
 def lm_beogradjanka(parts, rnd):
@@ -243,6 +245,7 @@ def lm_beogradjanka(parts, rnd):
     parts.append(box("body", -14, 14, -11, 11, 0, 92, lm("GlassDark")))
     parts.append(box("top", -10, 10, -8, 8, 92, 101, lm("GlassDark")))
     parts.append(box("podium", -30, 30, -22, 22, 0, 14, lm("Stone")))
+    windows_all_sides(parts, -30, 30, -22, 22, 1, 13, 3, 5.0, 0.7, 0.55)  # robna kuca u postolju
     for z in range(16, 92, 4):
         parts.append(box("band", -14.15, 14.15, -11.15, 11.15, z, z + 0.4, lm("Window")))
 

@@ -230,7 +230,7 @@ def place_background(race, sections, total, xbase, landmarks, col):
                             park = None
                             if not overlaps:
                                 park = f"BG_Park_{side}"
-                            elif l.get("frontX", 0) > 18:
+                            elif l.get("frontX", 0) > 24:   # traka je siroka do 21 m
                                 park = f"BG_ParkStrip_{side}"
                             if park and bpy.data.objects.get(park):
                                 o = bpy.data.objects.new(f"{race}_{park}_{int(y)}", bpy.data.objects[park].data)

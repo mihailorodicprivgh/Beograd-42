@@ -287,10 +287,11 @@ def fill_gaps(bm, fronts, s, rnd, lv_range):
             y += w + rnd.uniform(0.0, 2.0)
 
 
-def add_skyline(bm, mod, side, rnd):
+def add_skyline(bm, mod, side, rnd, mi=None):
     """Silueta grada iza ulice: nizovi jednobojnih blokova (magla ih utapa u horizont),
     da se izmedju i iza zgrada ne vidi praznina."""
     s = 1 if side == "R" else -1
+    mi = SKYLINE if mi is None else mi
     for row, (x0, x1, hmin, hmax) in enumerate(((55, 75, 14, 34), (85, 110, 22, 55))):
         y = rnd.uniform(0, 8)
         while y < MODULE_LEN:
@@ -305,11 +306,11 @@ def add_skyline(bm, mod, side, rnd):
             for q in ((0, 1, 2, 3), (4, 7, 6, 5), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)):
                 try:
                     f = bm.faces.new([vs[i] for i in q])
-                    f.material_index = SKYLINE
+                    f.material_index = mi
                 except ValueError:
                     pass
             y += w + rnd.uniform(1, 6)
-    bmesh.ops.recalc_face_normals(bm, faces=[f for f in bm.faces if f.material_index == SKYLINE])
+    bmesh.ops.recalc_face_normals(bm, faces=[f for f in bm.faces if f.material_index == mi])
 
 
 def load(area):
@@ -495,10 +496,10 @@ def build_parks(col):
     rnd = random.Random(99)
     grass, path, hedge = mat("ParkGrass", (0.22, 0.42, 0.16)), mat("ParkPath", (0.60, 0.55, 0.45)), mat("Hedge", (0.12, 0.30, 0.10))
     bark, leaf, leaf2 = mat("Bark"), mat("Leaf"), mat("Leaf2")
-    for variant, x1 in (("Park", 45.0), ("ParkStrip", 15.0)):
+    for variant, x1 in (("Park", 45.0), ("ParkStrip", 21.0)):
         for side, s in (("L", -1), ("R", 1)):
             bm = bmesh.new()
-            mats = [grass, path, hedge, bark, leaf, leaf2]
+            mats = [grass, path, hedge, bark, leaf, leaf2, mat("Skyline", (0.52, 0.60, 0.70))]
 
             def quad(xa, xb, ya, yb, z, mi):
                 xa, xb = sorted((s * xa, s * xb))
@@ -517,7 +518,7 @@ def build_parks(col):
 
             quad(8.0, x1, 0.0, MODULE_LEN, 0.0, 0)
             cube(8.6, 9.4, 0.5, MODULE_LEN - 0.5, 0.0, 0.85, 2)          # zivica uz trotoar
-            rows = [11.5] if variant == "ParkStrip" else [11.5, 18.0, 30.0, 38.0]
+            rows = [11.5, 17.5] if variant == "ParkStrip" else [11.5, 18.0, 30.0, 38.0]
             if variant == "Park":
                 quad(23.0, 25.5, 0.0, MODULE_LEN, 0.01, 1)                # setaliste
             for ri, rx in enumerate(rows):
@@ -533,6 +534,8 @@ def build_parks(col):
                     for f in {f for v in r["verts"] for f in v.link_faces}:
                         f.material_index = mi
                     y += rnd.uniform(7, 11)
+            if variant == "Park":
+                add_skyline(bm, 0, side, rnd, mi=6)   # grad iza parka (da se ne vidi golo tlo do horizonta)
             bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
             name = f"BG_{variant}_{side}"
             me = bpy.data.meshes.new(name)

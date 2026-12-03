@@ -373,6 +373,102 @@ def prop_barrier(parts, rnd):
     parts.append(box("stripe", -0.5, 0.5, -0.045, 0.045, 0.33, 0.52, mat("LaneWhite")))
 
 
+# ---- "prljave ulice" (pouka igre: Beograd ne cisti dovoljno ni na dan maratona) ----
+def blob(name, x, y, z, rx, ry, rz, material, sub=1):
+    o = ico(name, x, y, z, 1.0, material, sub)
+    o.scale = (rx, ry, rz)
+    return o
+
+
+def prop_dog_poop(parts, rnd):
+    """Pseci izmet na asfaltu (karikirano veci da se vidi iz daljine) + par muva. Okliznuce kao bara."""
+    brown, dark = mat("PoopBrown", (0.09, 0.045, 0.015)), mat("PoopDeep", (0.05, 0.025, 0.01))
+    parts.append(blob("p1", 0, 0, 0.09, 0.30, 0.26, 0.11, brown))
+    parts.append(blob("p2", 0.02, 0.01, 0.20, 0.21, 0.18, 0.09, dark))
+    parts.append(blob("p3", 0.03, 0.0, 0.29, 0.12, 0.11, 0.07, brown))
+    for i in range(3):
+        parts.append(blob("fly", rnd.uniform(-0.3, 0.3), rnd.uniform(-0.3, 0.3), rnd.uniform(0.45, 0.7), 0.03, 0.03, 0.02, mat("Fly", (0.02, 0.02, 0.02)), 0))
+
+
+def prop_poop_smear(parts, rnd):
+    """Razmazan izmet posle okliznuca: dug tanak trag u smeru trcanja (+Y)."""
+    brown = mat("PoopBrown", (0.09, 0.045, 0.015))
+    parts.append(blob("smear", 0, 0.5, 0.012, 0.22, 0.95, 0.012, brown))
+    parts.append(blob("smear2", 0.08, 1.3, 0.01, 0.12, 0.35, 0.01, mat("PoopDeep", (0.05, 0.025, 0.01))))
+    parts.append(blob("rest", -0.05, -0.2, 0.05, 0.2, 0.18, 0.05, brown))
+
+
+def prop_pothole(parts, rnd):
+    """Rupa u asfaltu: tamno udubljenje sa izlomljenom ivicom i komadima asfalta."""
+    parts.append(cyl("hole", 0, 0, -0.005, 0.75, 0.012, mat("PotholeDark", (0.03, 0.03, 0.03)), 9))
+    parts.append(cyl("water", 0.1, 0.05, 0.0, 0.35, 0.012, mat("Water"), 7))
+    for i in range(9):
+        a = i / 9 * 6.283 + rnd.uniform(-0.2, 0.2)
+        r = 0.8 + rnd.uniform(-0.05, 0.15)
+        c = box("chunk", -0.12, 0.12, -0.09, 0.09, 0, rnd.uniform(0.04, 0.09), mat("AsphaltChunk", (0.16, 0.16, 0.17)))
+        c.location = (math.cos(a) * r, math.sin(a) * r, 0)
+        c.rotation_euler.z = rnd.uniform(0, 3.14)
+        parts.append(c)
+
+
+def prop_manhole(parts, rnd):
+    """Otvoren saht bez poklopca; poklopac odvaljen pored, preko njega prevrnut cunj."""
+    parts.append(cyl("rim", 0, 0, 0.0, 0.55, 0.04, mat("Steel"), 12))
+    parts.append(cyl("hole", 0, 0, 0.0, 0.45, 0.045, mat("PotholeDark", (0.03, 0.03, 0.03)), 12))
+    lid = cyl("lid", 0, 0, 0.0, 0.48, 0.05, mat("LidIron", (0.20, 0.19, 0.18)), 12)
+    lid.location = (0.75, -0.35, 0.0)
+    lid.rotation_euler = (0, math.radians(12), 0)
+    parts.append(lid)
+    c = cone("cone_down", 0, 0, 0, 0.18, 0.6, mat("Cone"), 8)
+    c.rotation_euler = (0, math.radians(90), math.radians(30))
+    c.location = (-0.7, 0.3, 0.17)
+    parts.append(c)
+
+
+def prop_trash_bags(parts, rnd):
+    """Prepune kese sa smecem nasred trake (+ prosute limenke i papir)."""
+    black = mat("TrashBag", (0.04, 0.04, 0.05))
+    for x, y, s in ((-0.35, 0.0, 1.0), (0.3, 0.1, 0.9), (0.0, -0.25, 0.8), (0.05, 0.25, 0.7)):
+        parts.append(blob("bag", x, y, 0.3 * s, 0.38 * s, 0.34 * s, 0.32 * s, black))
+        parts.append(blob("knot", x, y, 0.62 * s, 0.07, 0.07, 0.1, black, 0))
+    for i in range(5):
+        can = cyl("can", rnd.uniform(-0.8, 0.8), rnd.uniform(-0.7, 0.7), 0.035, 0.035, 0.12, mat(rnd.choice(["BannerRed", "Steel", "Leaf"])), 6)
+        can.rotation_euler = (math.radians(90), 0, rnd.uniform(0, 6.28))
+        parts.append(can)
+    for i in range(3):
+        parts.append(box("paper", -0.1, 0.1, -0.08, 0.08, 0, 0.01, mat("Table")))
+        parts[-1].location = (rnd.uniform(-0.9, 0.9), rnd.uniform(-0.8, 0.8), 0)
+        parts[-1].rotation_euler.z = rnd.uniform(0, 3)
+
+
+def prop_scooter(parts, rnd):
+    """Bacen iznajmljeni trotinet koji lezi preko trake (zelen-beli)."""
+    green, white, black = mat("ScooterGreen", (0.10, 0.55, 0.25)), mat("Table"), mat("TrashBag", (0.04, 0.04, 0.05))
+    # prevrnut na bok (gradjen direktno u lezecoj pozi): daska popreko trake (X), stub lezi na tlu ka +Y,
+    # upravljac strci uvis sa kraja stuba; tockovi leze ravno (osovina vertikalna)
+    parts.append(box("deck", -0.55, 0.45, 0.0, 0.07, 0.0, 0.18, green))
+    parts.append(box("stem", 0.38, 0.46, 0.07, 1.05, 0.04, 0.12, white))
+    parts.append(box("bar", 0.38, 0.46, 0.98, 1.04, 0.0, 0.56, black))
+    for x in (0.47, -0.52):
+        parts.append(cyl("wheel", x, 0.035, 0.0, 0.11, 0.06, black, 8))
+
+
+def prop_dog(parts, rnd):
+    """Lutalica (low-poly pas) koji trci u +X: telo, glava sa njuskom i usima, noge, rep. Visina ~0,5 m."""
+    fur, dark = mat("DogFur", (0.55, 0.38, 0.20)), mat("DogDark", (0.25, 0.16, 0.08))
+    parts.append(box("body", -0.35, 0.35, -0.13, 0.13, 0.25, 0.50, fur))
+    parts.append(box("head", 0.30, 0.55, -0.11, 0.11, 0.42, 0.66, fur))
+    parts.append(box("snout", 0.55, 0.70, -0.06, 0.06, 0.45, 0.55, dark))
+    for s in (-1, 1):
+        parts.append(box("ear", 0.33, 0.42, s * 0.06 - 0.03, s * 0.06 + 0.03, 0.66, 0.76, dark))
+    for x in (-0.25, 0.25):
+        for s in (-1, 1):
+            parts.append(box("leg", x - 0.05, x + 0.05, s * 0.08 - 0.04, s * 0.08 + 0.04, 0.0, 0.27, dark))
+    t = box("tail", -0.55, -0.33, -0.03, 0.03, 0.45, 0.50, fur)
+    t.rotation_euler.y = math.radians(-30)
+    parts.append(t)
+
+
 def prop_slow_runner(parts, rnd):
     person(parts, 0, 0, 0, rnd, 1.0)
 
@@ -395,6 +491,8 @@ SEGMENTS = {
 }
 PROPS = {
     "Obs_Cone": prop_cone, "Obs_Cups": prop_cups, "Obs_Barrier": prop_barrier, "Obs_SlowRunner": prop_slow_runner,
+    "Obs_DogPoop": prop_dog_poop, "Obs_PoopSmear": prop_poop_smear, "Obs_Pothole": prop_pothole,
+    "Obs_Manhole": prop_manhole, "Obs_TrashBags": prop_trash_bags, "Obs_Scooter": prop_scooter, "Obs_Dog": prop_dog,
     "Prop_KmSign": prop_km_sign, "Prop_WaterSign": prop_water_sign,
 }
 
