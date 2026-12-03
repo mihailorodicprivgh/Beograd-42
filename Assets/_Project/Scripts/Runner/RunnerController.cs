@@ -115,7 +115,7 @@ namespace Beograd42.Runner
                 StateMachine.ChangeState(new StumbleState(this, config.slowRunnerMultiplier, config.slowRunnerDuration, true));
             else if (Animator != null && o.kind == ObstacleKind.SpilledWater)
             {
-                // bara: saplitanje i kotrljanje napred (Roll), trkac i dalje napreduje, sporije
+                // bara: okliznuce (noge odlete napred, pad na ledja, ustajanje); trkac stoji dok ne ustane
                 invulnerable = config.tripDuration + config.invulnerableTime * 0.5f;
                 StateMachine.ChangeState(new StumbleState(this, config.tripMultiplier, config.tripDuration, false, StumbleKind.Trip));
             }

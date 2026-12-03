@@ -5,7 +5,7 @@
 import os
 
 D = os.path.dirname(os.path.abspath(__file__))
-for name in ("build_osm.py", "rebuild_all.py"):   # rebuild_all: staza, trase, cuvanje .blend, izvoz
+for name in ("build_landmarks.py", "build_osm.py", "rebuild_all.py"):   # rebuild_all: staza, trase, .blend, izvoz
     path = os.path.join(D, name)
     exec(compile(open(path, encoding="utf-8").read(), path, "exec"), {"__name__": "__main__", "__file__": path})
 print("REBUILD_CITY_OK")

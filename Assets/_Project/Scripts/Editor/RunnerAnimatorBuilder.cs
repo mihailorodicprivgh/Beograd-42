@@ -104,17 +104,19 @@ namespace Beograd42.EditorTools
             g2r.duration = 0.2f;
 
             // bara: okliznuce (Slip_Fall, izvedeno iz Hit_Knockback) -> ustajanje (LayToIdle) -> trcanje.
-            // Prelaz krece od 22% klipa: preskace se cucanj sa pocetka Knockback-a.
+            // Prelaz krece od 10% klipa (preskace se cucanj sa pocetka Knockback-a), duzi prelaz i sporiji klip
+            // da se vidi kako noge odlete i telo padne (ranije je iz trcanja za jedan kadar bio na ledjima).
             SlipClipBuilder.Build();
             var trip = sm.AddState("Trip");
             trip.motion = AssetDatabase.LoadAssetAtPath<AnimationClip>(SlipClipBuilder.Path);
+            trip.speed = 0.75f;
             var tripUp = sm.AddState("TripUp");
             tripUp.motion = C("LayToIdle");
-            tripUp.speed = 1.5f;
+            tripUp.speed = 1.3f;
             var anyTrip = sm.AddAnyStateTransition(trip);
             anyTrip.hasExitTime = false;
-            anyTrip.duration = 0.1f;
-            anyTrip.offset = 0.22f;
+            anyTrip.duration = 0.18f;
+            anyTrip.offset = 0.1f;
             anyTrip.canTransitionToSelf = false;
             anyTrip.AddCondition(AnimatorConditionMode.If, 0, "Trip");
             var t2u = trip.AddTransition(tripUp);

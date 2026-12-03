@@ -712,7 +712,8 @@
    "x": 45,
    "progress": 0.02,
    "side": "R",
-   "halfAlong": 37.10000038146973
+   "halfAlong": 37.10000038146973,
+   "frontX": 7.0
   },
   {
    "name": "LM_NarodnaSkupstina",
@@ -720,7 +721,8 @@
    "x": -45,
    "progress": 0.06,
    "side": "L",
-   "halfAlong": 75.0
+   "halfAlong": 75.1500015258789,
+   "frontX": 5.0
   },
   {
    "name": "LM_HramSvetogSave",
@@ -728,7 +730,8 @@
    "x": 80,
    "progress": 0.12,
    "side": "R",
-   "halfAlong": 75.0
+   "halfAlong": 75.0,
+   "frontX": 25.0
   },
   {
    "name": "LM_Pobednik",
@@ -736,7 +739,8 @@
    "x": -260,
    "progress": 0.23,
    "side": "L",
-   "halfAlong": 55.0
+   "halfAlong": 55.0,
+   "frontX": 257.0
   },
   {
    "name": "LM_Usce",
@@ -744,7 +748,8 @@
    "x": 60,
    "progress": 0.32,
    "side": "R",
-   "halfAlong": 50.0
+   "halfAlong": 50.0,
+   "frontX": 30.0
   },
   {
    "name": "LM_MostNaAdi_Route",
@@ -752,7 +757,8 @@
    "x": 16,
    "progress": 0.56,
    "side": "R",
-   "halfAlong": 212.79904174804688
+   "halfAlong": 212.79904174804688,
+   "frontX": 0.0
   },
   {
    "name": "LM_Beogradjanka",
@@ -760,7 +766,8 @@
    "x": 38,
    "progress": 0.88,
    "side": "R",
-   "halfAlong": 45.0
+   "halfAlong": 45.0,
+   "frontX": 16.0
   },
   {
    "name": "LM_HotelMoskva",
@@ -768,7 +775,8 @@
    "x": 30,
    "progress": 0.965,
    "side": "R",
-   "halfAlong": 40.25
+   "halfAlong": 40.25,
+   "frontX": 8.0
   },
   {
    "name": "LM_PalataAlbanija",
@@ -776,7 +784,8 @@
    "x": -25,
    "progress": 0.985,
    "side": "L",
-   "halfAlong": 29.0
+   "halfAlong": 29.0,
+   "frontX": 11.0
   }
  ],
  "background": [
@@ -785,7 +794,19 @@
    "y": 120.0
   },
   {
+   "module": "BG_Park_L",
+   "y": 240.0
+  },
+  {
+   "module": "BG_ParkStrip_R",
+   "y": 240.0
+  },
+  {
    "module": "BG_Beogradska_00_L",
+   "y": 288.0
+  },
+  {
+   "module": "BG_ParkStrip_R",
    "y": 288.0
   },
   {
@@ -793,8 +814,32 @@
    "y": 408.0
   },
   {
+   "module": "BG_ParkStrip_R",
+   "y": 408.0
+  },
+  {
+   "module": "BG_ParkStrip_L",
+   "y": 528.0
+  },
+  {
    "module": "BG_Beogradska_02_R",
    "y": 528.0
+  },
+  {
+   "module": "BG_BulevarMihajlaPupina_02_L",
+   "y": 806.4000000000001
+  },
+  {
+   "module": "BG_ParkStrip_R",
+   "y": 806.4000000000001
+  },
+  {
+   "module": "BG_BulevarMihajlaPupina_03_L",
+   "y": 926.4000000000001
+  },
+  {
+   "module": "BG_ParkStrip_R",
+   "y": 926.4000000000001
   },
   {
    "module": "BG_BulevarMihajlaPupina_04_L",
@@ -811,6 +856,18 @@
   {
    "module": "BG_BulevarMihajlaPupina_05_R",
    "y": 1166.4
+  },
+  {
+   "module": "BG_BulevarMihajlaPupina_06_L",
+   "y": 1286.4
+  },
+  {
+   "module": "BG_Park_R",
+   "y": 1286.4
+  },
+  {
+   "module": "BG_BulevarMihajlaPupina_07_L",
+   "y": 1843.2
   },
   {
    "module": "BG_BulevarMihajlaPupina_07_R",
@@ -849,12 +906,20 @@
    "y": 2323.2
   },
   {
+   "module": "BG_BulevarMihajlaPupina_13_L",
+   "y": 2443.2
+  },
+  {
    "module": "BG_Nemanjina_00_L",
    "y": 2448.0
   },
   {
    "module": "BG_Nemanjina_01_L",
    "y": 2568.0
+  },
+  {
+   "module": "BG_Park_L",
+   "y": 2688.0
   },
   {
    "module": "BG_Terazije_01_R",

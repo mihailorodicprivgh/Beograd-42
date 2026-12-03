@@ -180,8 +180,10 @@ def build_route(race):
             col.objects.link(o)
             # duzina koju znamenitost zauzima duz staze (posle rotacije je to njena X ili Y dimenzija)
             along = src.dimensions.y if lm.endswith("_Route") else src.dimensions.x
+            # udaljenost fasade od ose staze: lokalni -Y (fasada) posle rotacije gleda ka stazi
+            front = off + min(v[1] for v in src.bound_box) if not lm.endswith("_Route") else 0.0
             landmarks.append({"name": lm, "y": p * total, "x": side * off, "progress": p,
-                              "side": "R" if side > 0 else "L", "halfAlong": along / 2 + 15})
+                              "side": "R" if side > 0 else "L", "halfAlong": along / 2 + 15, "frontX": front})
     background = place_background(race, sections, total, xbase, landmarks, col)
     with open(OUT_JSON.format(race), "w", encoding="utf-8") as f:
         json.dump({"race": race, "segmentLength": SEG_LEN, "moduleLength": MODULE_LEN, "lengthMeters": total,
@@ -218,9 +220,23 @@ def place_background(race, sections, total, xbase, landmarks, col):
                     if idx + 1 >= len(keys):
                         si += 1  # ulica potrosena -> sledeca ulica deonice
                     for side, obj in mods[keys[idx]].items():
-                        blocked = any(l["side"] == side and abs(l["y"] - (y + MODULE_LEN / 2)) < l["halfAlong"] + MODULE_LEN / 2
-                                      for l in landmarks)
-                        if blocked:
+                        near = [l for l in landmarks if l["side"] == side and
+                                abs(l["y"] - (y + MODULE_LEN / 2)) < l["halfAlong"] + MODULE_LEN / 2]
+                        if near:
+                            # umesto praznog tla: park pored znamenitosti; ispred nje samo uska traka
+                            # (zivica + drvored) ako je njena fasada dovoljno daleko od ulice
+                            l = near[0]
+                            overlaps = abs(l["y"] - (y + MODULE_LEN / 2)) < l["halfAlong"] - 15 + MODULE_LEN / 2 + 5
+                            park = None
+                            if not overlaps:
+                                park = f"BG_Park_{side}"
+                            elif l.get("frontX", 0) > 18:
+                                park = f"BG_ParkStrip_{side}"
+                            if park and bpy.data.objects.get(park):
+                                o = bpy.data.objects.new(f"{race}_{park}_{int(y)}", bpy.data.objects[park].data)
+                                o.location = (xbase, y, 0)
+                                col.objects.link(o)
+                                placed.append({"module": park, "y": y})
                             continue
                         o = bpy.data.objects.new(f"{race}_{obj.name}_{int(y)}", obj.data)
                         o.location = (xbase, y, 0)

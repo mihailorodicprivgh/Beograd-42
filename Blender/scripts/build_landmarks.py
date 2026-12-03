@@ -82,6 +82,28 @@ def windows_grid(parts, x0, x1, y_face, z0, z1, floors, cols, w=0.45, h=0.55, de
             parts.append(box("win", cx - fw * w / 2, cx + fw * w / 2, ya, yb, cz - fh * h / 2, cz + fh * h / 2, material))
 
 
+def windows_all_sides(parts, x0, x1, y0, y1, z0, z1, floors, spacing=4.5, w=0.45, h=0.55, material=None):
+    """Prozori na sve cetiri fasade kutije (znamenitosti se vide i sa boka dok im trkac prilazi)."""
+    material = material or lm("Window")
+    fh = (z1 - z0) / floors
+    d = 0.15
+    for f in range(floors):
+        cz = z0 + fh * (f + 0.5)
+        za, zb = cz - fh * h / 2, cz + fh * h / 2
+        nx = max(1, int((x1 - x0) / spacing))
+        fw = (x1 - x0) / nx
+        for c in range(nx):  # fasade u ravnima y0 i y1
+            cx = x0 + fw * (c + 0.5)
+            parts.append(box("win", cx - fw * w / 2, cx + fw * w / 2, y0 - d, y0, za, zb, material))
+            parts.append(box("win", cx - fw * w / 2, cx + fw * w / 2, y1, y1 + d, za, zb, material))
+        ny = max(1, int((y1 - y0) / spacing))
+        fd = (y1 - y0) / ny
+        for c in range(ny):  # fasade u ravnima x0 i x1
+            cy = y0 + fd * (c + 0.5)
+            parts.append(box("win", x0 - d, x0, cy - fd * w / 2, cy + fd * w / 2, za, zb, material))
+            parts.append(box("win", x1, x1 + d, cy - fd * w / 2, cy + fd * w / 2, za, zb, material))
+
+
 # ---------------- znamenitosti ----------------
 def lm_hram_svetog_save(parts, rnd):
     """Hram Svetog Save: krstasta osnova ~91x81 m, centralna kupola do ~70 m, 4 zvonika, zlatni krstovi."""
@@ -180,6 +202,9 @@ def lm_narodna_skupstina(parts, rnd):
         parts.append(dome("side_dome", sx * 50, -10, 24, 6, lm("DomeGreen"), 10, 3))
     windows_grid(parts, -58, -18, -25, 2, 20, 2, 8)
     windows_grid(parts, 18, 58, -25, 2, 20, 2, 8)
+    windows_all_sides(parts, -40, 40, -25, 25, 2, 20, 3, 5.0)          # glavni korpus: bok i ledja
+    for wx0 in (-60, 40):
+        windows_all_sides(parts, wx0, wx0 + 20, -30, 25, 2, 22, 3, 4.5)  # krila
 
 
 def lm_hotel_moskva(parts, rnd):
@@ -191,7 +216,7 @@ def lm_hotel_moskva(parts, rnd):
     parts.append(cyl("corner_tower", -22, -16, 0, 6, 34, lm("Cream"), 12))
     parts.append(dome("corner_dome", -22, -16, 34, 6, lm("DomeGreen"), 12, 4, 1.4))
     parts.append(cyl("spire", -22, -16, 42, 0.4, 4, lm("Gold"), 6))
-    windows_grid(parts, -20, 20, -16, 6, 27, 5, 10)
+    windows_all_sides(parts, -22, 22, -16, 16, 6, 27, 5, 4.0)
     parts.append(text_mesh("txt", "HOTEL MOSKVA", 2, -16.6, 31.2, 2.2, lm("Gold")))
 
 

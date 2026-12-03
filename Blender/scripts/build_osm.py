@@ -210,6 +210,83 @@ ROOF_RIM = len(FACADES) + len(ROOFS)            # indeks materijala ivice atike
 SKYLINE = ROOF_RIM + 1 + len(SHOPS)             # indeks materijala siluete (poslednji)
 
 
+
+def add_building(bm, verts, h, rnd):
+    """Ekstruzija osnove (lista BMVert na z=0) do visine h: zidovi (fasada), krov sa atikom.
+    Vraca False ako osnova nije validan poligon."""
+    try:
+        f = bm.faces.new(verts)
+    except ValueError:
+        return False
+    f.normal_update()
+    if f.normal.z < 0:
+        f.normal_flip()
+    fi, ri = rnd.randrange(len(FACADES)), rnd.randrange(len(ROOFS))
+    ext = bmesh.ops.extrude_face_region(bm, geom=[f])
+    new_faces = [g for g in ext["geom"] if isinstance(g, bmesh.types.BMFace)]
+    for v in (g for g in ext["geom"] if isinstance(g, bmesh.types.BMVert)):
+        v.co.z += h
+    f.material_index = len(FACADES) + ri  # donje lice (brise se kasnije)
+    for nf in new_faces:
+        nf.material_index = len(FACADES) + ri  # krov
+        for e in nf.edges:
+            for lf in e.link_faces:
+                if lf is not nf and lf is not f:
+                    lf.material_index = fi  # zidovi
+        # atika: uski zidic oko ivice krova (krov se spusti 0,6 m unutar ivice)
+        try:
+            ins = bmesh.ops.inset_region(bm, faces=[nf], thickness=0.35, depth=0.0)
+            for rf in ins["faces"]:
+                rf.material_index = ROOF_RIM
+            ex = bmesh.ops.extrude_face_region(bm, geom=[nf])
+            for v in (g for g in ex["geom"] if isinstance(g, bmesh.types.BMVert)):
+                v.co.z -= 0.6
+            for g in ex["geom"]:
+                if isinstance(g, bmesh.types.BMFace):
+                    g.material_index = len(FACADES) + ri
+            bmesh.ops.delete(bm, geom=[nf], context="FACES")   # stari gornji poklopac
+        except Exception:
+            pass
+    return True
+
+
+FRONT_X = 14.0   # zgrada cija je fasada blize od ovoga cini "ulicni front"
+MIN_GAP = 7.0    # praznina u frontu veca od ovoga se popunjava
+
+
+def fill_gaps(bm, fronts, s, rnd, lv_range):
+    """Popuni praznine u uličnom frontu modula zgradama (sirina 9-18 m, dubina 12-22 m, uske prolaze ostavi),
+    da ulica ne deluje prazno. Zgrade iza fronta (dalje od FRONT_X) ne racunaju se kao front."""
+    iv = sorted((a, b) for a, b, x in fronts if x < FRONT_X)
+    gaps, cur = [], 0.0
+    for a, b in iv:
+        if a - cur > MIN_GAP:
+            gaps.append((cur, a))
+        cur = max(cur, b)
+    if MODULE_LEN - cur > MIN_GAP:
+        gaps.append((cur, MODULE_LEN))
+    for g0, g1 in gaps:
+        y = g0 + rnd.uniform(1.0, 2.5)
+        while g1 - y > 6.0:
+            w = min(rnd.uniform(9, 18), g1 - y - 1.0)
+            if w < 5.0:
+                break
+            x0 = FACADE_X + rnd.uniform(0, 1.5)
+            d = rnd.uniform(12, 22)
+            # ne zabijaj se u zgradu koja stoji dublje iza praznine
+            behind = [x for a, b, x in fronts if x >= FRONT_X and a < y + w and b > y]
+            if behind:
+                d = min(d, min(behind) - x0 - 0.5)
+            if d < 4.0:
+                y += w
+                continue
+            xs = (s * x0, s * (x0 + d))
+            vs = [bm.verts.new((x, yy, 0.0)) for x, yy in ((xs[0], y), (xs[1], y), (xs[1], y + w), (xs[0], y + w))]
+            h = rnd.randint(*lv_range) * 3.2 + 1.0
+            add_building(bm, vs, h, rnd)
+            y += w + rnd.uniform(0.0, 2.0)
+
+
 def add_skyline(bm, mod, side, rnd):
     """Silueta grada iza ulice: nizovi jednobojnih blokova (magla ih utapa u horizont),
     da se izmedju i iza zgrada ne vidi praznina."""
@@ -349,6 +426,7 @@ def build_corridor(area, street, lv_range, seed, col):
 
     # 3) ekstruzija u modulima
     bms = {}
+    fronts = {}  # (modul, strana) -> [(y_min, y_max, najbliza |x|)] za popunu praznina
     for t, sd in cands:
         side = 1 if sd[0][1] > 0 else -1
         pts = []
@@ -363,40 +441,19 @@ def build_corridor(area, street, lv_range, seed, col):
         bm = bms.setdefault(key, bmesh.new())
         y0 = mod * MODULE_LEN
         verts = [bm.verts.new((p.x, p.y - y0, 0.0)) for p in pts]
-        try:
-            f = bm.faces.new(verts)
-        except ValueError:
-            continue
-        f.normal_update()
-        if f.normal.z < 0:
-            f.normal_flip()
         h = building_height(t, rnd, lv_range)
-        fi, ri = rnd.randrange(len(FACADES)), rnd.randrange(len(ROOFS))
-        ext = bmesh.ops.extrude_face_region(bm, geom=[f])
-        new_faces = [g for g in ext["geom"] if isinstance(g, bmesh.types.BMFace)]
-        for v in (g for g in ext["geom"] if isinstance(g, bmesh.types.BMVert)):
-            v.co.z += h
-        f.material_index = len(FACADES) + ri  # donje lice (ne vidi se)
-        for nf in new_faces:
-            nf.material_index = len(FACADES) + ri  # krov
-            for e in nf.edges:
-                for lf in e.link_faces:
-                    if lf is not nf and lf is not f:
-                        lf.material_index = fi  # zidovi
-            # atika: uski zidic oko ivice krova (krov se spusti 0,6 m unutar ivice)
-            try:
-                ins = bmesh.ops.inset_region(bm, faces=[nf], thickness=0.35, depth=0.0)
-                for rf in ins["faces"]:
-                    rf.material_index = ROOF_RIM
-                ex = bmesh.ops.extrude_face_region(bm, geom=[nf])
-                for v in (g for g in ex["geom"] if isinstance(g, bmesh.types.BMVert)):
-                    v.co.z -= 0.6
-                for g in ex["geom"]:
-                    if isinstance(g, bmesh.types.BMFace):
-                        g.material_index = len(FACADES) + ri
-                bmesh.ops.delete(bm, geom=[nf], context="FACES")   # stari gornji poklopac
-            except Exception:
-                pass
+        if add_building(bm, verts, h, rnd):
+            ys = [p.y - y0 for p in pts]
+            fronts.setdefault(key, []).append((min(ys), max(ys), min(abs(p.x) for p in pts)))
+    # 4) popuna praznina u uličnom frontu (OSM ima rupe: placevi, raskrsnice, nedostajuci podaci)
+    n_mod = int(total // MODULE_LEN) + 1
+    for mod in range(n_mod):
+        for side in ("L", "R"):
+            key = (mod, side)
+            if key not in bms and not any(k[0] == mod for k in bms):
+                continue  # ceo modul prazan sa obe strane (npr. iza kraja ulice) - ne izmisljaj ulicu
+            bm = bms.setdefault(key, bmesh.new())
+            fill_gaps(bm, fronts.get(key, []), 1 if side == "R" else -1, rnd, lv_range)
     names = []
     shop_first = len(FACADES) + len(ROOFS) + 1
     for (mod, side), bm in sorted(bms.items()):
@@ -432,8 +489,68 @@ def build_corridor(area, street, lv_range, seed, col):
     return names, total
 
 
+def build_parks(col):
+    """Parkovi umesto praznog tla oko znamenitosti: BG_Park_L/R (trava, staze, zivica, drvored, klupe,
+    sirok 9-45 m) i BG_ParkStrip_L/R (samo zivica i jedan drvored, 9-15 m, ispred znamenitosti)."""
+    rnd = random.Random(99)
+    grass, path, hedge = mat("ParkGrass", (0.22, 0.42, 0.16)), mat("ParkPath", (0.60, 0.55, 0.45)), mat("Hedge", (0.12, 0.30, 0.10))
+    bark, leaf, leaf2 = mat("Bark"), mat("Leaf"), mat("Leaf2")
+    for variant, x1 in (("Park", 45.0), ("ParkStrip", 15.0)):
+        for side, s in (("L", -1), ("R", 1)):
+            bm = bmesh.new()
+            mats = [grass, path, hedge, bark, leaf, leaf2]
+
+            def quad(xa, xb, ya, yb, z, mi):
+                xa, xb = sorted((s * xa, s * xb))
+                f = bm.faces.new([bm.verts.new(c) for c in ((xa, ya, z), (xb, ya, z), (xb, yb, z), (xa, yb, z))])
+                f.material_index = mi
+
+            def cube(xa, xb, ya, yb, za, zb, mi):
+                xa, xb = sorted((s * xa, s * xb))
+                r = bmesh.ops.create_cube(bm, size=1.0)
+                for v in r["verts"]:
+                    v.co.x = xa + (v.co.x + 0.5) * (xb - xa)
+                    v.co.y = ya + (v.co.y + 0.5) * (yb - ya)
+                    v.co.z = za + (v.co.z + 0.5) * (zb - za)
+                for f in {f for v in r["verts"] for f in v.link_faces}:
+                    f.material_index = mi
+
+            quad(8.0, x1, 0.0, MODULE_LEN, 0.0, 0)
+            cube(8.6, 9.4, 0.5, MODULE_LEN - 0.5, 0.0, 0.85, 2)          # zivica uz trotoar
+            rows = [11.5] if variant == "ParkStrip" else [11.5, 18.0, 30.0, 38.0]
+            if variant == "Park":
+                quad(23.0, 25.5, 0.0, MODULE_LEN, 0.01, 1)                # setaliste
+            for ri, rx in enumerate(rows):
+                y = rnd.uniform(2, 6) + (4.0 if ri % 2 else 0.0)
+                while y < MODULE_LEN - 2:
+                    tx, h = rx + rnd.uniform(-1.2, 1.2), rnd.uniform(2.8, 4.2)
+                    cube(tx - 0.14, tx + 0.14, y - 0.14, y + 0.14, 0.0, h, 3)
+                    r = bmesh.ops.create_icosphere(bm, subdivisions=1, radius=rnd.uniform(1.6, 2.4))
+                    for v in r["verts"]:
+                        v.co += Vector((s * tx, y, h + 1.0))
+                        v.co.z = h + 1.0 + (v.co.z - h - 1.0) * 0.85
+                    mi = 4 if rnd.random() < 0.5 else 5
+                    for f in {f for v in r["verts"] for f in v.link_faces}:
+                        f.material_index = mi
+                    y += rnd.uniform(7, 11)
+            bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+            name = f"BG_{variant}_{side}"
+            me = bpy.data.meshes.new(name)
+            bm.to_mesh(me)
+            bm.free()
+            for m in mats:
+                me.materials.append(m)
+            o = bpy.data.objects.new(name, me)
+            o["street"] = "__park__"
+            o["module"] = 0
+            o["side"] = side
+            o.location = (-300 if variant == "Park" else -400, 600, 0)
+            col.objects.link(o)
+
+
 def main():
     col = clear_collection("OSMBackground")
+    build_parks(col)
     for m in [m for m in bpy.data.materials if m.name.startswith("M_Facade")]:  # paleta se mozda promenila
         bpy.data.materials.remove(m)
     report = []

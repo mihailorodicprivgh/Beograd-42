@@ -27,9 +27,9 @@ namespace Beograd42.Config
         public float stumbleDuration = 1f;
         [Tooltip("Pad sa animacijom (Hit_Knockback + LayToIdle): koliko trkac stoji dok ne ustane (s)")]
         public float knockdownDuration = 1.9f;
-        [Tooltip("Saplitanje u bari (Roll): trajanje (s) i mnozilac brzine dok se kotrlja")]
-        public float tripDuration = 1.2f;
-        public float tripMultiplier = 0.55f;
+        [Tooltip("Okliznuce u bari (Slip_Fall + LayToIdle): koliko traje (s) i mnozilac brzine (0 = trkac stoji)")]
+        public float tripDuration = 1.9f;
+        public float tripMultiplier = 0f;
         [Tooltip("Neranjivost posle sudara (s)")]
         public float invulnerableTime = 1f;
         [Tooltip("Polovina duzine zone sudara po Z (m)")]
