@@ -1,0 +1,151 @@
+using Beograd42.Config;
+using Beograd42.Core;
+using Beograd42.Runner.States;
+using Beograd42.Track;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Beograd42.Runner
+{
+    /// <summary>
+    /// Trkac: 3 trake (A/D ili strelice), skok (W ili strelica gore), sudari sa preprekama.
+    /// Napred se krece automatski; Z pozicija je predjena distanca iz RaceSession.
+    /// </summary>
+    public class RunnerController : MonoBehaviour
+    {
+        public RunnerConfig config;
+        public TrackSpawner track;
+        public ObstacleSpawner obstacles;
+        [Tooltip("Vizuelni model (dete), animira se proceduralno dok ne stignu prave animacije")]
+        public Transform visual;
+
+        public RunnerStateMachine StateMachine { get; } = new();
+        /// <summary>Traka: -1 leva, 0 srednja, 1 desna.</summary>
+        public int Lane { get; private set; }
+        public bool IsAirborne => jumpTime >= 0f;
+        public float JumpHeightNow { get; private set; }
+        /// <summary>Broj skokova u trci (statistika i testovi).</summary>
+        public int JumpCount { get; private set; }
+
+        private RaceSession session;
+        private float laneX;            // trenutni X (glatki prelaz)
+        private float laneVelocity;
+        private float jumpTime = -1f;   // < 0 = na zemlji
+        private float invulnerable;
+        private float runCycle;
+        private Renderer[] renderers;
+
+        private void Start()
+        {
+            session = RaceSession.Current;
+            renderers = GetComponentsInChildren<Renderer>();
+            StateMachine.ChangeState(new RunningState(this));
+            // brzina trkaca zavisi od trenutnog stanja (posrtanje, cilj...)
+            session.AddSpeedSource(() => StateMachine.Current.SpeedMultiplier);
+            session.OnRaceFinished += () => StateMachine.ChangeState(new FinishedState(this));
+        }
+
+        private void Update()
+        {
+            float dt = Time.deltaTime;
+            ReadInput();
+            StateMachine.Tick(dt);
+
+            // bocno: glatko ka centru trake (oko laneChangeTime sekundi)
+            float targetX = Lane * config.laneWidth;
+            laneX = Mathf.SmoothDamp(laneX, targetX, ref laneVelocity, config.laneChangeTime * 0.5f);
+
+            // skok: parabola visine jumpHeight u trajanju jumpDuration
+            JumpHeightNow = 0f;
+            if (jumpTime >= 0f)
+            {
+                jumpTime += dt;
+                float t = jumpTime / config.jumpDuration;
+                if (t >= 1f) jumpTime = -1f;
+                else JumpHeightNow = 4f * config.jumpHeight * t * (1f - t);
+            }
+
+            float z = session.Distance;
+            float ground = track != null ? track.GroundHeightAt(z) : 0f;
+            transform.position = new Vector3(laneX, ground + JumpHeightNow, z);
+
+            CheckObstacles();
+            UpdateInvulnerability(dt);
+            AnimateVisual(dt);
+        }
+
+        private void ReadInput()
+        {
+            var kb = Keyboard.current;
+            if (kb == null || !session.IsRunning) return;
+            var state = StateMachine.Current;
+            if (state.CanSteer)
+            {
+                if (kb.aKey.wasPressedThisFrame || kb.leftArrowKey.wasPressedThisFrame) Lane = Mathf.Max(-1, Lane - 1);
+                if (kb.dKey.wasPressedThisFrame || kb.rightArrowKey.wasPressedThisFrame) Lane = Mathf.Min(1, Lane + 1);
+            }
+            if (state.CanJump && !IsAirborne && (kb.wKey.wasPressedThisFrame || kb.upArrowKey.wasPressedThisFrame))
+            {
+                jumpTime = 0f;
+                JumpCount++;
+            }
+        }
+
+        /// <summary>Sudar: ista traka (po X), preklapanje po Z i trkac nije dovoljno visoko za preskok.</summary>
+        private void CheckObstacles()
+        {
+            if (obstacles == null || invulnerable > 0f || !session.IsRunning) return;
+            foreach (var o in obstacles.Active)
+            {
+                if (Mathf.Abs(o.transform.position.z - transform.position.z) > config.hitDepth + o.depth) continue;
+                if (Mathf.Abs(o.transform.position.x - laneX) > config.laneWidth * 0.45f) continue;
+                if (o.jumpable && JumpHeightNow > config.clearHeight) continue;
+                Hit(o);
+                break;
+            }
+        }
+
+        private void Hit(Obstacle o)
+        {
+            invulnerable = config.invulnerableTime;
+            if (o.kind == ObstacleKind.SlowRunner)
+                StateMachine.ChangeState(new StumbleState(this, config.slowRunnerMultiplier, config.slowRunnerDuration, true));
+            else
+                StateMachine.ChangeState(new StumbleState(this, config.stumbleMultiplier, config.stumbleDuration, false));
+            obstacles.NotifyHit(o);
+        }
+
+        /// <summary>Treperenje modela dok je trkac neranjiv posle sudara.</summary>
+        private void UpdateInvulnerability(float dt)
+        {
+            if (invulnerable <= 0f) return;
+            invulnerable -= dt;
+            bool visible = invulnerable <= 0f || Mathf.Repeat(invulnerable, 0.16f) > 0.08f;
+            foreach (var r in renderers) r.enabled = visible;
+        }
+
+        /// <summary>Proceduralna animacija: poskakivanje u ritmu koraka i nagib unapred.</summary>
+        private void AnimateVisual(float dt)
+        {
+            if (visual == null) return;
+            float speed01 = session.CurrentSpeed / Mathf.Max(1f, session.Difficulty.baseSpeed);
+            runCycle += dt * 11f * Mathf.Clamp(speed01, 0.3f, 1.5f);
+            float bob = IsAirborne || session.IsFinished ? 0f : Mathf.Abs(Mathf.Sin(runCycle)) * 0.12f;
+            float lean = session.IsFinished ? 0f : 8f * speed01;
+            float tilt = -laneVelocity * 2.5f; // nagib u stranu pri promeni trake
+            visual.localPosition = new Vector3(0f, bob, 0f);
+            visual.localRotation = Quaternion.Euler(lean, 0f, tilt);
+        }
+
+        public void PlayStumble(bool hard)
+        {
+            // TODO (animacije): okidac posrtanja; za sada samo kratko spustanje modela
+            if (visual != null) visual.localPosition += Vector3.down * (hard ? 0.25f : 0.1f);
+        }
+
+        public void PlayCelebrate()
+        {
+            // TODO (animacije): slavlje na cilju
+        }
+    }
+}
