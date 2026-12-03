@@ -62,11 +62,13 @@ namespace Beograd42.Track
             foreach (var s in Route.segments)
                 items.Add(new Item { model = s.segment, pos = new Vector3(0, s.z, s.y), start = s.y, end = s.y + seg,
                                      ahead = segmentsAhead, segment = s });
+            rivers = RouteTerrain.RiverZones(Route);
             foreach (var b in Route.background)
-                items.Add(new Item { model = b.module, pos = new Vector3(0, 0, b.y), start = b.y, end = b.y + mod,
-                                     ahead = backgroundAhead });
+                if (RiverOverlap(b.y, b.y + mod) < 0.35f * mod) // zgrade ne stoje na reci (RouteTerrain)
+                    items.Add(new Item { model = b.module, pos = new Vector3(0, 0, b.y), start = b.y, end = b.y + mod,
+                                         ahead = backgroundAhead });
             for (float z = 0; z < Route.lengthMeters; z += mod)
-                if (!OverlapsBridge(z, z + mod)) // ispod mosta je reka (deo Seg_Bridge), ne tlo
+                if (RiverOverlap(z, z + mod) <= 0f) // ispod mosta je reka, ne tlo
                     items.Add(new Item { model = "BG_Ground", pos = new Vector3(0, 0, z), start = z, end = z + mod,
                                          ahead = backgroundAhead });
             foreach (var l in Route.landmarks)
@@ -76,11 +78,14 @@ namespace Beograd42.Track
             items.Sort((a, b) => (a.start - a.ahead).CompareTo(b.start - b.ahead));
         }
 
-        private bool OverlapsBridge(float z0, float z1)
+        private List<(float a, float b)> rivers;
+
+        /// <summary>Koliko metara opsega [z0, z1] lezi iznad reke.</summary>
+        private float RiverOverlap(float z0, float z1)
         {
-            foreach (var s in Route.segments)
-                if (s.segment == "Seg_Bridge" && s.y < z1 && s.y + Route.segmentLength > z0) return true;
-            return false;
+            float sum = 0f;
+            foreach (var (a, b) in rivers) sum += Mathf.Max(0f, Mathf.Min(b, z1) - Mathf.Max(a, z0));
+            return sum;
         }
 
         private void Start() => Refresh(session.Distance);

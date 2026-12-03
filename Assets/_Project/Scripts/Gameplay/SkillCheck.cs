@@ -79,7 +79,8 @@ namespace Beograd42.Gameplay
         private void Update()
         {
             if (!IsActive) return;
-            WindowRemaining -= Time.deltaTime;
+            // nerealno vreme: igra je tokom check-a usporena (cutscene), a skala/punjenje idu normalnom brzinom
+            WindowRemaining -= Time.unscaledDeltaTime;
 
             if (EvaluateInput())
             {

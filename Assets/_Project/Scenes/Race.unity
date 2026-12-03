@@ -262,7 +262,7 @@ Transform:
   - {fileID: 1289328592}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &450332329
+--- !u!1 &445460138
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -270,40 +270,130 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 450332331}
-  - component: {fileID: 450332330}
+  - component: {fileID: 445460145}
+  - component: {fileID: 445460144}
+  - component: {fileID: 445460139}
+  - component: {fileID: 445460143}
+  - component: {fileID: 445460142}
+  - component: {fileID: 445460141}
+  - component: {fileID: 445460140}
   m_Layer: 0
-  m_Name: Hud
+  m_Name: Gameplay
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &450332330
+--- !u!114 &445460139
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 450332329}
+  m_GameObject: {fileID: 445460138}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c7da4032bda0e11478e39502f7261cda, type: 3}
+  m_Script: {fileID: 11500000, guid: 27b6776b877dc16468eb758dcc61a143, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Beograd42.Core.RaceHud
+  m_EditorClassIdentifier: Assembly-CSharp::Beograd42.Gameplay.SkillCheckDirector
   runner: {fileID: 276596585}
-  energy: {fileID: 694216029}
-  director: {fileID: 694216024}
   track: {fileID: 176916882}
-  obstacles: {fileID: 657218929}
-  countdown: 3
---- !u!4 &450332331
+  energy: {fileID: 445460144}
+  water: {fileID: 445460143}
+  highFive: {fileID: 445460142}
+  wall: {fileID: 445460141}
+  finishStorm: {fileID: 445460140}
+  cameraFollow: {fileID: 1222425295}
+  waterMarkerMaterial: {fileID: 2100000, guid: 0dc1e51f7b4ada841b3151b12ec47fdf, type: 2}
+  fansMarkerMaterial: {fileID: 2100000, guid: 33497232545a51f4aa61841ee87b0baa, type: 2}
+  finishStormStart: 0.94
+  fansSpacing: 260
+  announceDistance: 160
+  slowMotion: 0.2
+  lingerSeconds: 1.1
+--- !u!114 &445460140
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 445460138}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2211ef69eabb3f45a2c120be8267f9f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Beograd42.Gameplay.FinishStormCheck
+  session: {fileID: 0}
+  energy: {fileID: 0}
+  oncePerRace: 1
+--- !u!114 &445460141
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 445460138}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4395116ac8959554192c453a6cfd30b6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Beograd42.Gameplay.WallCheck
+  session: {fileID: 0}
+  energy: {fileID: 0}
+  minKm: 30
+--- !u!114 &445460142
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 445460138}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7890eb3449cf440419de38d25d8d1e53, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Beograd42.Gameplay.HighFiveCheck
+  session: {fileID: 0}
+  energy: {fileID: 0}
+--- !u!114 &445460143
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 445460138}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dec7a0a0b61e1094d92b0d90c4b03a22, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Beograd42.Gameplay.WaterCheck
+  session: {fileID: 0}
+  energy: {fileID: 0}
+  fillRate: 0.45
+  fillAcceleration: 0.7
+  startTimeout: 2.5
+  perfectFrom: 0.9
+--- !u!114 &445460144
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 445460138}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4e5c20b64e10af4583b4ef9e31fec2d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Beograd42.Gameplay.EnergySystem
+  session: {fileID: 0}
+  sprintKey: 51
+--- !u!4 &445460145
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 450332329}
+  m_GameObject: {fileID: 445460138}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -444,6 +534,7 @@ MonoBehaviour:
   slowRunnerSpeed: 2
   finishStormStart: 0.94
   dogChance: 0.12
+  zoneClearDistance: 45
 --- !u!4 &657218930
 Transform:
   m_ObjectHideFlags: 0
@@ -451,135 +542,6 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 657218928}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &694216023
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 694216030}
-  - component: {fileID: 694216029}
-  - component: {fileID: 694216024}
-  - component: {fileID: 694216028}
-  - component: {fileID: 694216027}
-  - component: {fileID: 694216026}
-  - component: {fileID: 694216025}
-  m_Layer: 0
-  m_Name: Gameplay
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &694216024
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 694216023}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 27b6776b877dc16468eb758dcc61a143, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Beograd42.Gameplay.SkillCheckDirector
-  runner: {fileID: 276596585}
-  track: {fileID: 176916882}
-  energy: {fileID: 694216029}
-  water: {fileID: 694216028}
-  highFive: {fileID: 694216027}
-  wall: {fileID: 694216026}
-  finishStorm: {fileID: 694216025}
-  finishStormStart: 0.94
---- !u!114 &694216025
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 694216023}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b2211ef69eabb3f45a2c120be8267f9f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Beograd42.Gameplay.FinishStormCheck
-  session: {fileID: 0}
-  energy: {fileID: 0}
-  oncePerRace: 1
---- !u!114 &694216026
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 694216023}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4395116ac8959554192c453a6cfd30b6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Beograd42.Gameplay.WallCheck
-  session: {fileID: 0}
-  energy: {fileID: 0}
-  minKm: 30
---- !u!114 &694216027
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 694216023}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7890eb3449cf440419de38d25d8d1e53, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Beograd42.Gameplay.HighFiveCheck
-  session: {fileID: 0}
-  energy: {fileID: 0}
---- !u!114 &694216028
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 694216023}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dec7a0a0b61e1094d92b0d90c4b03a22, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Beograd42.Gameplay.WaterCheck
-  session: {fileID: 0}
-  energy: {fileID: 0}
---- !u!114 &694216029
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 694216023}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4e5c20b64e10af4583b4ef9e31fec2d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Beograd42.Gameplay.EnergySystem
-  session: {fileID: 0}
-  sprintKey: 51
---- !u!4 &694216030
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 694216023}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -625,6 +587,7 @@ MonoBehaviour:
   lookAhead: 8
   lookHeight: 1.2
   lateralSmooth: 8
+  cutBlendSpeed: 3
 --- !u!114 &1222425296
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -775,6 +738,168 @@ Transform:
   - {fileID: 642423539}
   m_Father: {fileID: 276596586}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1339210282
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1339210285}
+  - component: {fileID: 1339210284}
+  - component: {fileID: 1339210283}
+  m_Layer: 0
+  m_Name: Crowd
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1339210283
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1339210282}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56062975f7b0b59439a31bb5bf977c37, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Beograd42.Crowd.CrowdSpawner
+  track: {fileID: 176916882}
+  crowd: {fileID: 1339210284}
+--- !u!114 &1339210284
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1339210282}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e08b9a850729a3f469c1ddd26aeac5f5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Beograd42.Crowd.CrowdRenderer
+  bank: {fileID: 11400000, guid: 34872ac89c4e5b1478bee22174790c9b, type: 2}
+  keepBehind: 30
+--- !u!4 &1339210285
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1339210282}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1920667178
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1920667180}
+  - component: {fileID: 1920667179}
+  m_Layer: 0
+  m_Name: Hud
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1920667179
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1920667178}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7da4032bda0e11478e39502f7261cda, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Beograd42.Core.RaceHud
+  runner: {fileID: 276596585}
+  energy: {fileID: 445460144}
+  director: {fileID: 445460139}
+  track: {fileID: 176916882}
+  obstacles: {fileID: 657218929}
+  countdown: 3
+--- !u!4 &1920667180
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1920667178}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1952150367
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1952150369}
+  - component: {fileID: 1952150368}
+  m_Layer: 0
+  m_Name: Terrain
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1952150368
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1952150367}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3ac9495f389cdfd4488c7fe23a58b0bc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Beograd42.Track.RouteTerrain
+  track: {fileID: 176916882}
+  landMaterial: {fileID: 2100000, guid: 147bb248f99066d45bf4b77b31c6e2fe, type: 2}
+  waterMaterial: {fileID: 2100000, guid: 0409c3258d33de34bb3a4a52fe733325, type: 2}
+  quayMaterial: {fileID: 2100000, guid: ce3f975eb83247143a344578a706b432, type: 2}
+  halfWidth: 1500
+  landY: -0.08
+  waterY: -9.05
+--- !u!4 &1952150369
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1952150367}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2128580866
 GameObject:
   m_ObjectHideFlags: 0
@@ -882,5 +1007,7 @@ SceneRoots:
   - {fileID: 657218930}
   - {fileID: 276596586}
   - {fileID: 1222425299}
-  - {fileID: 694216030}
-  - {fileID: 450332331}
+  - {fileID: 1952150369}
+  - {fileID: 1339210285}
+  - {fileID: 445460145}
+  - {fileID: 1920667180}

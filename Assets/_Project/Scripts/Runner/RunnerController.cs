@@ -83,15 +83,14 @@ namespace Beograd42.Runner
 
         private void ReadInput()
         {
-            var kb = Keyboard.current;
-            if (kb == null || !session.IsRunning) return;
+            if (!session.IsRunning) return;
             var state = StateMachine.Current;
             if (state.CanSteer && !SteerLocked)
             {
-                if (kb.aKey.wasPressedThisFrame || kb.leftArrowKey.wasPressedThisFrame) Lane = Mathf.Max(-1, Lane - 1);
-                if (kb.dKey.wasPressedThisFrame || kb.rightArrowKey.wasPressedThisFrame) Lane = Mathf.Min(1, Lane + 1);
+                if (GameInput.WasPressed(Key.A) || GameInput.WasPressed(Key.LeftArrow)) Lane = Mathf.Max(-1, Lane - 1);
+                if (GameInput.WasPressed(Key.D) || GameInput.WasPressed(Key.RightArrow)) Lane = Mathf.Min(1, Lane + 1);
             }
-            if (state.CanJump && !IsAirborne && (kb.wKey.wasPressedThisFrame || kb.upArrowKey.wasPressedThisFrame))
+            if (state.CanJump && !IsAirborne && (GameInput.WasPressed(Key.W) || GameInput.WasPressed(Key.UpArrow)))
             {
                 jumpTime = 0f;
                 JumpCount++;

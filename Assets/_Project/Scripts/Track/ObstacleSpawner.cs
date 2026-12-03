@@ -57,6 +57,20 @@ namespace Beograd42.Track
             track.OnSegmentSpawned += HandleSegment;
         }
 
+        private const int NoZone = 99;
+        [Tooltip("Koliko metara pre zone (voda/navijaci) traka za tu zonu ostaje bez prepreka")]
+        public float zoneClearDistance = 45f;
+        private List<Gameplay.SkillCheckDirector.Zone> zones;
+
+        /// <summary>Traka koja mora ostati cista na distanci z (ili NoZone).</summary>
+        private int ZoneLaneAt(float z)
+        {
+            zones ??= Gameplay.SkillCheckDirector.ZonesFor(track.Route);
+            foreach (var zn in zones)
+                if (z > zn.start - zoneClearDistance && z < zn.start + 6f) return zn.lane;
+            return NoZone;
+        }
+
         private int PickType()
         {
             int r = rnd.Next(totalWeight);
@@ -94,11 +108,14 @@ namespace Beograd42.Track
             int count = rnd.Next(cfg.obstaclesMin, cfg.obstaclesMax + 1);
             float[] rows = { 7f, 15f, 23f };
             // pas lutalica: samo na ulici (na mostu nema zgrada iza kojih bi se krio), umesto jednog reda prepreka
-            bool dog = seg.segment != "Seg_Bridge" && rnd.NextDouble() < dogChance;
+            bool dog = seg.segment != "Seg_Bridge" && rnd.NextDouble() < dogChance && ZoneLaneAt(seg.y + rows[1]) == NoZone;
             for (int i = 0; i < count && i < rows.Length; i++)
             {
                 if (dog && i == 1) continue;
                 int lane = rnd.Next(-1, 2); // jedna prepreka po redu = uvek dve slobodne trake
+                // pred punktom sa vodom / navijacima traka u koju igrac mora da predje ostaje cista
+                int keep = ZoneLaneAt(seg.y + rows[i]);
+                if (lane == keep) lane = 0; // pomeri prepreku u srednju traku
                 var t = Types[PickType()];
                 Spawn(t.model, new Vector3(lane * laneWidth, seg.z, seg.y + rows[i]), t.kind, t.jumpable, t.depth, t.lesson);
             }

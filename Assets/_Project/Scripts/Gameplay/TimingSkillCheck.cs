@@ -35,7 +35,7 @@ namespace Beograd42.Gameplay
 
         protected override bool EvaluateInput()
         {
-            t += Time.deltaTime;
+            t += Time.unscaledDeltaTime;
             Pointer = Mathf.PingPong(t / TravelTime, 1f);
             if (!Core.GameInput.WasPressed(ActionKey)) return false;
 

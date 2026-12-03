@@ -656,6 +656,30 @@ PROTOTYPES = [
                              cap=True, eye_asym=0.95, brow_tilt=-0.02),
      dict(shirt=(0.08, 0.55, 0.38), shorts=(0.40, 0.06, 0.45), shoes=(0.85, 0.85, 0.85), socks=(0.90, 0.30, 0.50),
           bib="7")),
+    # ---- ostali trkaci (spori trkaci na stazi) ----
+    ("CH_Runner3", body_type(SKIN_TONES[0], "short", HAIR_COLORS[3], head_r=0.175, limb=1.05, headband=True, stubble=True),
+     dict(shirt=(0.95, 0.45, 0.05), shorts=(0.05, 0.05, 0.05), shoes=(0.95, 0.95, 0.20), socks=(0.95, 0.95, 0.95),
+          bib="88")),
+    ("CH_Runner4", body_type(SKIN_TONES[2], "bald", HAIR_COLORS[0], head_r=0.18, belly=0.10, nose_r=0.055, brow_tilt=0.06),
+     dict(shirt=(0.15, 0.35, 0.85), shorts=(0.60, 0.60, 0.62), shoes=(0.10, 0.10, 0.10), socks=(0.20, 0.20, 0.80),
+          bib="404")),
+    ("CH_Runner5", body_type(SKIN_TONES[3], "ponytail", HAIR_COLORS[0], head_r=0.16, limb=0.95, cap=True, eye_asym=0.85),
+     dict(shirt=(0.90, 0.20, 0.55), shorts=(0.05, 0.05, 0.12), shoes=(0.30, 0.85, 0.55), socks=(0.95, 0.95, 0.95),
+          bib="21")),
+    # ---- publika (bez startnog broja, majice sa rukavima) ----
+    ("CH_FanDeda", body_type(SKIN_TONES[1], "bald", HAIR_COLORS[4], head_r=0.19, belly=0.12, nose_r=0.065, mustache=True,
+                             brow_tilt=0.07),
+     dict(shirt=(0.85, 0.85, 0.80), shorts=(0.25, 0.20, 0.15), shoes=(0.20, 0.12, 0.06), socks=(0.30, 0.30, 0.30), sleeves=True)),
+    ("CH_FanBaka", body_type(SKIN_TONES[0], "ponytail", HAIR_COLORS[4], head_r=0.175, belly=0.08, nose_r=0.05, limb=0.92),
+     dict(shirt=(0.45, 0.15, 0.50), shorts=(0.15, 0.15, 0.25), shoes=(0.10, 0.10, 0.10), socks=(0.60, 0.45, 0.40), sleeves=True)),
+    ("CH_FanTata", body_type(SKIN_TONES[2], "short", HAIR_COLORS[0], head_r=0.18, belly=0.06, stubble=True, mustache=True),
+     dict(shirt=(0.75, 0.08, 0.10), shorts=(0.15, 0.25, 0.45), shoes=(0.90, 0.90, 0.90), socks=(0.90, 0.90, 0.90), sleeves=True)),
+    ("CH_FanMama", body_type(SKIN_TONES[3], "ponytail", HAIR_COLORS[3], head_r=0.165, limb=0.95, eye_asym=0.92),
+     dict(shirt=(0.10, 0.60, 0.65), shorts=(0.85, 0.85, 0.85), shoes=(0.95, 0.40, 0.55), socks=(0.95, 0.95, 0.95), sleeves=True)),
+    ("CH_FanKlinac", body_type(SKIN_TONES[4], "short", HAIR_COLORS[0], head_r=0.20, limb=0.85, cap=True, nose_r=0.035),
+     dict(shirt=(0.95, 0.85, 0.10), shorts=(0.10, 0.30, 0.70), shoes=(0.85, 0.15, 0.10), socks=(0.95, 0.95, 0.95), sleeves=True)),
+    ("CH_FanTinejdzer", body_type(SKIN_TONES[0], "short", HAIR_COLORS[2], head_r=0.17, limb=1.02, stubble=True),
+     dict(shirt=(0.08, 0.08, 0.10), shorts=(0.30, 0.32, 0.35), shoes=(0.95, 0.95, 0.95), socks=(0.10, 0.10, 0.10), sleeves=True)),
 ]
 
 
@@ -672,7 +696,7 @@ def main():
     out = []
     for i, (n, b, o) in enumerate(PROTOTYPES):
         rig, mesh = make_character(n, b, o, seed=i + 1)
-        rig.location = (i * 1.3, -2000, 0)
+        rig.location = (i * 1.3, -2000, 0)   # van staze (red likova za pregled)
         out.append((n, len(mesh.data.polygons)))
     print("CHARS", out)
 

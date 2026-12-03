@@ -37,7 +37,24 @@ namespace Beograd42.Core
             if (keyDown) { keyDown = false; return; }
             var dir = FindFirstObjectByType<Gameplay.SkillCheckDirector>();
             var a = dir != null ? dir.Active : null;
-            if (a == null || !a.IsActive) return;
+            // pred zonu (voda desno, navijaci levo) predji u pravu traku
+            if (a == null && dir != null && dir.ZoneAhead != null && dir.ZoneAheadDistance < 70f)
+            {
+                var runner = FindFirstObjectByType<RunnerController>();
+                if (runner.Lane != dir.ZoneAhead.lane)
+                {
+                    GameInput.Simulate(runner.Lane < dir.ZoneAhead.lane ? UnityEngine.InputSystem.Key.D : UnityEngine.InputSystem.Key.A);
+                    keyDown = true;
+                    return;
+                }
+            }
+            if (a == null || !a.IsActive) { GameInput.SimulateHold(UnityEngine.InputSystem.Key.E, false); return; }
+            if (a is Gameplay.WaterCheck w)
+            {
+                // flasa: drzi E do ~93% (autoMiss: drzi dok se ne prelije)
+                GameInput.SimulateHold(UnityEngine.InputSystem.Key.E, autoMiss || w.Fill < 0.93f);
+                return;
+            }
             UnityEngine.InputSystem.Key key;
             if (a is Gameplay.TimingSkillCheck t)
             {

@@ -236,7 +236,7 @@ MonoBehaviour:
   - name: Obs_Scooter
     prefab: {fileID: 919132149155446097, guid: 81a0525853db09e4fa2cd92702a0d718, type: 3}
   - name: Obs_SlowRunner
-    prefab: {fileID: 919132149155446097, guid: 57b5eb06c1ecf644e8b18cae4ff84672, type: 3}
+    prefab: {fileID: 2273477606123454452, guid: 4ae9a4793a960304e8e8c63b1449b109, type: 3}
   - name: Obs_TrashBags
     prefab: {fileID: 919132149155446097, guid: cea06d4b07021c04786ba8ca4d04eacc, type: 3}
   - name: Prop_KmSign

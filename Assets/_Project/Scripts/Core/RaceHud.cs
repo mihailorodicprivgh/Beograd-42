@@ -30,7 +30,9 @@ namespace Beograd42.Core
         private Font font;
         private Text kmText, timeText, sectionText, energyLabel, centerText, promptText, resultText, lessonText, toastText, hintText;
         private Image energyFill, progressFill, skillGood, skillPerfect, skillPointer, mashFill;
-        private RectTransform skillPanel, lessonPanel, finishPanel;
+        private RectTransform skillPanel, lessonPanel, finishPanel, zonePanel, bottlePanel;
+        private Text zoneText, zoneArrow;
+        private Image bottleFill;
         private Text finishText;
         private float countdownLeft, resultTimer, lessonTimer, toastTimer, nextExhaustToast;
         private Obstacle shownHit;
@@ -58,6 +60,14 @@ namespace Beograd42.Core
                 director.CheckStarted += c => shown = c;
                 foreach (var c in new SkillCheck[] { director.water, director.highFive, director.wall, director.finishStorm })
                     if (c != null) c.Completed += ok => ShowResult(c.LastResult);
+                director.water.Completed += ok =>
+                {
+                    if (director.water.Overflowed) { resultText.text = "PRELILO SE!"; }
+                    else if (ok) resultText.text += $"  +{Mathf.RoundToInt(director.water.Fill * 100)}% flaše";
+                };
+                director.ZoneMissed += z => Toast(z.kind == SkillCheckDirector.ZoneKind.Water
+                    ? "Promašio si punkt sa vodom! (desna traka)"
+                    : "Navijači su ostali bez petaka! (leva traka)");
             }
         }
 
@@ -80,6 +90,7 @@ namespace Beograd42.Core
             }
 
             UpdateSkill();
+            UpdateZoneAhead();
             UpdateLesson();
             Fade(resultText, ref resultTimer);
             Fade(toastText, ref toastTimer);
@@ -98,11 +109,43 @@ namespace Beograd42.Core
             if (countdownLeft <= 0f) { countdownLeft = 0f; session.StartRace(); }
         }
 
+        /// <summary>Najava zone: "VODA za 80 m - predji u DESNU traku", zeleno kad je trkac vec u pravoj traci.</summary>
+        private void UpdateZoneAhead()
+        {
+            var z = director != null ? director.ZoneAhead : null;
+            bool on = z != null && (shown == null || !shown.IsActive);
+            zonePanel.gameObject.SetActive(on);
+            if (!on) return;
+            bool inLane = runner.Lane == z.lane;
+            string what = z.kind == SkillCheckDirector.ZoneKind.Water ? "VODA" : "NAVIJAČI";
+            string side = z.lane > 0 ? "DESNU" : "LEVU";
+            zoneText.text = inLane
+                ? $"{what} za {director.ZoneAheadDistance:0} m  -  dobra traka!"
+                : $"{what} za {director.ZoneAheadDistance:0} m  —  pređi u {side} traku!";
+            zoneArrow.text = z.lane > 0 ? "»" : "«";
+            zoneArrow.rectTransform.anchoredPosition = new Vector2(z.lane > 0 ? 330 : -330, 0);
+            var c = inLane ? Perfect : (z.kind == SkillCheckDirector.ZoneKind.Water ? new Color(0.35f, 0.75f, 1f) : Good);
+            zoneText.color = zoneArrow.color = c;
+            // blago pulsiranje dok trkac nije u pravoj traci
+            float s = inLane ? 1f : 1f + 0.06f * Mathf.Sin(Time.unscaledTime * 10f);
+            zonePanel.localScale = new Vector3(s, s, 1f);
+        }
+
         private void UpdateSkill()
         {
             bool on = shown != null && shown.IsActive;
             skillPanel.gameObject.SetActive(on);
+            bottlePanel.gameObject.SetActive(on && shown is WaterCheck);
             if (!on) return;
+            if (shown is WaterCheck w)
+            {
+                // flasa: nivo vode, zona Savrseno pri vrhu; crveno kad je blizu prelivanja
+                promptText.text = shown.Prompt;
+                skillGood.enabled = skillPerfect.enabled = skillPointer.enabled = mashFill.enabled = false;
+                bottleFill.fillAmount = Mathf.Clamp01(w.Fill);
+                bottleFill.color = w.Fill > 0.97f ? new Color(0.95f, 0.3f, 0.25f) : new Color(0.3f, 0.7f, 1f);
+                return;
+            }
             promptText.text = shown.Prompt;
             bool timing = shown is TimingSkillCheck;
             skillGood.enabled = skillPerfect.enabled = skillPointer.enabled = timing;
@@ -212,7 +255,7 @@ namespace Beograd42.Core
 
             // sredina: odbrojavanje i kratke poruke
             centerText = Label(root, "Center", 150, TextAnchor.MiddleCenter, new Vector2(0, 120), new Vector2(800, 200), center: true, anchor: new Vector2(0.5f, 0.5f));
-            toastText = Label(root, "Toast", 40, TextAnchor.MiddleCenter, new Vector2(0, 390), new Vector2(1200, 60), center: true, anchor: new Vector2(0.5f, 0.5f));
+            toastText = Label(root, "Toast", 40, TextAnchor.MiddleCenter, new Vector2(0, 320), new Vector2(1200, 60), center: true, anchor: new Vector2(0.5f, 0.5f));
             toastText.color = new Color(1, 1, 1, 0);
 
             // skill check: tekst + skala (zone i pokazivac) ili traka koja se puni
@@ -226,6 +269,28 @@ namespace Beograd42.Core
             skillPanel.gameObject.SetActive(false);
             resultText = Label(root, "Result", 64, TextAnchor.MiddleCenter, new Vector2(0, 95), new Vector2(900, 90), center: true, anchor: new Vector2(0.5f, 0.5f));
             resultText.color = new Color(1, 1, 1, 0);
+
+            // najava zone (voda/navijaci): ispod gornjeg panela, strelica ka potrebnoj traci
+            zonePanel = Box(root, "Zone", new Vector2(0.5f, 1), new Vector2(0, -112), new Vector2(760, 64), Panel);
+            zoneText = Label(zonePanel, "ZoneText", 32, TextAnchor.MiddleCenter, Vector2.zero, new Vector2(700, 60), center: true, anchor: new Vector2(0.5f, 0.5f));
+            zoneArrow = Label(zonePanel, "ZoneArrow", 64, TextAnchor.MiddleCenter, Vector2.zero, new Vector2(80, 64), center: true, anchor: new Vector2(0.5f, 0.5f));
+            zonePanel.gameObject.SetActive(false);
+
+            // flasa za punkt sa vodom (desno od sredine): telo, voda koja raste, zona "Savrseno" pri vrhu, grlic
+            bottlePanel = Box(root, "Bottle", new Vector2(0.5f, 0.5f), new Vector2(560, 20), new Vector2(170, 360), new Color(0.85f, 0.92f, 1f, 0.25f));
+            var neck = Box(bottlePanel, "Neck", new Vector2(0.5f, 1), new Vector2(0, 44), new Vector2(70, 50), new Color(0.85f, 0.92f, 1f, 0.35f));
+            Box(neck, "Cap", new Vector2(0.5f, 1), new Vector2(0, 16), new Vector2(80, 18), RaceBlue);
+            var inner = Box(bottlePanel, "Inner", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(150, 340), new Color(0, 0, 0, 0.35f));
+            bottleFill = Fill(inner, new Color(0.3f, 0.7f, 1f));
+            bottleFill.fillMethod = Image.FillMethod.Vertical;
+            bottleFill.fillOrigin = (int)Image.OriginVertical.Bottom;
+            var perfect = Child(inner, "PerfectBand", new Color(0.3f, 0.95f, 0.4f, 0.45f));
+            perfect.rectTransform.anchorMin = new Vector2(0f, 0.9f);
+            perfect.rectTransform.anchorMax = new Vector2(1f, 1f);
+            var top = Label(bottlePanel, "Top", 24, TextAnchor.MiddleLeft, new Vector2(95, -10), new Vector2(160, 30), anchor: new Vector2(0.5f, 1));
+            top.text = "◄ VRH";
+            top.color = Perfect;
+            bottlePanel.gameObject.SetActive(false);
 
             // "pouka" o prljavim ulicama
             lessonPanel = Box(root, "Lesson", new Vector2(0.5f, 0), new Vector2(0, 150), new Vector2(900, 70), new Color(0.45f, 0.08f, 0.06f, 0.85f), pivotBottom: true);

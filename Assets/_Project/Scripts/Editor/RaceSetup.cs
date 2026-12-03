@@ -139,11 +139,27 @@ namespace Beograd42.EditorTools
         /// </summary>
         public static string WireGameplay(RunnerController runner, TrackSpawner track, ObstacleSpawner obstacles)
         {
-            foreach (var n in new[] { "DebugHud", "Gameplay", "Hud" })
+            foreach (var n in new[] { "DebugHud", "Gameplay", "Hud", "Terrain", "Crowd" })
             {
                 var old = GameObject.Find(n);
                 if (old != null) Object.DestroyImmediate(old);
             }
+
+            // tlo ispod cele trase (kopno + reka ispod mostova)
+            var terrain = new GameObject("Terrain").AddComponent<RouteTerrain>();
+            terrain.track = track;
+            terrain.landMaterial = MakeMat("M_TerrainLand", "Universal Render Pipeline/Lit", new Color(0.40f, 0.45f, 0.36f), 0.05f); // sivo-zeleno (zemlja/trava u daljini)
+            terrain.waterMaterial = MakeMat("M_TerrainWater", "Universal Render Pipeline/Lit", new Color(0.22f, 0.50f, 0.78f), 0.85f);
+            terrain.quayMaterial = MakeMat("M_TerrainQuay", "Universal Render Pipeline/Lit", new Color(0.55f, 0.53f, 0.50f), 0.1f);
+
+            // publika (pecene animacije, instancirano)
+            var crowdGo = new GameObject("Crowd");
+            var crowd = crowdGo.AddComponent<Crowd.CrowdRenderer>();
+            crowd.bank = AssetDatabase.LoadAssetAtPath<Crowd.CrowdBank>("Assets/_Project/Art/Crowd/CrowdBank.asset");
+            var crowdSpawner = crowdGo.AddComponent<Crowd.CrowdSpawner>();
+            crowdSpawner.track = track;
+            crowdSpawner.crowd = crowd;
+
             var gp = new GameObject("Gameplay");
             var energy = gp.AddComponent<EnergySystem>();
             var director = gp.AddComponent<SkillCheckDirector>();
@@ -155,6 +171,9 @@ namespace Beograd42.EditorTools
             director.wall = gp.AddComponent<WallCheck>();
             director.finishStorm = gp.AddComponent<FinishStormCheck>();
             director.finishStormStart = obstacles != null ? obstacles.finishStormStart : 0.94f;
+            director.cameraFollow = Object.FindFirstObjectByType<CameraFollow>();
+            director.waterMarkerMaterial = MakeMat("M_MarkerWater", "Universal Render Pipeline/Unlit", new Color(0.25f, 0.8f, 1f), 0f);
+            director.fansMarkerMaterial = MakeMat("M_MarkerFans", "Universal Render Pipeline/Unlit", new Color(1f, 0.8f, 0.1f), 0f);
 
             var hud = new GameObject("Hud").AddComponent<RaceHud>();
             hud.runner = runner;
@@ -163,6 +182,23 @@ namespace Beograd42.EditorTools
             hud.track = track;
             hud.obstacles = obstacles;
             return "gameplay + HUD povezani";
+        }
+
+        /// <summary>Materijal u Art/Materials (napravi ili osvezi boju).</summary>
+        private static Material MakeMat(string name, string shader, Color color, float smoothness)
+        {
+            string path = $"Assets/_Project/Art/Materials/{name}.mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m == null)
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(path));
+                m = new Material(Shader.Find(shader));
+                AssetDatabase.CreateAsset(m, path);
+            }
+            m.SetColor("_BaseColor", color);
+            if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", smoothness);
+            EditorUtility.SetDirty(m);
+            return m;
         }
 
         /// <summary>Doda energiju, skill check-ove i HUD u postojecu Race scenu i sacuva je.</summary>
