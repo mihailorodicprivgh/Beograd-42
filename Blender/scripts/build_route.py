@@ -139,7 +139,9 @@ def plan(race, seed=7):
     # finis: navijaci u poslednjih 6%, cilj na kraju
     for i in range(int(n * 0.94), n):
         segs[i] = "Seg_Fans" if i % 2 == 0 else "Seg_Plain"
-    segs[-3] = "Seg_Finish"
+    # cilj: Seg_Finish ima ciljnu liniju na svom pocetku, pa ide tacno na kraj staze (y = n * SEG_LEN),
+    # a iza njega jos nekoliko segmenata da se posle cilja ne vidi praznina
+    segs += ["Seg_Finish", "Seg_Fans", "Seg_Plain", "Seg_Plain"]
     return segs, n
 
 

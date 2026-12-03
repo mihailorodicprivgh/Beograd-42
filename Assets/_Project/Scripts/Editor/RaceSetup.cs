@@ -1,0 +1,173 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Beograd42.Config;
+using Beograd42.Core;
+using Beograd42.Runner;
+using Beograd42.Track;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace Beograd42.EditorTools
+{
+    /// <summary>
+    /// Editor alat: pravi ScriptableObject konfiguracije (Easy/Medium/Hard, RunnerConfig),
+    /// popunjava TrackCatalog iz Art/Models i slaze Race scenu. Pokrece se iz menija Beograd42.
+    /// </summary>
+    public static class RaceSetup
+    {
+        private const string ConfigDir = "Assets/_Project/Config";
+        private const string ModelsDir = "Assets/_Project/Art/Models";
+        private const string RaceScene = "Assets/_Project/Scenes/Race.unity";
+
+        [MenuItem("Beograd42/Napravi konfiguracije tezina")]
+        public static void CreateConfigs()
+        {
+            Directory.CreateDirectory(ConfigDir);
+            // vrednosti iz specifikacije (odeljak 7); posle se podesavaju u Inspectoru
+            MakeDifficulty("Easy", "5k", "5 km", 5f, 10f, 120f, 15f, 0.6f, 1.4f, 0.25f, 0.08f, 0, 1);
+            MakeDifficulty("Medium", "21k", "Polumaraton", 21.0975f, 12f, 240f, 30f, 0.8f, 1.1f, 0.18f, 0.05f, 1, 2);
+            MakeDifficulty("Hard", "42k", "Maraton", 42.195f, 13f, 450f, 32f, 0.9f, 0.9f, 0.12f, 0.03f, 1, 3);
+            LoadOrCreate<RunnerConfig>($"{ConfigDir}/RunnerConfig.asset");
+            AssetDatabase.SaveAssets();
+        }
+
+        private static void MakeDifficulty(string file, string id, string display, float km, float speed, float dur,
+            float timeFactor, float drain, float pointer, float good, float perfect, int obsMin, int obsMax)
+        {
+            var c = LoadOrCreate<DifficultyConfig>($"{ConfigDir}/{file}.asset");
+            c.raceId = id; c.displayName = display; c.raceLengthKm = km;
+            c.baseSpeed = speed; c.raceDurationSeconds = dur; c.timeFactor = timeFactor;
+            c.energyDrainPerSecond = drain; c.pointerTravelTime = pointer;
+            c.goodZoneWidth = good; c.perfectZoneWidth = perfect;
+            c.obstaclesMin = obsMin; c.obstaclesMax = obsMax;
+            c.route = AssetDatabase.LoadAssetAtPath<TextAsset>($"Assets/_Project/Data/Routes/route_{id}.json");
+            EditorUtility.SetDirty(c);
+        }
+
+        [MenuItem("Beograd42/Osvezi katalog modela")]
+        public static TrackCatalog RefreshCatalog()
+        {
+            var cat = LoadOrCreate<TrackCatalog>($"{ConfigDir}/TrackCatalog.asset");
+            cat.entries = AssetDatabase.FindAssets("t:GameObject", new[] { ModelsDir })
+                .Select(AssetDatabase.GUIDToAssetPath)
+                .Where(p => p.EndsWith(".fbx"))
+                .Select(p => new TrackCatalog.Entry
+                    { name = Path.GetFileNameWithoutExtension(p), prefab = AssetDatabase.LoadAssetAtPath<GameObject>(p) })
+                .OrderBy(e => e.name).ToList();
+            EditorUtility.SetDirty(cat);
+            AssetDatabase.SaveAssets();
+            return cat;
+        }
+
+        [MenuItem("Beograd42/Napravi Race scenu")]
+        public static string BuildRaceScene()
+        {
+            CreateConfigs();
+            var catalog = RefreshCatalog();
+            var hard = AssetDatabase.LoadAssetAtPath<DifficultyConfig>($"{ConfigDir}/Hard.asset");
+            var runnerCfg = AssetDatabase.LoadAssetAtPath<RunnerConfig>($"{ConfigDir}/RunnerConfig.asset");
+
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+            // svetlo, nebo i magla (magla sakriva mesto gde se pozadina pojavljuje)
+            var sunGo = new GameObject("Sun");
+            var sun = sunGo.AddComponent<Light>();
+            sun.type = LightType.Directional;
+            sun.intensity = 1.3f;
+            sun.shadows = LightShadows.Soft;
+            sunGo.transform.rotation = Quaternion.Euler(45f, -30f, 0f);
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.75f, 0.82f, 0.95f);
+            RenderSettings.ambientEquatorColor = new Color(0.65f, 0.66f, 0.66f);
+            RenderSettings.ambientGroundColor = new Color(0.35f, 0.35f, 0.33f);
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.Linear;
+            RenderSettings.fogColor = new Color(0.72f, 0.80f, 0.90f);
+            RenderSettings.fogStartDistance = 180f;
+            RenderSettings.fogEndDistance = 850f;
+            RenderSettings.skybox = null;
+
+            var sessionGo = new GameObject("RaceSession");
+            var session = sessionGo.AddComponent<RaceSession>();
+            session.fallbackDifficulty = hard;
+
+            var trackGo = new GameObject("Track");
+            var track = trackGo.AddComponent<TrackSpawner>();
+            track.catalog = catalog;
+
+            var obsGo = new GameObject("Obstacles");
+            var obstacles = obsGo.AddComponent<ObstacleSpawner>();
+            obstacles.track = track;
+            obstacles.catalog = catalog;
+            obstacles.laneWidth = runnerCfg.laneWidth;
+
+            // trkac: model coveka iz Blendera sa crvenom majicom igraca
+            var runnerGo = new GameObject("Runner");
+            var runner = runnerGo.AddComponent<RunnerController>();
+            runner.config = runnerCfg;
+            runner.track = track;
+            runner.obstacles = obstacles;
+            var visual = new GameObject("Visual").transform;
+            visual.SetParent(runnerGo.transform, false);
+            var model = (GameObject)PrefabUtility.InstantiatePrefab(catalog.Get("Obs_SlowRunner"), visual);
+            PrefabUtility.UnpackPrefabInstance(model, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            model.transform.localRotation = Quaternion.identity;
+            ApplyPlayerShirt(model);
+
+            var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
+            var cam = camGo.AddComponent<Camera>();
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = RenderSettings.fogColor;
+            cam.farClipPlane = 1000f;
+            cam.fieldOfView = 60f;
+            camGo.AddComponent<AudioListener>();
+            camGo.AddComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();
+            camGo.AddComponent<CameraFollow>().target = runnerGo.transform;
+            camGo.transform.position = new Vector3(0, 3.4f, -6.5f);
+
+            var hud = new GameObject("DebugHud").AddComponent<RaceDebugHud>();
+            hud.runner = runner;
+            hud.obstacles = obstacles;
+
+            EditorSceneManager.SaveScene(scene, RaceScene);
+            AddToBuildSettings(RaceScene);
+            return $"Race scena: {catalog.entries.Count} modela u katalogu";
+        }
+
+        /// <summary>Majica igraca: poseban crveni materijal umesto majica navijaca.</summary>
+        private static void ApplyPlayerShirt(GameObject model)
+        {
+            var matPath = "Assets/_Project/Art/Materials/M_PlayerShirt.mat";
+            Directory.CreateDirectory(Path.GetDirectoryName(matPath));
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
+            if (mat == null)
+            {
+                mat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                mat.SetColor("_BaseColor", new Color(0.85f, 0.08f, 0.1f));
+                mat.SetFloat("_Smoothness", 0.2f);
+                AssetDatabase.CreateAsset(mat, matPath);
+            }
+            foreach (var r in model.GetComponentsInChildren<MeshRenderer>())
+                r.sharedMaterials = r.sharedMaterials.Select(m => m != null && m.name.StartsWith("M_Shirt") ? mat : m).ToArray();
+        }
+
+        private static void AddToBuildSettings(string path)
+        {
+            var list = EditorBuildSettings.scenes.ToList();
+            if (list.All(s => s.path != path)) list.Add(new EditorBuildSettingsScene(path, true));
+            EditorBuildSettings.scenes = list.ToArray();
+        }
+
+        private static T LoadOrCreate<T>(string path) where T : ScriptableObject
+        {
+            var a = AssetDatabase.LoadAssetAtPath<T>(path);
+            if (a != null) return a;
+            a = ScriptableObject.CreateInstance<T>();
+            AssetDatabase.CreateAsset(a, path);
+            return a;
+        }
+    }
+}

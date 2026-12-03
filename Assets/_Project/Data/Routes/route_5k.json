@@ -265,7 +265,7 @@
   },
   {
    "index": 37,
-   "segment": "Seg_Finish",
+   "segment": "Seg_Plain",
    "y": 1110.0,
    "z": 0.0,
    "section": "Kneza Milosa"
@@ -281,6 +281,34 @@
    "index": 39,
    "segment": "Seg_Plain",
    "y": 1170.0,
+   "z": 0.0,
+   "section": "Finis - Terazije"
+  },
+  {
+   "index": 40,
+   "segment": "Seg_Finish",
+   "y": 1200.0,
+   "z": 0.0,
+   "section": "Finis - Terazije"
+  },
+  {
+   "index": 41,
+   "segment": "Seg_Fans",
+   "y": 1230.0,
+   "z": 0.0,
+   "section": "Finis - Terazije"
+  },
+  {
+   "index": 42,
+   "segment": "Seg_Plain",
+   "y": 1260.0,
+   "z": 0.0,
+   "section": "Finis - Terazije"
+  },
+  {
+   "index": 43,
+   "segment": "Seg_Plain",
+   "y": 1290.0,
    "z": 0.0,
    "section": "Finis - Terazije"
   }

@@ -657,7 +657,7 @@
   },
   {
    "index": 93,
-   "segment": "Seg_Finish",
+   "segment": "Seg_Plain",
    "y": 2790.0,
    "z": 0.0,
    "section": "Finis - Terazije"
@@ -673,6 +673,34 @@
    "index": 95,
    "segment": "Seg_Plain",
    "y": 2850.0,
+   "z": 0.0,
+   "section": "Finis - Terazije"
+  },
+  {
+   "index": 96,
+   "segment": "Seg_Finish",
+   "y": 2880.0,
+   "z": 0.0,
+   "section": "Finis - Terazije"
+  },
+  {
+   "index": 97,
+   "segment": "Seg_Fans",
+   "y": 2910.0,
+   "z": 0.0,
+   "section": "Finis - Terazije"
+  },
+  {
+   "index": 98,
+   "segment": "Seg_Plain",
+   "y": 2940.0,
+   "z": 0.0,
+   "section": "Finis - Terazije"
+  },
+  {
+   "index": 99,
+   "segment": "Seg_Plain",
+   "y": 2970.0,
    "z": 0.0,
    "section": "Finis - Terazije"
   }

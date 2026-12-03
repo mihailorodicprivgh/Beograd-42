@@ -286,10 +286,11 @@ def seg_start(parts, rnd):
 
 
 def seg_finish(parts, rnd):
-    """Cilj na Terazijama: kapija CILJ + ciljna traka + publika sa obe strane."""
+    """Cilj na Terazijama: kapija CILJ + ciljna linija na POCETKU segmenta (y=0 = kraj staze u igri),
+    ostatak segmenta je izlazna zona posle cilja. Publika sa obe strane."""
     seg_plain(parts, rnd)
-    gate(parts, 15.0, "CILJ", mat("BannerRed"))
-    parts.append(box("finish_line", -ROAD_HALF, ROAD_HALF, 14.7, 15.3, 0.0, 0.007, mat("LaneWhite")))
+    gate(parts, 0.0, "CILJ", mat("BannerRed"))
+    parts.append(box("finish_line", -ROAD_HALF, ROAD_HALF, -0.3, 0.3, 0.0, 0.007, mat("LaneWhite")))
     crowd_row(parts, -1, rnd, density=1.0)
     crowd_row(parts, 1, rnd, density=1.0)
 

@@ -1350,7 +1350,7 @@
   },
   {
    "index": 192,
-   "segment": "Seg_Finish",
+   "segment": "Seg_Fans",
    "y": 5760.0,
    "z": 0.0,
    "section": "Finis - Terazije"
@@ -1366,6 +1366,34 @@
    "index": 194,
    "segment": "Seg_Fans",
    "y": 5820.0,
+   "z": 0.0,
+   "section": "Finis - Terazije"
+  },
+  {
+   "index": 195,
+   "segment": "Seg_Finish",
+   "y": 5850.0,
+   "z": 0.0,
+   "section": "Finis - Terazije"
+  },
+  {
+   "index": 196,
+   "segment": "Seg_Fans",
+   "y": 5880.0,
+   "z": 0.0,
+   "section": "Finis - Terazije"
+  },
+  {
+   "index": 197,
+   "segment": "Seg_Plain",
+   "y": 5910.0,
+   "z": 0.0,
+   "section": "Finis - Terazije"
+  },
+  {
+   "index": 198,
+   "segment": "Seg_Plain",
+   "y": 5940.0,
    "z": 0.0,
    "section": "Finis - Terazije"
   }
