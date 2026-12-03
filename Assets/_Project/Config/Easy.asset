@@ -26,3 +26,17 @@ MonoBehaviour:
   obstaclesMin: 0
   obstaclesMax: 1
   safeStartSegments: 4
+  maxEnergy: 120
+  energyDrainPerMeter: 0.03
+  sprintDrainMultiplier: 2.5
+  energyRegenPerSecond: 0.12
+  lowEnergyThreshold: 0.2
+  lowEnergySpeedMultiplier: 0.8
+  exhaustedSpeedMultiplier: 0.6
+  skillCheckWindowSeconds: 1.6
+  waterRestoreAmount: 40
+  highFiveBonusEnergy: 15
+  highFiveBoostMultiplier: 1.1
+  highFiveBoostSeconds: 4
+  wallPressesRequired: 8
+  finishStormPressesRequired: 10

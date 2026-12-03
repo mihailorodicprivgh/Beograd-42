@@ -26,6 +26,9 @@ namespace Beograd42.Core
         public bool IsRunning { get; private set; }
         public bool IsFinished { get; private set; }
 
+        /// <summary>Mnozilac brzine zbog energije (1 = puna energija). Postavlja ga EnergySystem.</summary>
+        public float EnergySpeedMultiplier { get; internal set; } = 1f;
+
         /// <summary>Udeo predjene staze 0..1.</summary>
         public float Progress => TrackLength > 0 ? Mathf.Clamp01(Distance / TrackLength) : 0f;
         /// <summary>Kilometri za prikaz: predjenaDistanca / ukupnaDistanca * duzinaTrkeKm.</summary>
@@ -76,8 +79,8 @@ namespace Beograd42.Core
             if (!IsRunning || IsFinished) return;
             float dt = Time.deltaTime;
 
-            // brzina = bazna * proizvod svih izvora * proizvod vremenskih modifikatora
-            float mult = 1f;
+            // brzina = bazna * energija * proizvod svih izvora * proizvod vremenskih modifikatora
+            float mult = EnergySpeedMultiplier;
             foreach (var s in speedSources) mult *= s();
             for (int i = timedModifiers.Count - 1; i >= 0; i--)
             {

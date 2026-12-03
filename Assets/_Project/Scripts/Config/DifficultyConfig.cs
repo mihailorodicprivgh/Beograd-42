@@ -29,6 +29,20 @@ namespace Beograd42.Config
 
         [Header("Energija")]
         public float energyDrainPerSecond = 0.9f;
+        [Tooltip("Maksimalna energija trkaca")]
+        public float maxEnergy = 100f;
+        [Tooltip("Osnovni trosak energije po predjenom metru")]
+        public float energyDrainPerMeter = 0.024f;
+        [Tooltip("Koliko puta se brze trosi energija dok igrac sprintuje")]
+        public float sprintDrainMultiplier = 3f;
+        [Tooltip("Regeneracija energije u sekundi dok igrac ne sprintuje")]
+        public float energyRegenPerSecond = 0.06f;
+        [Tooltip("Ispod ovog udela energije (0..1) trkac usporava")]
+        [Range(0f, 1f)] public float lowEnergyThreshold = 0.3f;
+        [Tooltip("Mnozilac brzine kad je energija ispod praga")]
+        public float lowEnergySpeedMultiplier = 0.7f;
+        [Tooltip("Mnozilac brzine kad je energija na nuli")]
+        public float exhaustedSpeedMultiplier = 0.5f;
 
         [Header("Skill check")]
         [Tooltip("Vreme za koje pokazivac predje celu skalu (s)")]
@@ -37,6 +51,20 @@ namespace Beograd42.Config
         [Range(0f, 1f)] public float goodZoneWidth = 0.12f;
         [Tooltip("Sirina zone Savrseno, udeo skale (0..1)")]
         [Range(0f, 1f)] public float perfectZoneWidth = 0.03f;
+        [Tooltip("Koliko dugo traje prozor za unos u skill check-u (s)")]
+        public float skillCheckWindowSeconds = 1.2f;
+        [Tooltip("Koliko energije vrati uzeta flasa vode")]
+        public float waterRestoreAmount = 30f;
+        [Tooltip("Bonus energije za uspesan petak sa navijacima")]
+        public float highFiveBonusEnergy = 12f;
+        [Tooltip("Mnozilac brzine posle uspesnog petaka")]
+        public float highFiveBoostMultiplier = 1.08f;
+        [Tooltip("Trajanje bonusa brzine posle petaka (s)")]
+        public float highFiveBoostSeconds = 3f;
+        [Tooltip("Broj naizmenicnih pritisaka A/D za prolaz kroz zid")]
+        public int wallPressesRequired = 12;
+        [Tooltip("Broj pritisaka Space za finis oluju")]
+        public int finishStormPressesRequired = 14;
 
         [Header("Prepreke (po segmentu od 30 m)")]
         public int obstaclesMin = 1;
