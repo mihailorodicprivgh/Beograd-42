@@ -41,6 +41,9 @@ namespace Beograd42.Runner
 
         public void ClearCutscene() => cutOn = false;
 
+        /// <summary>Dodatni FOV (osecaj brzine pri sprintu/ubrzanju), postavlja SpeedFx.</summary>
+        public float ExtraFov { get; set; }
+
         private void LateUpdate()
         {
             if (target == null) return;
@@ -56,9 +59,9 @@ namespace Beograd42.Runner
                 var ground = new Vector3(p.x, p.y - Mathf.Max(0f, p.y - 1.5f), p.z);
                 pos = Vector3.Lerp(pos, ground + cutOffset, w);
                 look = Vector3.Lerp(look, ground + cutLook, w);
-                if (cam != null) cam.fieldOfView = Mathf.Lerp(baseFov, baseFov - 12f, w); // blago "zumiranje"
+                if (cam != null) cam.fieldOfView = Mathf.Lerp(baseFov + ExtraFov, baseFov - 12f, w); // blago "zumiranje"
             }
-            else if (cam != null) cam.fieldOfView = baseFov;
+            else if (cam != null) cam.fieldOfView = baseFov + ExtraFov;
             transform.position = pos;
             transform.LookAt(look);
         }

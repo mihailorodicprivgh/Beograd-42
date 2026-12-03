@@ -76,6 +76,9 @@ namespace Beograd42.Gameplay
         /// <summary>Podklasa javlja promasaj pre isteka prozora (npr. pritisak van zone).</summary>
         protected void FailNow() => failedEarly = true;
 
+        /// <summary>Spolja: check je propusten (npr. trkac je vec prosao pored navijaca).</summary>
+        public void ForceMiss() { if (IsActive) failedEarly = true; }
+
         private void Update()
         {
             if (!IsActive) return;

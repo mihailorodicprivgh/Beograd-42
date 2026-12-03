@@ -139,11 +139,16 @@ namespace Beograd42.EditorTools
         /// </summary>
         public static string WireGameplay(RunnerController runner, TrackSpawner track, ObstacleSpawner obstacles)
         {
-            foreach (var n in new[] { "DebugHud", "Gameplay", "Hud", "Terrain", "Crowd" })
+            foreach (var n in new[] { "DebugHud", "Gameplay", "Hud", "Terrain", "Crowd", "Vfx" })
             {
                 var old = GameObject.Find(n);
                 if (old != null) Object.DestroyImmediate(old);
             }
+
+            // efekti cestica (providan URP Particles/Unlit) + vetar/FOV na kameri
+            new GameObject("Vfx").AddComponent<VfxSettings>().particleMaterial = ParticleMat();
+            var camFollow = Object.FindFirstObjectByType<CameraFollow>();
+            if (camFollow != null && camFollow.GetComponent<SpeedFx>() == null) camFollow.gameObject.AddComponent<SpeedFx>();
 
             // tlo ispod cele trase (kopno + reka ispod mostova)
             var terrain = new GameObject("Terrain").AddComponent<RouteTerrain>();
@@ -171,7 +176,8 @@ namespace Beograd42.EditorTools
             director.wall = gp.AddComponent<WallCheck>();
             director.finishStorm = gp.AddComponent<FinishStormCheck>();
             director.finishStormStart = obstacles != null ? obstacles.finishStormStart : 0.94f;
-            director.cameraFollow = Object.FindFirstObjectByType<CameraFollow>();
+            director.cameraFollow = camFollow;
+            director.highFiveFanPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Art/Crowd/HighFiveFan.prefab");
             director.waterMarkerMaterial = MakeMat("M_MarkerWater", "Universal Render Pipeline/Unlit", new Color(0.25f, 0.8f, 1f), 0f);
             director.fansMarkerMaterial = MakeMat("M_MarkerFans", "Universal Render Pipeline/Unlit", new Color(1f, 0.8f, 0.1f), 0f);
 
@@ -182,6 +188,28 @@ namespace Beograd42.EditorTools
             hud.track = track;
             hud.obstacles = obstacles;
             return "gameplay + HUD povezani";
+        }
+
+        /// <summary>Providan materijal za cestice (URP Particles/Unlit, alfa blend); teksturu daje Vfx u kodu.</summary>
+        private static Material ParticleMat()
+        {
+            const string path = "Assets/_Project/Art/Materials/M_Vfx.mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m == null)
+            {
+                m = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit"));
+                AssetDatabase.CreateAsset(m, path);
+            }
+            m.SetFloat("_Surface", 1f);   // providan
+            m.SetFloat("_Blend", 0f);     // alfa
+            m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            m.SetFloat("_ZWrite", 0f);
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            m.SetColor("_BaseColor", Color.white);
+            EditorUtility.SetDirty(m);
+            return m;
         }
 
         /// <summary>Materijal u Art/Materials (napravi ili osvezi boju).</summary>

@@ -69,6 +69,27 @@ namespace Beograd42.Gameplay
             fixedDt = Time.fixedDeltaTime;
             BuildZones();
             water.Completed += ok => { if (ok && runner.Animator != null) { runner.Animator.PlayDrink(); throwAt = 1.7f; } };
+
+            // VFX za ishode: Savrseno = zlatne iskre oko trkaca, zid = prasina "probijanja", cilj = konfete
+            foreach (var c in new SkillCheck[] { water, highFive, wall, finishStorm })
+            {
+                var check = c;
+                if (check == null) continue;
+                check.Completed += ok =>
+                {
+                    var p = runner.transform.position + Vector3.up * 1.1f;
+                    if (check.LastResult == SkillResult.Perfect) Vfx.Burst(p, VfxKind.Sparkle, 1.3f);
+                    if (ok && check == wall) Vfx.Burst(p + Vector3.forward * 1.2f, VfxKind.Dust, 1.6f);
+                    if (ok && check == finishStorm) Vfx.Burst(p + Vector3.forward * 2f, VfxKind.Confetti, 1.2f);
+                };
+            }
+            session.OnRaceFinished += () =>
+            {
+                var p = runner.transform.position;
+                foreach (var x in new[] { -4f, 4f })
+                    Vfx.Burst(new Vector3(x, p.y + 0.5f, p.z + 3f), VfxKind.Confetti, 1.8f);
+                Vfx.Burst(p + new Vector3(0f, 4.5f, 2f), VfxKind.Confetti, 2f);
+            };
         }
 
         private void BuildZones() => zones.AddRange(ZonesFor(track.Route, fansSpacing));
@@ -104,11 +125,12 @@ namespace Beograd42.Gameplay
 
             if (runner.Animator != null) runner.Animator.Tired = energy != null && energy.IsExhausted;
             if (Active != null && !Active.IsActive) EndCheck();
-            runner.SteerLocked = Active != null; // tokom check-a A/D/E sluze check-u, ne menjaju traku
+            runner.SteerLocked = Active != null || hfPending; // tokom check-a A/D/E sluze check-u, ne menjaju traku
 
             if (throwAt > 0f && (throwAt -= Time.deltaTime) <= 0f && runner.Animator != null) runner.Animator.PlayThrow();
 
             UpdateZones();
+            UpdateHighFive();
 
             if (!wallDone && Active == null && TryBegin(wall)) wallDone = true;
             if (!finishDone && session.Progress >= finishStormStart && Active == null && TryBegin(finishStorm)) finishDone = true;
@@ -130,16 +152,84 @@ namespace Beograd42.Gameplay
                     bool inLane = runner.Lane == z.lane;
                     bool began = inLane && TryBegin(z.kind == ZoneKind.Water ? water : highFive);
                     if (!began) ZoneMissed?.Invoke(z);
+                    else if (z.kind == ZoneKind.Fans) StartHighFive(z);
                     continue;
                 }
                 if (dist < announceDistance)
                 {
                     if (z.marker == null) z.marker = MakeMarker(z);
-                    // natpis iznad trake se sklanja kad je trkac blizu (inace preko celog ekrana)
-                    var label = z.marker.transform.Find("Label");
-                    if (label != null) label.gameObject.SetActive(dist > 18f);
                     if (ZoneAhead == null) { ZoneAhead = z; ZoneAheadDistance = dist; }
                 }
+            }
+        }
+
+        // ---------- petak: navijac pruza ruku, trkac prilazi ogradi, ruke se sretnu (ili promase) ----------
+        [Tooltip("Prefab navijaca koji pruza ruku (CrowdSetup.BuildHighFiveFan)")]
+        public GameObject highFiveFanPrefab;
+        [Tooltip("Koliko metara posle pocetka zone stoji navijac")]
+        public float fanAhead = 10f;
+
+        private GameObject fan;
+        private Vector3 handPoint;      // gde se ruke srecu
+        private float fanZ;
+        private bool hfPending, hfContact;
+        private float hfAfter;          // posle dodira jos malo kadra (nerealno vreme)
+
+        private void StartHighFive(Zone z)
+        {
+            float ground = track.GroundHeightAt(z.start);
+            fanZ = z.start + fanAhead;
+            handPoint = new Vector3(-4.45f, ground + 1.35f, fanZ);
+            if (highFiveFanPrefab != null)
+            {
+                if (fan != null) Destroy(fan);
+                fan = Instantiate(highFiveFanPrefab, new Vector3(-5.45f, ground + 0.15f, fanZ), Quaternion.Euler(0f, 90f, 0f));
+                if (fan.TryGetComponent(out Crowd.FanReach reach)) reach.Reach = handPoint;
+            }
+            hfPending = true;
+            hfContact = false;
+            hfAfter = 0f;
+            // kadar: ispred-desno od trkaca, gleda dijagonalno nazad ka ogradi - u kadru su i trkac i ruka navijaca
+            if (cameraFollow != null) cameraFollow.SetCutscene(new Vector3(0.4f, 1.5f, 3.6f), new Vector3(-1.5f, 1.3f, 0.9f));
+        }
+
+        private void UpdateHighFive()
+        {
+            if (!hfPending) return;
+            float rz = runner.transform.position.z;
+            float toFan = fanZ - rz;
+            bool hit = highFive.LastResult == SkillResult.Perfect || highFive.LastResult == SkillResult.Good;
+            bool decided = !highFive.IsActive;
+
+            // trkac se naginje ka ogradi (bez promene trake) i pruza levu ruku
+            float approach = Mathf.Clamp01(1f - (toFan - 1f) / 7f);
+            runner.VisualOffsetX = Mathf.Lerp(0f, -1.25f, approach);
+            if (runner.Animator != null)
+            {
+                // promasaj: saka prolazi ispod i pored navijaceve
+                var target = decided && !hit ? handPoint + new Vector3(0.45f, -0.4f, 0f) : handPoint;
+                runner.Animator.HandTarget = target;
+                runner.Animator.HandTargetWeight = Mathf.Clamp01(1f - (toFan - 0.5f) / 4f);
+            }
+
+            if (!hfContact && toFan <= 0.3f)
+            {
+                hfContact = true;
+                if (hit)
+                {
+                    Vfx.Burst(handPoint, VfxKind.Clap, 1.2f);
+                    Vfx.Burst(handPoint + new Vector3(-1.5f, 0.6f, 1f), VfxKind.Confetti);
+                    highFive.GiveBoost();
+                }
+                else if (highFive.IsActive) highFive.ForceMiss();   // nije stigao da pritisne pre dodira
+            }
+            if (hfContact && (hfAfter += Time.unscaledDeltaTime) > 0.7f)
+            {
+                hfPending = false;
+                runner.VisualOffsetX = 0f;
+                if (runner.Animator != null) runner.Animator.HandTargetWeight = 0f;
+                if (fan != null) Destroy(fan, 4f);
+                linger = 0.25f;
             }
         }
 
@@ -173,9 +263,10 @@ namespace Beograd42.Gameplay
         /// <summary>Usporenje (glatko, po nerealnom vremenu) dok traje check i kratko posle njega.</summary>
         private void UpdateSlowMotion()
         {
-            if (linger > 0f && (linger -= Time.unscaledDeltaTime) <= 0f && cameraFollow != null && Active == null)
+            if (linger > 0f && (linger -= Time.unscaledDeltaTime) <= 0f && cameraFollow != null && Active == null && !hfPending)
                 cameraFollow.ClearCutscene();
-            float target = (Active != null && Active.IsActive) || linger > 0f ? slowMotion : 1f;
+            // petak: usporeno sve dok se ruke ne sretnu (i malo posle)
+            float target = (Active != null && Active.IsActive) || linger > 0f || hfPending ? slowMotion : 1f;
             if (session != null && session.IsFinished) target = 1f;
             Time.timeScale = Mathf.MoveTowards(Time.timeScale, target, Time.unscaledDeltaTime * 3f);
             Time.fixedDeltaTime = fixedDt * Time.timeScale;
@@ -207,28 +298,75 @@ namespace Beograd42.Gameplay
                 c.GetComponent<MeshFilter>().sharedMesh = mesh;
                 c.GetComponent<MeshRenderer>().sharedMaterial = mat;
             }
-            // natpis iznad trake (svetski Canvas, uvek okrenut ka kameri - kamera je iza trkaca, gleda u +Z)
-            var label = new GameObject("Label", typeof(Canvas));
-            label.transform.SetParent(root.transform, false);
-            label.transform.localPosition = new Vector3(0f, 3.2f, -2f);
-            label.transform.localScale = Vector3.one * 0.012f;
-            var canvas = label.GetComponent<Canvas>();
-            canvas.renderMode = RenderMode.WorldSpace;
-            ((RectTransform)label.transform).sizeDelta = new Vector2(420, 160);
-            var txt = new GameObject("Text", typeof(RectTransform), typeof(UnityEngine.UI.Text), typeof(UnityEngine.UI.Outline));
-            txt.transform.SetParent(label.transform, false);
-            var rt = (RectTransform)txt.transform;
-            rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = rt.offsetMax = Vector2.zero;
-            var t = txt.GetComponent<UnityEngine.UI.Text>();
-            t.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            t.fontSize = 72;
-            t.fontStyle = FontStyle.Bold;
-            t.alignment = TextAnchor.MiddleCenter;
-            t.horizontalOverflow = HorizontalWrapMode.Overflow;
-            t.text = z.kind == ZoneKind.Water ? "VODA\n▼" : "PETAK\n▼";
-            t.color = mat != null && mat.HasProperty("_BaseColor") ? mat.GetColor("_BaseColor") : Color.white;
-            txt.GetComponent<UnityEngine.UI.Outline>().effectColor = Color.black;
+            // svetli prsten na asfaltu tacno na mestu gde trkac treba da bude
+            var ring = new GameObject("Ring", typeof(MeshFilter), typeof(MeshRenderer));
+            ring.transform.SetParent(root.transform, false);
+            ring.transform.localPosition = new Vector3(0f, 0.01f, 0f);
+            ring.GetComponent<MeshFilter>().sharedMesh = RingMesh();
+            ring.GetComponent<MeshRenderer>().sharedMaterial = mat;
+            // veliki "!" koji lebdi iznad tog mesta (stubic + tacka)
+            var bang = new GameObject("Bang").transform;
+            bang.SetParent(root.transform, false);
+            bang.localPosition = new Vector3(0f, 3.0f, 0f);
+            // boja zone + crni obrub iza (da se "!" jasno vidi i na nebu)
+            Block(bang, mat, new Vector3(0f, 1.7f, 0f), new Vector3(0.65f, 2.2f, 0.3f));
+            Block(bang, mat, new Vector3(0f, 0f, 0f), new Vector3(0.68f, 0.68f, 0.3f));
+            outline ??= MakeOutlineMat(mat);
+            Block(bang, outline, new Vector3(0f, 1.7f, 0.12f), new Vector3(0.9f, 2.45f, 0.2f));
+            Block(bang, outline, new Vector3(0f, 0f, 0.12f), new Vector3(0.93f, 0.93f, 0.2f));
+            var zm = root.AddComponent<ZoneMarker>();
+            zm.bang = bang;
+            zm.ring = ring.transform;
+            zm.runner = runner.transform;
             return root;
+        }
+
+        private static Material outline;
+
+        /// <summary>Crni neosvetljen materijal (kopija materijala oznake, isti shader).</summary>
+        private static Material MakeOutlineMat(Material src)
+        {
+            var m = new Material(src);
+            m.SetColor("_BaseColor", new Color(0.05f, 0.05f, 0.07f));
+            return m;
+        }
+
+        /// <summary>Kocka bez kolajdera (deo znaka "!").</summary>
+        private static void Block(Transform parent, Material mat, Vector3 pos, Vector3 size)
+        {
+            var c = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            Destroy(c.GetComponent<Collider>());
+            c.transform.SetParent(parent, false);
+            c.transform.localPosition = pos;
+            c.transform.localScale = size;
+            c.GetComponent<MeshRenderer>().sharedMaterial = mat;
+            c.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+
+        private static Mesh ring;
+
+        /// <summary>Ravan prsten (unutrasnji 0.75 m, spoljni 1.05 m), lezi na tlu.</summary>
+        private static Mesh RingMesh()
+        {
+            if (ring != null) return ring;
+            const int n = 32;
+            var v = new Vector3[n * 2];
+            var tri = new int[n * 6];
+            for (int i = 0; i < n; i++)
+            {
+                float a = i * Mathf.PI * 2f / n;
+                var d = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                v[i * 2] = d * 0.75f;
+                v[i * 2 + 1] = d * 1.05f;
+                int j = (i + 1) % n;
+                // namotaj odozgo u smeru kazaljke (lice nagore)
+                tri[i * 6] = i * 2; tri[i * 6 + 1] = j * 2; tri[i * 6 + 2] = i * 2 + 1;
+                tri[i * 6 + 3] = i * 2 + 1; tri[i * 6 + 4] = j * 2; tri[i * 6 + 5] = j * 2 + 1;
+            }
+            ring = new Mesh { name = "ZoneRing", vertices = v, triangles = tri };
+            ring.RecalculateNormals();
+            ring.RecalculateBounds();
+            return ring;
         }
 
         private static Mesh chevron;

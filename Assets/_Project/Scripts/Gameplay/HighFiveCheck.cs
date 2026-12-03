@@ -9,8 +9,14 @@ namespace Beograd42.Gameplay
         {
             if (Difficulty == null) return;
             energy?.Restore(Difficulty.highFiveBonusEnergy * RewardMultiplier);
-            // bonus brzine ide kroz RaceSession (vremenski modifikator), ne dira se trkac
-            session?.AddTimedModifier(Difficulty.highFiveBoostMultiplier, Difficulty.highFiveBoostSeconds * RewardMultiplier);
+            // ubrzanje se daje tek kad se ruke dodirnu (SkillCheckDirector -> GiveBoost)
+        }
+
+        /// <summary>Bonus brzine u trenutku dodira ruku (vremenski modifikator u RaceSession).</summary>
+        public void GiveBoost()
+        {
+            if (Difficulty == null) return;
+            session?.AddTimedModifier(Difficulty.highFiveBoostMultiplier * 1.1f, Difficulty.highFiveBoostSeconds * RewardMultiplier);
         }
     }
 }

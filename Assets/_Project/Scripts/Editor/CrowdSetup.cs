@@ -92,6 +92,31 @@ namespace Beograd42.EditorTools
             return m;
         }
 
+        /// <summary>Navijac za petak: CH_FanTata, stoji uz ogradu (Idle_Rail_Loop) i IK-om pruza ruku (FanReach).</summary>
+        [MenuItem("Beograd42/Napravi navijaca za petak")]
+        public static string BuildHighFiveFan()
+        {
+            Directory.CreateDirectory(Dir);
+            string acPath = Dir + "/AC_FanReach.controller";
+            AssetDatabase.DeleteAsset(acPath);
+            var ac = AnimatorController.CreateAnimatorControllerAtPath(acPath);
+            var layers = ac.layers;
+            layers[0].iKPass = true;
+            ac.layers = layers;
+            var st = ac.layers[0].stateMachine.AddState("Rail");
+            st.motion = CharacterPreview.Clip("Idle_Rail_Loop");
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Chars + "CH_FanTata.fbx");
+            var inst = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+            if (!inst.TryGetComponent(out Animator an)) an = inst.AddComponent<Animator>();
+            an.runtimeAnimatorController = ac;
+            an.applyRootMotion = false;
+            inst.AddComponent<FanReach>();
+            const string path = Dir + "/HighFiveFan.prefab";
+            PrefabUtility.SaveAsPrefabAsset(inst, path);
+            Object.DestroyImmediate(inst);
+            return path;
+        }
+
         /// <summary>Prefab sporog trkaca: koren + 5 likova (Jog usporen), SlowRunnerVisual bira jednog.</summary>
         [MenuItem("Beograd42/Napravi spore trkace")]
         public static string BuildSlowRunner()

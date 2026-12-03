@@ -32,6 +32,8 @@ namespace Beograd42.Runner
         public Obstacle LastHit { get; private set; }
         /// <summary>A/D ne menjaju traku (npr. dok traje zid, gde se A/D koriste za probijanje).</summary>
         public bool SteerLocked { get; set; }
+        /// <summary>Bocni pomeraj modela (bez promene trake) - trkac pridje ogradi za petak.</summary>
+        public float VisualOffsetX { get; set; }
 
         private RaceSession session;
         private float laneX;            // trenutni X (glatki prelaz)
@@ -68,7 +70,11 @@ namespace Beograd42.Runner
             {
                 jumpTime += dt;
                 float t = jumpTime / config.jumpDuration;
-                if (t >= 1f) jumpTime = -1f;
+                if (t >= 1f)
+                {
+                    jumpTime = -1f;
+                    Vfx.Burst(new Vector3(laneX, transform.position.y, transform.position.z), VfxKind.Dust, 0.45f); // doskok
+                }
                 else JumpHeightNow = 4f * config.jumpHeight * t * (1f - t);
             }
 
@@ -135,7 +141,22 @@ namespace Beograd42.Runner
             }
             else
                 StateMachine.ChangeState(new StumbleState(this, config.stumbleMultiplier, config.stumbleDuration, false));
+            HitVfx(o);
             obstacles.NotifyHit(o);
+        }
+
+        /// <summary>Efekat sudara po vrsti prepreke: voda prsne, izmet se razleti, ostalo podigne prasinu.</summary>
+        private void HitVfx(Obstacle o)
+        {
+            var p = new Vector3(laneX, transform.position.y + 0.1f, transform.position.z + 0.4f);
+            switch (o.kind)
+            {
+                case ObstacleKind.SpilledWater: Vfx.Burst(p, VfxKind.Splash, 1.2f); break;
+                case ObstacleKind.DogPoop: Vfx.Burst(p, VfxKind.Splat, 1f); break;
+                case ObstacleKind.SlowRunner: break;
+                case ObstacleKind.TrashBags: Vfx.Burst(p, VfxKind.Dust, 0.6f); break;
+                default: Vfx.Burst(p, VfxKind.Dust, 1f); break;
+            }
         }
 
         /// <summary>Treperenje modela dok je trkac neranjiv posle sudara.</summary>
@@ -154,7 +175,7 @@ namespace Beograd42.Runner
             if (Animator != null)
             {
                 // telo animira Animator; ovde ostaje samo nagib u stranu pri promeni trake
-                visual.localPosition = Vector3.zero;
+                visual.localPosition = new Vector3(VisualOffsetX, 0f, 0f);   // npr. naginjanje ka ogradi za petak
                 visual.localRotation = Quaternion.Euler(0f, 0f, -laneVelocity * 1.5f);
                 return;
             }

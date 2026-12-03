@@ -30,8 +30,7 @@ namespace Beograd42.Core
         private Font font;
         private Text kmText, timeText, sectionText, energyLabel, centerText, promptText, resultText, lessonText, toastText, hintText;
         private Image energyFill, progressFill, skillGood, skillPerfect, skillPointer, mashFill;
-        private RectTransform skillPanel, lessonPanel, finishPanel, zonePanel, bottlePanel;
-        private Text zoneText, zoneArrow;
+        private RectTransform skillPanel, lessonPanel, finishPanel, bottlePanel;
         private Image bottleFill;
         private Text finishText;
         private float countdownLeft, resultTimer, lessonTimer, toastTimer, nextExhaustToast;
@@ -89,8 +88,7 @@ namespace Beograd42.Core
                 energyLabel.text = energy.IsSprinting ? "ENERGIJA  <color=#ffd23f>SPRINT!</color>" : "ENERGIJA";
             }
 
-            UpdateSkill();
-            UpdateZoneAhead();
+            UpdateSkill();   // najava zone je u svetu (znak "!" - ZoneMarker), ne u UI-u
             UpdateLesson();
             Fade(resultText, ref resultTimer);
             Fade(toastText, ref toastTimer);
@@ -107,28 +105,6 @@ namespace Beograd42.Core
             countdownLeft -= Time.deltaTime;
             centerText.text = Mathf.CeilToInt(Mathf.Max(countdownLeft, 0.01f)).ToString();
             if (countdownLeft <= 0f) { countdownLeft = 0f; session.StartRace(); }
-        }
-
-        /// <summary>Najava zone: "VODA za 80 m - predji u DESNU traku", zeleno kad je trkac vec u pravoj traci.</summary>
-        private void UpdateZoneAhead()
-        {
-            var z = director != null ? director.ZoneAhead : null;
-            bool on = z != null && (shown == null || !shown.IsActive);
-            zonePanel.gameObject.SetActive(on);
-            if (!on) return;
-            bool inLane = runner.Lane == z.lane;
-            string what = z.kind == SkillCheckDirector.ZoneKind.Water ? "VODA" : "NAVIJAČI";
-            string side = z.lane > 0 ? "DESNU" : "LEVU";
-            zoneText.text = inLane
-                ? $"{what} za {director.ZoneAheadDistance:0} m  -  dobra traka!"
-                : $"{what} za {director.ZoneAheadDistance:0} m  —  pređi u {side} traku!";
-            zoneArrow.text = z.lane > 0 ? "»" : "«";
-            zoneArrow.rectTransform.anchoredPosition = new Vector2(z.lane > 0 ? 330 : -330, 0);
-            var c = inLane ? Perfect : (z.kind == SkillCheckDirector.ZoneKind.Water ? new Color(0.35f, 0.75f, 1f) : Good);
-            zoneText.color = zoneArrow.color = c;
-            // blago pulsiranje dok trkac nije u pravoj traci
-            float s = inLane ? 1f : 1f + 0.06f * Mathf.Sin(Time.unscaledTime * 10f);
-            zonePanel.localScale = new Vector3(s, s, 1f);
         }
 
         private void UpdateSkill()
@@ -269,12 +245,6 @@ namespace Beograd42.Core
             skillPanel.gameObject.SetActive(false);
             resultText = Label(root, "Result", 64, TextAnchor.MiddleCenter, new Vector2(0, 95), new Vector2(900, 90), center: true, anchor: new Vector2(0.5f, 0.5f));
             resultText.color = new Color(1, 1, 1, 0);
-
-            // najava zone (voda/navijaci): ispod gornjeg panela, strelica ka potrebnoj traci
-            zonePanel = Box(root, "Zone", new Vector2(0.5f, 1), new Vector2(0, -112), new Vector2(760, 64), Panel);
-            zoneText = Label(zonePanel, "ZoneText", 32, TextAnchor.MiddleCenter, Vector2.zero, new Vector2(700, 60), center: true, anchor: new Vector2(0.5f, 0.5f));
-            zoneArrow = Label(zonePanel, "ZoneArrow", 64, TextAnchor.MiddleCenter, Vector2.zero, new Vector2(80, 64), center: true, anchor: new Vector2(0.5f, 0.5f));
-            zonePanel.gameObject.SetActive(false);
 
             // flasa za punkt sa vodom (desno od sredine): telo, voda koja raste, zona "Savrseno" pri vrhu, grlic
             bottlePanel = Box(root, "Bottle", new Vector2(0.5f, 0.5f), new Vector2(560, 20), new Vector2(170, 360), new Color(0.85f, 0.92f, 1f, 0.25f));

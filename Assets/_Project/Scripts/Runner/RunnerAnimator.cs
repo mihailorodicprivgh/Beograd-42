@@ -26,6 +26,7 @@ namespace Beograd42.Runner
         private Animator anim;
         private RunnerController runner;
         private float upperWeight;
+        private BottleProp bottle;
         private static readonly int SprintId = Animator.StringToHash("Sprint");
         private static readonly int RunRateId = Animator.StringToHash("RunRate");
         private static readonly int AirborneId = Animator.StringToHash("Airborne");
@@ -46,6 +47,7 @@ namespace Beograd42.Runner
             anim = GetComponent<Animator>();
             anim.applyRootMotion = false;
             runner = GetComponentInParent<RunnerController>();
+            if (!TryGetComponent(out bottle)) bottle = gameObject.AddComponent<BottleProp>();
         }
 
         private void Update()
@@ -61,7 +63,8 @@ namespace Beograd42.Runner
             anim.SetBool(FinishedId, session.IsFinished);
 
             // gornji sloj: tezina 1 dok traje radnja (ili prelaz u nju), inace 0
-            bool busy = anim.GetCurrentAnimatorStateInfo(1).shortNameHash != EmptyState || anim.IsInTransition(1);
+            bool busy = anim.GetCurrentAnimatorStateInfo(1).shortNameHash != EmptyState || anim.IsInTransition(1)
+                        || HandTargetWeight > 0f; // petak: IK na gornjem sloju
             upperWeight = Mathf.MoveTowards(upperWeight, busy ? 1f : 0f, Time.deltaTime * 8f);
             anim.SetLayerWeight(1, upperWeight);
         }
@@ -83,13 +86,35 @@ namespace Beograd42.Runner
         public void PlayDown() => anim.SetTrigger(DownId);
         public void PlayFlinch() => anim.SetTrigger(FlinchId);
         public void PlayTrip() => anim.SetTrigger(TripId);
-        public void PlayDrink() => anim.SetTrigger(DrinkId);
-        public void PlayThrow() => anim.SetTrigger(ThrowId);
+        public void PlayDrink()
+        {
+            anim.SetTrigger(DrinkId);
+            if (bottle != null) bottle.OnDrink();
+        }
 
-        /// <summary>Pijenje: leva saka (u kojoj je casa) ide ka ustima, glatko na pocetku i kraju gutljaja.</summary>
+        public void PlayThrow()
+        {
+            anim.SetTrigger(ThrowId);
+            if (bottle != null) bottle.OnThrow();
+        }
+
+        /// <summary>Petak: leva saka ide ka ovoj tacki (tezina 0..1); postavlja SkillCheckDirector.</summary>
+        public Vector3 HandTarget { get; set; }
+        public float HandTargetWeight { get; set; }
+
+        /// <summary>
+        /// Pijenje: leva saka (u kojoj je flasa) ide ka ustima, glatko na pocetku i kraju gutljaja.
+        /// Petak: leva saka ka ruci navijaca (HandTarget).
+        /// </summary>
         private void OnAnimatorIK(int layerIndex)
         {
             if (layerIndex != 1) return;
+            if (HandTargetWeight > 0f)
+            {
+                anim.SetIKPositionWeight(AvatarIKGoal.LeftHand, HandTargetWeight);
+                anim.SetIKPosition(AvatarIKGoal.LeftHand, HandTarget);
+                return;
+            }
             var st = anim.GetCurrentAnimatorStateInfo(1);
             float w = 0f;
             if (st.shortNameHash == DrinkState)
