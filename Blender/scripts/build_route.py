@@ -8,7 +8,7 @@ import bpy, json, math, random, sys
 from mathutils import Vector
 
 SEG_LEN = 30.0
-OUT_JSON = r"C:\Users\PC\UnityProjects\Beograd42\Blender\route_{}.json"
+OUT_JSON = r"C:\Users\PC\UnityProjects\Beograd42\Assets\_Project\Data\Routes\route_{}.json"  # TextAsset za TrackSpawner
 
 RACES = {  # kljuc: (duzina staze u m, broj punktova sa vodom, polumaraton/maraton deonice)
     "42k": dict(length=13 * 450, water=8),
