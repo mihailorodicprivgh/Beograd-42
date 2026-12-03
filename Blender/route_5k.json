@@ -1,0 +1,376 @@
+{
+ "race": "5k",
+ "segmentLength": 30.0,
+ "moduleLength": 120.0,
+ "lengthMeters": 1200.0,
+ "segments": [
+  {
+   "index": 0,
+   "segment": "Seg_Boulevard",
+   "y": 0.0,
+   "z": 0.0,
+   "section": "Bulevar kralja Aleksandra"
+  },
+  {
+   "index": 1,
+   "segment": "Seg_Start",
+   "y": 30.0,
+   "z": 0.0,
+   "section": "Bulevar kralja Aleksandra"
+  },
+  {
+   "index": 2,
+   "segment": "Seg_Boulevard",
+   "y": 60.0,
+   "z": 0.0,
+   "section": "Bulevar kralja Aleksandra"
+  },
+  {
+   "index": 3,
+   "segment": "Seg_Plain",
+   "y": 90.0,
+   "z": 0.0,
+   "section": "Bulevar kralja Aleksandra"
+  },
+  {
+   "index": 4,
+   "segment": "Seg_Boulevard",
+   "y": 120.0,
+   "z": 0.0,
+   "section": "Bulevar kralja Aleksandra"
+  },
+  {
+   "index": 5,
+   "segment": "Seg_Boulevard",
+   "y": 150.0,
+   "z": 0.0,
+   "section": "Bulevar kralja Aleksandra"
+  },
+  {
+   "index": 6,
+   "segment": "Seg_Plain",
+   "y": 180.0,
+   "z": 0.0,
+   "section": "Bulevar kralja Aleksandra"
+  },
+  {
+   "index": 7,
+   "segment": "Seg_Boulevard",
+   "y": 210.0,
+   "z": 0.0,
+   "section": "Bulevar kralja Aleksandra"
+  },
+  {
+   "index": 8,
+   "segment": "Seg_Plain",
+   "y": 240.0,
+   "z": 0.0,
+   "section": "Bulevar kralja Aleksandra"
+  },
+  {
+   "index": 9,
+   "segment": "Seg_Fans",
+   "y": 270.0,
+   "z": 0.0,
+   "section": "Bulevar kralja Aleksandra"
+  },
+  {
+   "index": 10,
+   "segment": "Seg_Fans",
+   "y": 300.0,
+   "z": 0.0,
+   "section": "Bulevar kralja Aleksandra"
+  },
+  {
+   "index": 11,
+   "segment": "Seg_Plain",
+   "y": 330.0,
+   "z": 0.0,
+   "section": "Bulevar kralja Aleksandra"
+  },
+  {
+   "index": 12,
+   "segment": "Seg_Plain",
+   "y": 360.0,
+   "z": 0.0,
+   "section": "Slavija"
+  },
+  {
+   "index": 13,
+   "segment": "Seg_Plain",
+   "y": 390.0,
+   "z": 0.0,
+   "section": "Slavija"
+  },
+  {
+   "index": 14,
+   "segment": "Seg_Plain",
+   "y": 420.0,
+   "z": 0.0,
+   "section": "Slavija"
+  },
+  {
+   "index": 15,
+   "segment": "Seg_Plain",
+   "y": 450.0,
+   "z": 0.0,
+   "section": "Slavija"
+  },
+  {
+   "index": 16,
+   "segment": "Seg_Plain",
+   "y": 480.0,
+   "z": 0.0,
+   "section": "Slavija"
+  },
+  {
+   "index": 17,
+   "segment": "Seg_Plain",
+   "y": 510.0,
+   "z": 0.0,
+   "section": "Slavija"
+  },
+  {
+   "index": 18,
+   "segment": "Seg_Water",
+   "y": 540.0,
+   "z": 0.0,
+   "section": "Slavija"
+  },
+  {
+   "index": 19,
+   "segment": "Seg_Plain",
+   "y": 570.0,
+   "z": 0.0,
+   "section": "Slavija"
+  },
+  {
+   "index": 20,
+   "segment": "Seg_Plain",
+   "y": 600.0,
+   "z": 0.0,
+   "section": "Slavija"
+  },
+  {
+   "index": 21,
+   "segment": "Seg_Plain",
+   "y": 630.0,
+   "z": 0.0,
+   "section": "Slavija"
+  },
+  {
+   "index": 22,
+   "segment": "Seg_Plain",
+   "y": 660.0,
+   "z": 0.0,
+   "section": "Slavija"
+  },
+  {
+   "index": 23,
+   "segment": "Seg_Plain",
+   "y": 690.0,
+   "z": 0.0,
+   "section": "Slavija"
+  },
+  {
+   "index": 24,
+   "segment": "Seg_Boulevard",
+   "y": 720.0,
+   "z": 0.0,
+   "section": "Kneza Milosa"
+  },
+  {
+   "index": 25,
+   "segment": "Seg_Boulevard",
+   "y": 750.0,
+   "z": 0.0,
+   "section": "Kneza Milosa"
+  },
+  {
+   "index": 26,
+   "segment": "Seg_Plain",
+   "y": 780.0,
+   "z": 0.0,
+   "section": "Kneza Milosa"
+  },
+  {
+   "index": 27,
+   "segment": "Seg_Plain",
+   "y": 810.0,
+   "z": 0.0,
+   "section": "Kneza Milosa"
+  },
+  {
+   "index": 28,
+   "segment": "Seg_Fans",
+   "y": 840.0,
+   "z": 0.0,
+   "section": "Kneza Milosa"
+  },
+  {
+   "index": 29,
+   "segment": "Seg_Fans",
+   "y": 870.0,
+   "z": 0.0,
+   "section": "Kneza Milosa"
+  },
+  {
+   "index": 30,
+   "segment": "Seg_Boulevard",
+   "y": 900.0,
+   "z": 0.0,
+   "section": "Kneza Milosa"
+  },
+  {
+   "index": 31,
+   "segment": "Seg_Boulevard",
+   "y": 930.0,
+   "z": 0.0,
+   "section": "Kneza Milosa"
+  },
+  {
+   "index": 32,
+   "segment": "Seg_Boulevard",
+   "y": 960.0,
+   "z": 0.0,
+   "section": "Kneza Milosa"
+  },
+  {
+   "index": 33,
+   "segment": "Seg_Plain",
+   "y": 990.0,
+   "z": 0.0,
+   "section": "Kneza Milosa"
+  },
+  {
+   "index": 34,
+   "segment": "Seg_Boulevard",
+   "y": 1020.0,
+   "z": 0.0,
+   "section": "Kneza Milosa"
+  },
+  {
+   "index": 35,
+   "segment": "Seg_Boulevard",
+   "y": 1050.0,
+   "z": 0.0,
+   "section": "Kneza Milosa"
+  },
+  {
+   "index": 36,
+   "segment": "Seg_Plain",
+   "y": 1080.0,
+   "z": 0.0,
+   "section": "Kneza Milosa"
+  },
+  {
+   "index": 37,
+   "segment": "Seg_Finish",
+   "y": 1110.0,
+   "z": 0.0,
+   "section": "Kneza Milosa"
+  },
+  {
+   "index": 38,
+   "segment": "Seg_Fans",
+   "y": 1140.0,
+   "z": 0.0,
+   "section": "Finis - Terazije"
+  },
+  {
+   "index": 39,
+   "segment": "Seg_Plain",
+   "y": 1170.0,
+   "z": 0.0,
+   "section": "Finis - Terazije"
+  }
+ ],
+ "landmarks": [
+  {
+   "name": "LM_SvetiMarko",
+   "y": 48.0,
+   "x": 45,
+   "progress": 0.04,
+   "side": "R",
+   "halfAlong": 37.10000038146973
+  },
+  {
+   "name": "LM_NarodnaSkupstina",
+   "y": 180.0,
+   "x": -45,
+   "progress": 0.15,
+   "side": "L",
+   "halfAlong": 75.0
+  },
+  {
+   "name": "LM_HramSvetogSave",
+   "y": 420.0,
+   "x": 80,
+   "progress": 0.35,
+   "side": "R",
+   "halfAlong": 75.0
+  },
+  {
+   "name": "LM_Beogradjanka",
+   "y": 816.0000000000001,
+   "x": 38,
+   "progress": 0.68,
+   "side": "R",
+   "halfAlong": 45.0
+  },
+  {
+   "name": "LM_HotelMoskva",
+   "y": 1146.0,
+   "x": 30,
+   "progress": 0.955,
+   "side": "R",
+   "halfAlong": 40.25
+  },
+  {
+   "name": "LM_PalataAlbanija",
+   "y": 1176.0,
+   "x": -25,
+   "progress": 0.98,
+   "side": "L",
+   "halfAlong": 29.0
+  }
+ ],
+ "background": [
+  {
+   "module": "BG_BulevarkraljaAleksandra_01_R",
+   "y": 120.0
+  },
+  {
+   "module": "BG_Beogradska_00_L",
+   "y": 360.0
+  },
+  {
+   "module": "BG_Beogradska_01_L",
+   "y": 480.0
+  },
+  {
+   "module": "BG_Beogradska_02_L",
+   "y": 600.0
+  },
+  {
+   "module": "BG_Beogradska_02_R",
+   "y": 600.0
+  },
+  {
+   "module": "BG_Nemanjina_00_L",
+   "y": 720.0
+  },
+  {
+   "module": "BG_Nemanjina_01_L",
+   "y": 840.0
+  },
+  {
+   "module": "BG_Nemanjina_02_L",
+   "y": 960.0
+  },
+  {
+   "module": "BG_Nemanjina_02_R",
+   "y": 960.0
+  }
+ ]
+}

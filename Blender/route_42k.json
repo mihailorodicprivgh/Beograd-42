@@ -1,0 +1,1713 @@
+{
+ "race": "42k",
+ "segmentLength": 30.0,
+ "moduleLength": 120.0,
+ "lengthMeters": 5850.0,
+ "segments": [
+  {
+   "index": 0,
+   "segment": "Seg_Boulevard",
+   "y": 0.0,
+   "z": 0.0,
+   "section": "Bulevar kralja Aleksandra"
+  },
+  {
+   "index": 1,
+   "segment": "Seg_Start",
+   "y": 30.0,
+   "z": 0.0,
+   "section": "Bulevar kralja Aleksandra"
+  },
+  {
+   "index": 2,
+   "segment": "Seg_Boulevard",
+   "y": 60.0,
+   "z": 0.0,
+   "section": "Bulevar kralja Aleksandra"
+  },
+  {
+   "index": 3,
+   "segment": "Seg_Plain",
+   "y": 90.0,
+   "z": 0.0,
+   "section": "Bulevar kralja Aleksandra"
+  },
+  {
+   "index": 4,
+   "segment": "Seg_Boulevard",
+   "y": 120.0,
+   "z": 0.0,
+   "section": "Bulevar kralja Aleksandra"
+  },
+  {
+   "index": 5,
+   "segment": "Seg_Boulevard",
+   "y": 150.0,
+   "z": 0.0,
+   "section": "Bulevar kralja Aleksandra"
+  },
+  {
+   "index": 6,
+   "segment": "Seg_Plain",
+   "y": 180.0,
+   "z": 0.0,
+   "section": "Bulevar kralja Aleksandra"
+  },
+  {
+   "index": 7,
+   "segment": "Seg_Boulevard",
+   "y": 210.0,
+   "z": 0.0,
+   "section": "Bulevar kralja Aleksandra"
+  },
+  {
+   "index": 8,
+   "segment": "Seg_Plain",
+   "y": 240.0,
+   "z": 0.0,
+   "section": "Bulevar kralja Aleksandra"
+  },
+  {
+   "index": 9,
+   "segment": "Seg_Boulevard",
+   "y": 270.0,
+   "z": 0.0,
+   "section": "Bulevar kralja Aleksandra"
+  },
+  {
+   "index": 10,
+   "segment": "Seg_Fans",
+   "y": 300.0,
+   "z": 0.0,
+   "section": "Slavija - Nemanjina"
+  },
+  {
+   "index": 11,
+   "segment": "Seg_Fans",
+   "y": 330.0,
+   "z": 0.0,
+   "section": "Slavija - Nemanjina"
+  },
+  {
+   "index": 12,
+   "segment": "Seg_Plain",
+   "y": 360.0,
+   "z": 0.0,
+   "section": "Slavija - Nemanjina"
+  },
+  {
+   "index": 13,
+   "segment": "Seg_Plain",
+   "y": 390.0,
+   "z": 0.0,
+   "section": "Slavija - Nemanjina"
+  },
+  {
+   "index": 14,
+   "segment": "Seg_Plain",
+   "y": 420.0,
+   "z": 0.0,
+   "section": "Slavija - Nemanjina"
+  },
+  {
+   "index": 15,
+   "segment": "Seg_Plain",
+   "y": 450.0,
+   "z": 0.0,
+   "section": "Slavija - Nemanjina"
+  },
+  {
+   "index": 16,
+   "segment": "Seg_Plain",
+   "y": 480.0,
+   "z": 0.0,
+   "section": "Slavija - Nemanjina"
+  },
+  {
+   "index": 17,
+   "segment": "Seg_Uphill",
+   "y": 510.0,
+   "z": 0.0,
+   "section": "Slavija - Nemanjina"
+  },
+  {
+   "index": 18,
+   "segment": "Seg_Downhill",
+   "y": 540.0,
+   "z": 0.0,
+   "section": "Slavija - Nemanjina"
+  },
+  {
+   "index": 19,
+   "segment": "Seg_Plain",
+   "y": 570.0,
+   "z": 0.0,
+   "section": "Slavija - Nemanjina"
+  },
+  {
+   "index": 20,
+   "segment": "Seg_Bridge",
+   "y": 600.0,
+   "z": 0.0,
+   "section": "Brankov most"
+  },
+  {
+   "index": 21,
+   "segment": "Seg_Bridge",
+   "y": 630.0,
+   "z": 0.0,
+   "section": "Brankov most"
+  },
+  {
+   "index": 22,
+   "segment": "Seg_Bridge",
+   "y": 660.0,
+   "z": 0.0,
+   "section": "Brankov most"
+  },
+  {
+   "index": 23,
+   "segment": "Seg_Bridge",
+   "y": 690.0,
+   "z": 0.0,
+   "section": "Brankov most"
+  },
+  {
+   "index": 24,
+   "segment": "Seg_Bridge",
+   "y": 720.0,
+   "z": 0.0,
+   "section": "Brankov most"
+  },
+  {
+   "index": 25,
+   "segment": "Seg_Bridge",
+   "y": 750.0,
+   "z": 0.0,
+   "section": "Brankov most"
+  },
+  {
+   "index": 26,
+   "segment": "Seg_Bridge",
+   "y": 780.0,
+   "z": 0.0,
+   "section": "Brankov most"
+  },
+  {
+   "index": 27,
+   "segment": "Seg_Bridge",
+   "y": 810.0,
+   "z": 0.0,
+   "section": "Brankov most"
+  },
+  {
+   "index": 28,
+   "segment": "Seg_Bridge",
+   "y": 840.0,
+   "z": 0.0,
+   "section": "Brankov most"
+  },
+  {
+   "index": 29,
+   "segment": "Seg_Bridge",
+   "y": 870.0,
+   "z": 0.0,
+   "section": "Brankov most"
+  },
+  {
+   "index": 30,
+   "segment": "Seg_Water",
+   "y": 900.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Usce"
+  },
+  {
+   "index": 31,
+   "segment": "Seg_Plain",
+   "y": 930.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Usce"
+  },
+  {
+   "index": 32,
+   "segment": "Seg_Boulevard",
+   "y": 960.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Usce"
+  },
+  {
+   "index": 33,
+   "segment": "Seg_Boulevard",
+   "y": 990.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Usce"
+  },
+  {
+   "index": 34,
+   "segment": "Seg_Plain",
+   "y": 1020.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Usce"
+  },
+  {
+   "index": 35,
+   "segment": "Seg_Plain",
+   "y": 1050.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Usce"
+  },
+  {
+   "index": 36,
+   "segment": "Seg_Boulevard",
+   "y": 1080.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Usce"
+  },
+  {
+   "index": 37,
+   "segment": "Seg_Boulevard",
+   "y": 1110.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Usce"
+  },
+  {
+   "index": 38,
+   "segment": "Seg_Boulevard",
+   "y": 1140.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Usce"
+  },
+  {
+   "index": 39,
+   "segment": "Seg_Boulevard",
+   "y": 1170.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Usce"
+  },
+  {
+   "index": 40,
+   "segment": "Seg_Water",
+   "y": 1200.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Usce"
+  },
+  {
+   "index": 41,
+   "segment": "Seg_Plain",
+   "y": 1230.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Usce"
+  },
+  {
+   "index": 42,
+   "segment": "Seg_Boulevard",
+   "y": 1260.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Usce"
+  },
+  {
+   "index": 43,
+   "segment": "Seg_Boulevard",
+   "y": 1290.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Usce"
+  },
+  {
+   "index": 44,
+   "segment": "Seg_Plain",
+   "y": 1320.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Usce"
+  },
+  {
+   "index": 45,
+   "segment": "Seg_Plain",
+   "y": 1350.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Usce"
+  },
+  {
+   "index": 46,
+   "segment": "Seg_Boulevard",
+   "y": 1380.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Usce"
+  },
+  {
+   "index": 47,
+   "segment": "Seg_Boulevard",
+   "y": 1410.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Usce"
+  },
+  {
+   "index": 48,
+   "segment": "Seg_Plain",
+   "y": 1440.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Usce"
+  },
+  {
+   "index": 49,
+   "segment": "Seg_Boulevard",
+   "y": 1470.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Usce"
+  },
+  {
+   "index": 50,
+   "segment": "Seg_Fans",
+   "y": 1500.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Usce"
+  },
+  {
+   "index": 51,
+   "segment": "Seg_Fans",
+   "y": 1530.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Usce"
+  },
+  {
+   "index": 52,
+   "segment": "Seg_Boulevard",
+   "y": 1560.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Usce"
+  },
+  {
+   "index": 53,
+   "segment": "Seg_Plain",
+   "y": 1590.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Usce"
+  },
+  {
+   "index": 54,
+   "segment": "Seg_Plain",
+   "y": 1620.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Usce"
+  },
+  {
+   "index": 55,
+   "segment": "Seg_Plain",
+   "y": 1650.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Usce"
+  },
+  {
+   "index": 56,
+   "segment": "Seg_Boulevard",
+   "y": 1680.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Usce"
+  },
+  {
+   "index": 57,
+   "segment": "Seg_Boulevard",
+   "y": 1710.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Usce"
+  },
+  {
+   "index": 58,
+   "segment": "Seg_Boulevard",
+   "y": 1740.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Usce"
+  },
+  {
+   "index": 59,
+   "segment": "Seg_Bridge",
+   "y": 1770.0,
+   "z": 0.0,
+   "section": "Most na Adi"
+  },
+  {
+   "index": 60,
+   "segment": "Seg_Bridge",
+   "y": 1800.0,
+   "z": 0.0,
+   "section": "Most na Adi"
+  },
+  {
+   "index": 61,
+   "segment": "Seg_Bridge",
+   "y": 1830.0,
+   "z": 0.0,
+   "section": "Most na Adi"
+  },
+  {
+   "index": 62,
+   "segment": "Seg_Bridge",
+   "y": 1860.0,
+   "z": 0.0,
+   "section": "Most na Adi"
+  },
+  {
+   "index": 63,
+   "segment": "Seg_Bridge",
+   "y": 1890.0,
+   "z": 0.0,
+   "section": "Most na Adi"
+  },
+  {
+   "index": 64,
+   "segment": "Seg_Bridge",
+   "y": 1920.0,
+   "z": 0.0,
+   "section": "Most na Adi"
+  },
+  {
+   "index": 65,
+   "segment": "Seg_Bridge",
+   "y": 1950.0,
+   "z": 0.0,
+   "section": "Most na Adi"
+  },
+  {
+   "index": 66,
+   "segment": "Seg_Bridge",
+   "y": 1980.0,
+   "z": 0.0,
+   "section": "Most na Adi"
+  },
+  {
+   "index": 67,
+   "segment": "Seg_Bridge",
+   "y": 2010.0,
+   "z": 0.0,
+   "section": "Most na Adi"
+  },
+  {
+   "index": 68,
+   "segment": "Seg_Bridge",
+   "y": 2040.0,
+   "z": 0.0,
+   "section": "Most na Adi"
+  },
+  {
+   "index": 69,
+   "segment": "Seg_Bridge",
+   "y": 2070.0,
+   "z": 0.0,
+   "section": "Most na Adi"
+  },
+  {
+   "index": 70,
+   "segment": "Seg_Bridge",
+   "y": 2100.0,
+   "z": 0.0,
+   "section": "Most na Adi"
+  },
+  {
+   "index": 71,
+   "segment": "Seg_Bridge",
+   "y": 2130.0,
+   "z": 0.0,
+   "section": "Most na Adi"
+  },
+  {
+   "index": 72,
+   "segment": "Seg_Bridge",
+   "y": 2160.0,
+   "z": 0.0,
+   "section": "Most na Adi"
+  },
+  {
+   "index": 73,
+   "segment": "Seg_Bridge",
+   "y": 2190.0,
+   "z": 0.0,
+   "section": "Most na Adi"
+  },
+  {
+   "index": 74,
+   "segment": "Seg_Bridge",
+   "y": 2220.0,
+   "z": 0.0,
+   "section": "Most na Adi"
+  },
+  {
+   "index": 75,
+   "segment": "Seg_Water",
+   "y": 2250.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Bezanija"
+  },
+  {
+   "index": 76,
+   "segment": "Seg_Boulevard",
+   "y": 2280.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Bezanija"
+  },
+  {
+   "index": 77,
+   "segment": "Seg_Boulevard",
+   "y": 2310.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Bezanija"
+  },
+  {
+   "index": 78,
+   "segment": "Seg_Boulevard",
+   "y": 2340.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Bezanija"
+  },
+  {
+   "index": 79,
+   "segment": "Seg_Boulevard",
+   "y": 2370.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Bezanija"
+  },
+  {
+   "index": 80,
+   "segment": "Seg_Plain",
+   "y": 2400.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Bezanija"
+  },
+  {
+   "index": 81,
+   "segment": "Seg_Water",
+   "y": 2430.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Bezanija"
+  },
+  {
+   "index": 82,
+   "segment": "Seg_Boulevard",
+   "y": 2460.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Bezanija"
+  },
+  {
+   "index": 83,
+   "segment": "Seg_Boulevard",
+   "y": 2490.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Bezanija"
+  },
+  {
+   "index": 84,
+   "segment": "Seg_Boulevard",
+   "y": 2520.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Bezanija"
+  },
+  {
+   "index": 85,
+   "segment": "Seg_Boulevard",
+   "y": 2550.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Bezanija"
+  },
+  {
+   "index": 86,
+   "segment": "Seg_Boulevard",
+   "y": 2580.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Bezanija"
+  },
+  {
+   "index": 87,
+   "segment": "Seg_Plain",
+   "y": 2610.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Bezanija"
+  },
+  {
+   "index": 88,
+   "segment": "Seg_Boulevard",
+   "y": 2640.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Bezanija"
+  },
+  {
+   "index": 89,
+   "segment": "Seg_Boulevard",
+   "y": 2670.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Bezanija"
+  },
+  {
+   "index": 90,
+   "segment": "Seg_Plain",
+   "y": 2700.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Bezanija"
+  },
+  {
+   "index": 91,
+   "segment": "Seg_Fans",
+   "y": 2730.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Bezanija"
+  },
+  {
+   "index": 92,
+   "segment": "Seg_Fans",
+   "y": 2760.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Bezanija"
+  },
+  {
+   "index": 93,
+   "segment": "Seg_Boulevard",
+   "y": 2790.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Bezanija"
+  },
+  {
+   "index": 94,
+   "segment": "Seg_Boulevard",
+   "y": 2820.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Bezanija"
+  },
+  {
+   "index": 95,
+   "segment": "Seg_Boulevard",
+   "y": 2850.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Bezanija"
+  },
+  {
+   "index": 96,
+   "segment": "Seg_Boulevard",
+   "y": 2880.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Bezanija"
+  },
+  {
+   "index": 97,
+   "segment": "Seg_Boulevard",
+   "y": 2910.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Bezanija"
+  },
+  {
+   "index": 98,
+   "segment": "Seg_Boulevard",
+   "y": 2940.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Bezanija"
+  },
+  {
+   "index": 99,
+   "segment": "Seg_Boulevard",
+   "y": 2970.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Bezanija"
+  },
+  {
+   "index": 100,
+   "segment": "Seg_Boulevard",
+   "y": 3000.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Bezanija"
+  },
+  {
+   "index": 101,
+   "segment": "Seg_Water",
+   "y": 3030.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Bezanija"
+  },
+  {
+   "index": 102,
+   "segment": "Seg_Boulevard",
+   "y": 3060.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Bezanija"
+  },
+  {
+   "index": 103,
+   "segment": "Seg_Boulevard",
+   "y": 3090.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Bezanija"
+  },
+  {
+   "index": 104,
+   "segment": "Seg_Boulevard",
+   "y": 3120.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Bezanija"
+  },
+  {
+   "index": 105,
+   "segment": "Seg_Boulevard",
+   "y": 3150.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Bezanija"
+  },
+  {
+   "index": 106,
+   "segment": "Seg_Plain",
+   "y": 3180.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Bezanija"
+  },
+  {
+   "index": 107,
+   "segment": "Seg_Boulevard",
+   "y": 3210.0,
+   "z": 0.0,
+   "section": "Novi Beograd - Bezanija"
+  },
+  {
+   "index": 108,
+   "segment": "Seg_Plain",
+   "y": 3240.0,
+   "z": 0.0,
+   "section": "Zemun - Glavna"
+  },
+  {
+   "index": 109,
+   "segment": "Seg_Plain",
+   "y": 3270.0,
+   "z": 0.0,
+   "section": "Zemun - Glavna"
+  },
+  {
+   "index": 110,
+   "segment": "Seg_Plain",
+   "y": 3300.0,
+   "z": 0.0,
+   "section": "Zemun - Glavna"
+  },
+  {
+   "index": 111,
+   "segment": "Seg_Plain",
+   "y": 3330.0,
+   "z": 0.0,
+   "section": "Zemun - Glavna"
+  },
+  {
+   "index": 112,
+   "segment": "Seg_Fans",
+   "y": 3360.0,
+   "z": 0.0,
+   "section": "Zemun - Glavna"
+  },
+  {
+   "index": 113,
+   "segment": "Seg_Fans",
+   "y": 3390.0,
+   "z": 0.0,
+   "section": "Zemun - Glavna"
+  },
+  {
+   "index": 114,
+   "segment": "Seg_Plain",
+   "y": 3420.0,
+   "z": 0.0,
+   "section": "Zemun - Glavna"
+  },
+  {
+   "index": 115,
+   "segment": "Seg_Plain",
+   "y": 3450.0,
+   "z": 0.0,
+   "section": "Zemun - Glavna"
+  },
+  {
+   "index": 116,
+   "segment": "Seg_Plain",
+   "y": 3480.0,
+   "z": 0.0,
+   "section": "Zemun - Glavna"
+  },
+  {
+   "index": 117,
+   "segment": "Seg_Plain",
+   "y": 3510.0,
+   "z": 0.0,
+   "section": "Zemun - Glavna"
+  },
+  {
+   "index": 118,
+   "segment": "Seg_Plain",
+   "y": 3540.0,
+   "z": 0.0,
+   "section": "Zemun - Glavna"
+  },
+  {
+   "index": 119,
+   "segment": "Seg_Plain",
+   "y": 3570.0,
+   "z": 0.0,
+   "section": "Zemun - Glavna"
+  },
+  {
+   "index": 120,
+   "segment": "Seg_Plain",
+   "y": 3600.0,
+   "z": 0.0,
+   "section": "Zemun - Glavna"
+  },
+  {
+   "index": 121,
+   "segment": "Seg_Plain",
+   "y": 3630.0,
+   "z": 0.0,
+   "section": "Zemun - Glavna"
+  },
+  {
+   "index": 122,
+   "segment": "Seg_Water",
+   "y": 3660.0,
+   "z": 0.0,
+   "section": "Zemun - Glavna"
+  },
+  {
+   "index": 123,
+   "segment": "Seg_Plain",
+   "y": 3690.0,
+   "z": 0.0,
+   "section": "Zemun - Glavna"
+  },
+  {
+   "index": 124,
+   "segment": "Seg_Plain",
+   "y": 3720.0,
+   "z": 0.0,
+   "section": "Zemun - Glavna"
+  },
+  {
+   "index": 125,
+   "segment": "Seg_Plain",
+   "y": 3750.0,
+   "z": 0.0,
+   "section": "Zemun - Glavna"
+  },
+  {
+   "index": 126,
+   "segment": "Seg_Plain",
+   "y": 3780.0,
+   "z": 0.0,
+   "section": "Zemun - Glavna"
+  },
+  {
+   "index": 127,
+   "segment": "Seg_Plain",
+   "y": 3810.0,
+   "z": 0.0,
+   "section": "Zemun - Glavna"
+  },
+  {
+   "index": 128,
+   "segment": "Seg_Plain",
+   "y": 3840.0,
+   "z": 0.0,
+   "section": "Zemun - Glavna"
+  },
+  {
+   "index": 129,
+   "segment": "Seg_Plain",
+   "y": 3870.0,
+   "z": 0.0,
+   "section": "Zemun - Glavna"
+  },
+  {
+   "index": 130,
+   "segment": "Seg_Plain",
+   "y": 3900.0,
+   "z": 0.0,
+   "section": "Zemun - Glavna"
+  },
+  {
+   "index": 131,
+   "segment": "Seg_Plain",
+   "y": 3930.0,
+   "z": 0.0,
+   "section": "Zemun - Glavna"
+  },
+  {
+   "index": 132,
+   "segment": "Seg_Fans",
+   "y": 3960.0,
+   "z": 0.0,
+   "section": "Zemun - Glavna"
+  },
+  {
+   "index": 133,
+   "segment": "Seg_Fans",
+   "y": 3990.0,
+   "z": 0.0,
+   "section": "Zemun - Glavna"
+  },
+  {
+   "index": 134,
+   "segment": "Seg_Plain",
+   "y": 4020.0,
+   "z": 0.0,
+   "section": "Zemun - Glavna"
+  },
+  {
+   "index": 135,
+   "segment": "Seg_Plain",
+   "y": 4050.0,
+   "z": 0.0,
+   "section": "Zemun - Glavna"
+  },
+  {
+   "index": 136,
+   "segment": "Seg_Plain",
+   "y": 4080.0,
+   "z": 0.0,
+   "section": "Zemun - Glavna"
+  },
+  {
+   "index": 137,
+   "segment": "Seg_Plain",
+   "y": 4110.0,
+   "z": 0.0,
+   "section": "Zid - povratak preko bulevara"
+  },
+  {
+   "index": 138,
+   "segment": "Seg_Plain",
+   "y": 4140.0,
+   "z": 0.0,
+   "section": "Zid - povratak preko bulevara"
+  },
+  {
+   "index": 139,
+   "segment": "Seg_Plain",
+   "y": 4170.0,
+   "z": 0.0,
+   "section": "Zid - povratak preko bulevara"
+  },
+  {
+   "index": 140,
+   "segment": "Seg_Plain",
+   "y": 4200.0,
+   "z": 0.0,
+   "section": "Zid - povratak preko bulevara"
+  },
+  {
+   "index": 141,
+   "segment": "Seg_Plain",
+   "y": 4230.0,
+   "z": 0.0,
+   "section": "Zid - povratak preko bulevara"
+  },
+  {
+   "index": 142,
+   "segment": "Seg_Water",
+   "y": 4260.0,
+   "z": 0.0,
+   "section": "Zid - povratak preko bulevara"
+  },
+  {
+   "index": 143,
+   "segment": "Seg_Plain",
+   "y": 4290.0,
+   "z": 0.0,
+   "section": "Zid - povratak preko bulevara"
+  },
+  {
+   "index": 144,
+   "segment": "Seg_Plain",
+   "y": 4320.0,
+   "z": 0.0,
+   "section": "Zid - povratak preko bulevara"
+  },
+  {
+   "index": 145,
+   "segment": "Seg_Plain",
+   "y": 4350.0,
+   "z": 0.0,
+   "section": "Zid - povratak preko bulevara"
+  },
+  {
+   "index": 146,
+   "segment": "Seg_Plain",
+   "y": 4380.0,
+   "z": 0.0,
+   "section": "Zid - povratak preko bulevara"
+  },
+  {
+   "index": 147,
+   "segment": "Seg_Plain",
+   "y": 4410.0,
+   "z": 0.0,
+   "section": "Zid - povratak preko bulevara"
+  },
+  {
+   "index": 148,
+   "segment": "Seg_Plain",
+   "y": 4440.0,
+   "z": 0.0,
+   "section": "Zid - povratak preko bulevara"
+  },
+  {
+   "index": 149,
+   "segment": "Seg_Plain",
+   "y": 4470.0,
+   "z": 0.0,
+   "section": "Zid - povratak preko bulevara"
+  },
+  {
+   "index": 150,
+   "segment": "Seg_Plain",
+   "y": 4500.0,
+   "z": 0.0,
+   "section": "Zid - povratak preko bulevara"
+  },
+  {
+   "index": 151,
+   "segment": "Seg_Plain",
+   "y": 4530.0,
+   "z": 0.0,
+   "section": "Zid - povratak preko bulevara"
+  },
+  {
+   "index": 152,
+   "segment": "Seg_Fans",
+   "y": 4560.0,
+   "z": 0.0,
+   "section": "Zid - povratak preko bulevara"
+  },
+  {
+   "index": 153,
+   "segment": "Seg_Fans",
+   "y": 4590.0,
+   "z": 0.0,
+   "section": "Zid - povratak preko bulevara"
+  },
+  {
+   "index": 154,
+   "segment": "Seg_Plain",
+   "y": 4620.0,
+   "z": 0.0,
+   "section": "Zid - povratak preko bulevara"
+  },
+  {
+   "index": 155,
+   "segment": "Seg_Plain",
+   "y": 4650.0,
+   "z": 0.0,
+   "section": "Zid - povratak preko bulevara"
+  },
+  {
+   "index": 156,
+   "segment": "Seg_Plain",
+   "y": 4680.0,
+   "z": 0.0,
+   "section": "Zid - povratak preko bulevara"
+  },
+  {
+   "index": 157,
+   "segment": "Seg_Plain",
+   "y": 4710.0,
+   "z": 0.0,
+   "section": "Zid - povratak preko bulevara"
+  },
+  {
+   "index": 158,
+   "segment": "Seg_Plain",
+   "y": 4740.0,
+   "z": 0.0,
+   "section": "Zid - povratak preko bulevara"
+  },
+  {
+   "index": 159,
+   "segment": "Seg_Plain",
+   "y": 4770.0,
+   "z": 0.0,
+   "section": "Zid - povratak preko bulevara"
+  },
+  {
+   "index": 160,
+   "segment": "Seg_Plain",
+   "y": 4800.0,
+   "z": 0.0,
+   "section": "Zid - povratak preko bulevara"
+  },
+  {
+   "index": 161,
+   "segment": "Seg_Plain",
+   "y": 4830.0,
+   "z": 0.0,
+   "section": "Zid - povratak preko bulevara"
+  },
+  {
+   "index": 162,
+   "segment": "Seg_Water",
+   "y": 4860.0,
+   "z": 0.0,
+   "section": "Zid - povratak preko bulevara"
+  },
+  {
+   "index": 163,
+   "segment": "Seg_Plain",
+   "y": 4890.0,
+   "z": 0.0,
+   "section": "Zid - povratak preko bulevara"
+  },
+  {
+   "index": 164,
+   "segment": "Seg_Plain",
+   "y": 4920.0,
+   "z": 0.0,
+   "section": "Zid - povratak preko bulevara"
+  },
+  {
+   "index": 165,
+   "segment": "Seg_Plain",
+   "y": 4950.0,
+   "z": 0.0,
+   "section": "Zid - povratak preko bulevara"
+  },
+  {
+   "index": 166,
+   "segment": "Seg_Boulevard",
+   "y": 4980.0,
+   "z": 0.0,
+   "section": "Kneza Milosa"
+  },
+  {
+   "index": 167,
+   "segment": "Seg_Boulevard",
+   "y": 5010.0,
+   "z": 0.0,
+   "section": "Kneza Milosa"
+  },
+  {
+   "index": 168,
+   "segment": "Seg_Boulevard",
+   "y": 5040.0,
+   "z": 0.0,
+   "section": "Kneza Milosa"
+  },
+  {
+   "index": 169,
+   "segment": "Seg_Boulevard",
+   "y": 5070.0,
+   "z": 0.0,
+   "section": "Kneza Milosa"
+  },
+  {
+   "index": 170,
+   "segment": "Seg_Boulevard",
+   "y": 5100.0,
+   "z": 0.0,
+   "section": "Kneza Milosa"
+  },
+  {
+   "index": 171,
+   "segment": "Seg_Boulevard",
+   "y": 5130.0,
+   "z": 0.0,
+   "section": "Kneza Milosa"
+  },
+  {
+   "index": 172,
+   "segment": "Seg_Plain",
+   "y": 5160.0,
+   "z": 0.0,
+   "section": "Kneza Milosa"
+  },
+  {
+   "index": 173,
+   "segment": "Seg_Fans",
+   "y": 5190.0,
+   "z": 0.0,
+   "section": "Kneza Milosa"
+  },
+  {
+   "index": 174,
+   "segment": "Seg_Fans",
+   "y": 5220.0,
+   "z": 0.0,
+   "section": "Kneza Milosa"
+  },
+  {
+   "index": 175,
+   "segment": "Seg_Plain",
+   "y": 5250.0,
+   "z": 0.0,
+   "section": "Kneza Milosa"
+  },
+  {
+   "index": 176,
+   "segment": "Seg_Plain",
+   "y": 5280.0,
+   "z": 0.0,
+   "section": "Kneza Milosa"
+  },
+  {
+   "index": 177,
+   "segment": "Seg_Boulevard",
+   "y": 5310.0,
+   "z": 0.0,
+   "section": "Kneza Milosa"
+  },
+  {
+   "index": 178,
+   "segment": "Seg_Plain",
+   "y": 5340.0,
+   "z": 0.0,
+   "section": "Kneza Milosa"
+  },
+  {
+   "index": 179,
+   "segment": "Seg_Plain",
+   "y": 5370.0,
+   "z": 0.0,
+   "section": "Kneza Milosa"
+  },
+  {
+   "index": 180,
+   "segment": "Seg_Boulevard",
+   "y": 5400.0,
+   "z": 0.0,
+   "section": "Kneza Milosa"
+  },
+  {
+   "index": 181,
+   "segment": "Seg_Boulevard",
+   "y": 5430.0,
+   "z": 0.0,
+   "section": "Kneza Milosa"
+  },
+  {
+   "index": 182,
+   "segment": "Seg_Plain",
+   "y": 5460.0,
+   "z": 0.0,
+   "section": "Kneza Milosa"
+  },
+  {
+   "index": 183,
+   "segment": "Seg_Plain",
+   "y": 5490.0,
+   "z": 0.0,
+   "section": "Kneza Milosa"
+  },
+  {
+   "index": 184,
+   "segment": "Seg_Fans",
+   "y": 5520.0,
+   "z": 0.0,
+   "section": "Finis - Terazije"
+  },
+  {
+   "index": 185,
+   "segment": "Seg_Plain",
+   "y": 5550.0,
+   "z": 0.0,
+   "section": "Finis - Terazije"
+  },
+  {
+   "index": 186,
+   "segment": "Seg_Fans",
+   "y": 5580.0,
+   "z": 0.0,
+   "section": "Finis - Terazije"
+  },
+  {
+   "index": 187,
+   "segment": "Seg_Plain",
+   "y": 5610.0,
+   "z": 0.0,
+   "section": "Finis - Terazije"
+  },
+  {
+   "index": 188,
+   "segment": "Seg_Fans",
+   "y": 5640.0,
+   "z": 0.0,
+   "section": "Finis - Terazije"
+  },
+  {
+   "index": 189,
+   "segment": "Seg_Plain",
+   "y": 5670.0,
+   "z": 0.0,
+   "section": "Finis - Terazije"
+  },
+  {
+   "index": 190,
+   "segment": "Seg_Fans",
+   "y": 5700.0,
+   "z": 0.0,
+   "section": "Finis - Terazije"
+  },
+  {
+   "index": 191,
+   "segment": "Seg_Plain",
+   "y": 5730.0,
+   "z": 0.0,
+   "section": "Finis - Terazije"
+  },
+  {
+   "index": 192,
+   "segment": "Seg_Finish",
+   "y": 5760.0,
+   "z": 0.0,
+   "section": "Finis - Terazije"
+  },
+  {
+   "index": 193,
+   "segment": "Seg_Plain",
+   "y": 5790.0,
+   "z": 0.0,
+   "section": "Finis - Terazije"
+  },
+  {
+   "index": 194,
+   "segment": "Seg_Fans",
+   "y": 5820.0,
+   "z": 0.0,
+   "section": "Finis - Terazije"
+  }
+ ],
+ "landmarks": [
+  {
+   "name": "LM_SvetiMarko",
+   "y": 58.5,
+   "x": 45,
+   "progress": 0.01,
+   "side": "R",
+   "halfAlong": 37.10000038146973
+  },
+  {
+   "name": "LM_NarodnaSkupstina",
+   "y": 204.75000000000003,
+   "x": -45,
+   "progress": 0.035,
+   "side": "L",
+   "halfAlong": 75.0
+  },
+  {
+   "name": "LM_HramSvetogSave",
+   "y": 351.0,
+   "x": 80,
+   "progress": 0.06,
+   "side": "R",
+   "halfAlong": 75.0
+  },
+  {
+   "name": "LM_Pobednik",
+   "y": 672.75,
+   "x": -260,
+   "progress": 0.115,
+   "side": "L",
+   "halfAlong": 55.0
+  },
+  {
+   "name": "LM_Usce",
+   "y": 994.5000000000001,
+   "x": 60,
+   "progress": 0.17,
+   "side": "R",
+   "halfAlong": 50.0
+  },
+  {
+   "name": "LM_MostNaAdi_Route",
+   "y": 1989.0000000000002,
+   "x": 16,
+   "progress": 0.34,
+   "side": "R",
+   "halfAlong": 212.79904174804688
+  },
+  {
+   "name": "LM_Gardos",
+   "y": 3510.0,
+   "x": -24,
+   "progress": 0.6,
+   "side": "L",
+   "halfAlong": 45.0
+  },
+  {
+   "name": "LM_Beogradjanka",
+   "y": 5148.0,
+   "x": 38,
+   "progress": 0.88,
+   "side": "R",
+   "halfAlong": 45.0
+  },
+  {
+   "name": "LM_HotelMoskva",
+   "y": 5645.25,
+   "x": 30,
+   "progress": 0.965,
+   "side": "R",
+   "halfAlong": 40.25
+  },
+  {
+   "name": "LM_PalataAlbanija",
+   "y": 5762.25,
+   "x": -25,
+   "progress": 0.985,
+   "side": "L",
+   "halfAlong": 29.0
+  }
+ ],
+ "background": [
+  {
+   "module": "BG_BulevarkraljaAleksandra_00_L",
+   "y": 0.0
+  },
+  {
+   "module": "BG_BulevarkraljaAleksandra_01_R",
+   "y": 120.0
+  },
+  {
+   "module": "BG_Beogradska_00_L",
+   "y": 292.5
+  },
+  {
+   "module": "BG_Beogradska_01_L",
+   "y": 412.5
+  },
+  {
+   "module": "BG_Beogradska_02_R",
+   "y": 532.5
+  },
+  {
+   "module": "BG_BulevarMihajlaPupina_04_L",
+   "y": 1117.5
+  },
+  {
+   "module": "BG_BulevarMihajlaPupina_04_R",
+   "y": 1117.5
+  },
+  {
+   "module": "BG_BulevarMihajlaPupina_05_L",
+   "y": 1237.5
+  },
+  {
+   "module": "BG_BulevarMihajlaPupina_05_R",
+   "y": 1237.5
+  },
+  {
+   "module": "BG_BulevarMihajlaPupina_06_R",
+   "y": 1357.5
+  },
+  {
+   "module": "BG_BulevarMihajlaPupina_07_R",
+   "y": 1477.5
+  },
+  {
+   "module": "BG_BulevarMihajlaPupina_08_L",
+   "y": 1597.5
+  },
+  {
+   "module": "BG_BulevarMihajlaPupina_08_R",
+   "y": 1597.5
+  },
+  {
+   "module": "BG_BulevarMihajlaPupina_09_L",
+   "y": 1717.5
+  },
+  {
+   "module": "BG_BulevarMihajlaPupina_11_L",
+   "y": 2223.0
+  },
+  {
+   "module": "BG_BulevarMihajlaPupina_11_R",
+   "y": 2223.0
+  },
+  {
+   "module": "BG_BulevarMihajlaPupina_12_L",
+   "y": 2343.0
+  },
+  {
+   "module": "BG_BulevarMihajlaPupina_12_R",
+   "y": 2343.0
+  },
+  {
+   "module": "BG_BulevarMihajlaPupina_13_R",
+   "y": 2463.0
+  },
+  {
+   "module": "BG_BulevarMihajlaPupina_14_R",
+   "y": 2583.0
+  },
+  {
+   "module": "BG_BulevarMihajlaPupina_15_R",
+   "y": 2703.0
+  },
+  {
+   "module": "BG_BulevarMihajlaPupina_16_R",
+   "y": 2823.0
+  },
+  {
+   "module": "BG_BulevarMihajlaPupina_02_R",
+   "y": 2943.0
+  },
+  {
+   "module": "BG_BulevarMihajlaPupina_03_R",
+   "y": 3063.0
+  },
+  {
+   "module": "BG_BulevarMihajlaPupina_04_L",
+   "y": 3183.0
+  },
+  {
+   "module": "BG_BulevarMihajlaPupina_04_R",
+   "y": 3183.0
+  },
+  {
+   "module": "BG_Glavna_00_L",
+   "y": 3217.5000000000005
+  },
+  {
+   "module": "BG_Glavna_00_R",
+   "y": 3217.5000000000005
+  },
+  {
+   "module": "BG_Glavna_01_L",
+   "y": 3337.5000000000005
+  },
+  {
+   "module": "BG_Glavna_01_R",
+   "y": 3337.5000000000005
+  },
+  {
+   "module": "BG_Glavna_02_R",
+   "y": 3457.5000000000005
+  },
+  {
+   "module": "BG_Glavna_03_L",
+   "y": 3577.5000000000005
+  },
+  {
+   "module": "BG_Glavna_03_R",
+   "y": 3577.5000000000005
+  },
+  {
+   "module": "BG_Glavna_04_L",
+   "y": 3697.5000000000005
+  },
+  {
+   "module": "BG_Glavna_04_R",
+   "y": 3697.5000000000005
+  },
+  {
+   "module": "BG_Glavna_05_L",
+   "y": 3817.5000000000005
+  },
+  {
+   "module": "BG_Glavna_05_R",
+   "y": 3817.5000000000005
+  },
+  {
+   "module": "BG_Glavna_06_L",
+   "y": 3937.5000000000005
+  },
+  {
+   "module": "BG_Glavna_06_R",
+   "y": 3937.5000000000005
+  },
+  {
+   "module": "BG_Glavna_00_L",
+   "y": 4057.5000000000005
+  },
+  {
+   "module": "BG_Glavna_00_R",
+   "y": 4057.5000000000005
+  },
+  {
+   "module": "BG_BulevarMihajlaPupina_05_L",
+   "y": 4094.9999999999995
+  },
+  {
+   "module": "BG_BulevarMihajlaPupina_05_R",
+   "y": 4094.9999999999995
+  },
+  {
+   "module": "BG_BulevarMihajlaPupina_06_R",
+   "y": 4215.0
+  },
+  {
+   "module": "BG_BulevarMihajlaPupina_07_R",
+   "y": 4335.0
+  },
+  {
+   "module": "BG_BulevarMihajlaPupina_08_L",
+   "y": 4455.0
+  },
+  {
+   "module": "BG_BulevarMihajlaPupina_08_R",
+   "y": 4455.0
+  },
+  {
+   "module": "BG_BulevarMihajlaPupina_09_L",
+   "y": 4575.0
+  },
+  {
+   "module": "BG_BulevarMihajlaPupina_09_R",
+   "y": 4575.0
+  },
+  {
+   "module": "BG_BulevarMihajlaPupina_11_L",
+   "y": 4695.0
+  },
+  {
+   "module": "BG_BulevarMihajlaPupina_11_R",
+   "y": 4695.0
+  },
+  {
+   "module": "BG_BulevarMihajlaPupina_12_L",
+   "y": 4815.0
+  },
+  {
+   "module": "BG_BulevarMihajlaPupina_12_R",
+   "y": 4815.0
+  },
+  {
+   "module": "BG_BulevarMihajlaPupina_13_R",
+   "y": 4935.0
+  },
+  {
+   "module": "BG_Nemanjina_00_L",
+   "y": 4972.5
+  },
+  {
+   "module": "BG_Nemanjina_01_L",
+   "y": 5092.5
+  },
+  {
+   "module": "BG_Nemanjina_02_L",
+   "y": 5212.5
+  },
+  {
+   "module": "BG_Nemanjina_02_R",
+   "y": 5212.5
+  },
+  {
+   "module": "BG_Nemanjina_03_L",
+   "y": 5332.5
+  },
+  {
+   "module": "BG_Nemanjina_03_R",
+   "y": 5332.5
+  },
+  {
+   "module": "BG_Nemanjina_04_L",
+   "y": 5452.5
+  },
+  {
+   "module": "BG_Nemanjina_04_R",
+   "y": 5452.5
+  },
+  {
+   "module": "BG_Terazije_00_L",
+   "y": 5499.0
+  },
+  {
+   "module": "BG_Terazije_02_R",
+   "y": 5739.0
+  }
+ ]
+}
