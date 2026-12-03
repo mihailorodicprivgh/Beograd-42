@@ -339,7 +339,8 @@ def build_bib(b):
     hz, be = b["hip_z"], b["belly"]
     planes = []
     for front in (True, False):
-        y = (-(0.125 + be * 1.2) - 0.02) if front else (0.125 + be * 0.5 + 0.02)
+        # Skin telo je simetricno spreda-pozadi (stomak = ledja), pa obe ploce idu na istu dubinu
+        y = (-(0.125 + be * 1.2) - 0.02) if front else (0.125 + be * 1.2 + 0.02)
         bpy.ops.mesh.primitive_plane_add(size=1, location=(0, y, hz + 0.28),
                                          rotation=(math.radians(90), 0, 0 if front else math.pi))
         o = bpy.context.active_object
@@ -506,45 +507,70 @@ def vertex_parts(mesh):
     return vp
 
 
-def fix_arm_and_bib_weights(mesh, b):
-    """Popravke automatskih tezina:
-    - ruke: deterministicke tezine duz ruke (rame -> nadlaktica -> podlaktica -> saka, blag prelaz u zglobu);
-      automatske tezine su kod sirokog torza mesale kosti u istom prstenu, pa se ruka 'otkacinjala'.
-    - startni broj: zasebna ploca bez kosti -> preuzima tezine najblizeg temena torza (prati grudi/ledja)."""
+def seg_dist(p, a, c):
+    """Udaljenost tacke p od duzi a-c."""
+    ab = c - a
+    t = max(0.0, min(1.0, (p - a).dot(ab) / max(ab.length_squared, 1e-9)))
+    return (p - (a + ab * t)).length
+
+
+def fix_arm_and_bib_weights(mesh, b, rig):
+    """Proceduralne tezine (umesto automatskih, koje su kod sireg torza bile nesimetricne i vezivale
+    stomak za ramena -> 'trzanje' ruke/tela u animaciji). Tezine zavise samo od polozaja temena,
+    pa su leva i desna strana iste:
+    - trup: samo kicma (Hips..Neck); ruke: rame->saka sa blagim prelazom u zglobu; noge: kosti iste strane;
+    - prelaz grudi->rame: linearno Spine2->Shoulder po |x|;
+    - startni broj (zasebna ploca): samo kicma."""
     vg = mesh.vertex_groups
     vp = vertex_parts(mesh)
-    sh, az = b["shoulder_w"], b["hip_z"] + 0.42
+    hz, sh, az = b["hip_z"], b["shoulder_w"], b["hip_z"] + 0.42
+    zcut = hz + 0.60  # iznad: glava (vec cvrsto na Head)
     joints = [sh, sh + ARM_U, sh + ARM_U + ARM_F]
     chain = ["Shoulder", "Arm", "ForeArm", "Hand"]
     blend = 0.03
+    segs = {bn.name: (bn.head_local.copy(), bn.tail_local.copy()) for bn in rig.data.bones}
+    spine = ["Hips", "Spine", "Spine1", "Spine2", "Neck"]
+    leg = ["UpLeg", "Leg", "Foot", "ToeBase"]
 
     def set_weights(v, weights):
         for g in list(v.groups):
             vg[g.group].remove([v.index])
+        tot = sum(weights.values())
         for n, w in weights.items():
-            if w > 0.001:
-                (vg.get(n) or vg.new(name=n)).add([v.index], w, "REPLACE")
+            if w / tot > 0.001:
+                (vg.get(n) or vg.new(name=n)).add([v.index], w / tot, "REPLACE")
+
+    def nearest_blend(p, names):
+        d = sorted((seg_dist(p, *segs[n]), n) for n in names)[:2]
+        return {n: 1.0 / max(x, 0.01) ** 4 for x, n in d}
 
     for v in mesh.data.vertices:
-        if vp.get(v.index) != "body" or abs(v.co.z - az) > 0.11 or abs(v.co.x) < sh - 0.01:
+        if vp.get(v.index) != "body" or v.co.z > zcut:
             continue
-        side = "Left" if v.co.x > 0 else "Right"
-        d = abs(v.co.x)
-        k = sum(1 for j in joints if d > j)          # segment u kome je teme
-        w = {side + chain[k]: 1.0}
-        for i, j in enumerate(joints):               # linearni prelaz oko zgloba
-            if abs(d - j) < blend:
-                t = (d - j + blend) / (2 * blend)
-                w = {side + chain[i]: 1 - t, side + chain[i + 1]: t}
-        set_weights(v, w)
+        p, ax = v.co, abs(v.co.x)
+        side = "Left" if p.x > 0 else "Right"
+        r = (p.y ** 2 + (p.z - az) ** 2) ** 0.5
+        if ax >= sh - 0.01 and r < 0.09 * b["limb"] + 0.03:
+            # ruka: segment po |x| + linearni prelaz oko zgloba
+            k = sum(1 for j in joints if ax > j)
+            w = {side + chain[k]: 1.0}
+            for i, j in enumerate(joints):
+                if abs(ax - j) < blend:
+                    t = (ax - j + blend) / (2 * blend)
+                    w = {side + chain[i]: 1 - t, side + chain[i + 1]: t}
+            set_weights(v, w)
+        elif sh - 0.09 < ax < sh - 0.01 and r < 0.13 and p.z > hz + 0.3:
+            t = (ax - (sh - 0.09)) / 0.08
+            set_weights(v, {"Spine2": 1 - t, side + "Shoulder": t})
+        elif p.z < hz - 0.02 and ax > 0.015:
+            set_weights(v, nearest_blend(p, [side + n for n in leg] + ["Hips"]))
+        else:
+            set_weights(v, nearest_blend(p, spine))
 
-    torso = [v for v in mesh.data.vertices if vp.get(v.index) == "body" and abs(v.co.x) < sh - 0.03
-             and b["hip_z"] + 0.1 < v.co.z < b["hip_z"] + 0.45]
+    # startni broj: samo kicma (po visini, x=0), da ga ramena ne povlace
     for v in mesh.data.vertices:
-        if vp.get(v.index) != "bib":
-            continue
-        near = min(torso, key=lambda t: (t.co - v.co).length)
-        set_weights(v, {vg[g.group].name: g.weight for g in near.groups})
+        if vp.get(v.index) == "bib":
+            set_weights(v, nearest_blend(Vector((0, 0, v.co.z)), spine))
 
 
 # ============================ LIK ============================
@@ -600,7 +626,7 @@ def make_character(name, b, outfit, seed=1):
             for g in list(v.groups):
                 mesh.vertex_groups[g.group].remove([v.index])
             head_vg.add([v.index], 1.0, "REPLACE")
-    fix_arm_and_bib_weights(mesh, b)
+    fix_arm_and_bib_weights(mesh, b, rig)
 
     col = bpy.data.collections.get(COL_NAME)
     for o in (rig, mesh):
