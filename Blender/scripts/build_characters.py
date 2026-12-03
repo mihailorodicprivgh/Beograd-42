@@ -496,6 +496,57 @@ def build_rig(name, b, hc):
     return ob
 
 
+def vertex_parts(mesh):
+    """Oznaka dela (PART_IDS) za svako teme, iz int atributa poligona."""
+    lay = mesh.data.attributes.get("part")
+    vp = {}
+    for p in mesh.data.polygons:
+        for vi in p.vertices:
+            vp[vi] = PART_IDS[lay.data[p.index].value]
+    return vp
+
+
+def fix_arm_and_bib_weights(mesh, b):
+    """Popravke automatskih tezina:
+    - ruke: deterministicke tezine duz ruke (rame -> nadlaktica -> podlaktica -> saka, blag prelaz u zglobu);
+      automatske tezine su kod sirokog torza mesale kosti u istom prstenu, pa se ruka 'otkacinjala'.
+    - startni broj: zasebna ploca bez kosti -> preuzima tezine najblizeg temena torza (prati grudi/ledja)."""
+    vg = mesh.vertex_groups
+    vp = vertex_parts(mesh)
+    sh, az = b["shoulder_w"], b["hip_z"] + 0.42
+    joints = [sh, sh + ARM_U, sh + ARM_U + ARM_F]
+    chain = ["Shoulder", "Arm", "ForeArm", "Hand"]
+    blend = 0.03
+
+    def set_weights(v, weights):
+        for g in list(v.groups):
+            vg[g.group].remove([v.index])
+        for n, w in weights.items():
+            if w > 0.001:
+                (vg.get(n) or vg.new(name=n)).add([v.index], w, "REPLACE")
+
+    for v in mesh.data.vertices:
+        if vp.get(v.index) != "body" or abs(v.co.z - az) > 0.11 or abs(v.co.x) < sh - 0.01:
+            continue
+        side = "Left" if v.co.x > 0 else "Right"
+        d = abs(v.co.x)
+        k = sum(1 for j in joints if d > j)          # segment u kome je teme
+        w = {side + chain[k]: 1.0}
+        for i, j in enumerate(joints):               # linearni prelaz oko zgloba
+            if abs(d - j) < blend:
+                t = (d - j + blend) / (2 * blend)
+                w = {side + chain[i]: 1 - t, side + chain[i + 1]: t}
+        set_weights(v, w)
+
+    torso = [v for v in mesh.data.vertices if vp.get(v.index) == "body" and abs(v.co.x) < sh - 0.03
+             and b["hip_z"] + 0.1 < v.co.z < b["hip_z"] + 0.45]
+    for v in mesh.data.vertices:
+        if vp.get(v.index) != "bib":
+            continue
+        near = min(torso, key=lambda t: (t.co - v.co).length)
+        set_weights(v, {vg[g.group].name: g.weight for g in near.groups})
+
+
 # ============================ LIK ============================
 def make_character(name, b, outfit, seed=1):
     rnd = random.Random(seed)
@@ -549,6 +600,7 @@ def make_character(name, b, outfit, seed=1):
             for g in list(v.groups):
                 mesh.vertex_groups[g.group].remove([v.index])
             head_vg.add([v.index], 1.0, "REPLACE")
+    fix_arm_and_bib_weights(mesh, b)
 
     col = bpy.data.collections.get(COL_NAME)
     for o in (rig, mesh):

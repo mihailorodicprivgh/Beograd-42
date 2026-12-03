@@ -28,6 +28,13 @@ namespace Beograd42.EditorTools
             mi.bakeAxisConversion = isAnim;
             mi.animationType = ModelImporterAnimationType.Human;
             mi.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+            // likovi se cesto ponovo izvoze iz Blendera: kesirani skelet u .meta ne odgovara novom fajlu
+            // (lik lezi / delovi se otkacinju), pa se avatar uvek mapira ispocetka
+            if (isChar)
+            {
+                mi.humanDescription = new HumanDescription();
+                mi.autoGenerateAvatarMappingIfUnspecified = true;
+            }
             mi.importCameras = false;
             mi.importLights = false;
             mi.importBlendShapes = false;
