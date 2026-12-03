@@ -88,7 +88,7 @@ namespace Beograd42.EditorTools
             RenderSettings.fogColor = new Color(0.72f, 0.80f, 0.90f);
             RenderSettings.fogStartDistance = 180f;
             RenderSettings.fogEndDistance = 850f;
-            RenderSettings.skybox = null;
+            ApplySky();
 
             var sessionGo = new GameObject("RaceSession");
             var session = sessionGo.AddComponent<RaceSession>();
@@ -116,7 +116,7 @@ namespace Beograd42.EditorTools
 
             var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
             var cam = camGo.AddComponent<Camera>();
-            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.clearFlags = CameraClearFlags.Skybox;
             cam.backgroundColor = RenderSettings.fogColor;
             cam.farClipPlane = 1000f;
             cam.fieldOfView = 60f;
@@ -132,6 +132,33 @@ namespace Beograd42.EditorTools
             EditorSceneManager.SaveScene(scene, RaceScene);
             AddToBuildSettings(RaceScene);
             return $"Race scena: {catalog.entries.Count} modela u katalogu";
+        }
+
+        /// <summary>
+        /// Nebo: Unity proceduralni skybox (sunce, plavo nebo, svetliji horizont); magla dobija boju horizonta
+        /// da se silueta grada u daljini utapa u nebo.
+        /// </summary>
+        public static void ApplySky()
+        {
+            const string path = "Assets/_Project/Art/Materials/M_Sky.mat";
+            var sky = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (sky == null)
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(path));
+                sky = new Material(Shader.Find("Skybox/Procedural"));
+                AssetDatabase.CreateAsset(sky, path);
+            }
+            sky.SetFloat("_SunSize", 0.035f);
+            sky.SetFloat("_AtmosphereThickness", 0.75f);
+            sky.SetColor("_SkyTint", new Color(0.45f, 0.62f, 0.95f));
+            sky.SetColor("_GroundColor", new Color(0.55f, 0.58f, 0.62f));
+            sky.SetFloat("_Exposure", 1.15f);
+            EditorUtility.SetDirty(sky);
+            RenderSettings.skybox = sky;
+            RenderSettings.fogColor = new Color(0.74f, 0.82f, 0.92f);
+            foreach (var cam in Object.FindObjectsByType<Camera>(FindObjectsSortMode.None))
+                cam.clearFlags = CameraClearFlags.Skybox;
+            DynamicGI.UpdateEnvironment();
         }
 
         /// <summary>Lik igraca pod 'Visual': CH_Player + Animator (AC_Runner) + RunnerAnimator. Vraca model.</summary>

@@ -175,6 +175,48 @@ def crowd_row(parts, side, rnd, y0=1.0, y1=SEG_LEN - 1.0, density=0.7, x=None, z
         y += rnd.uniform(0.6, 0.9)
 
 
+def lamp(parts, s, y):
+    """Ulicna bandera na spoljnoj ivici trotoara, sa krakom i svetiljkom iznad kolovoza."""
+    x = s * (ROAD_HALF + CURB_W + WALK_W - 0.35)
+    h = 6.2
+    parts.append(cyl("lamp_pole", x, y, CURB_H, 0.08, h, mat("LampPost", (0.13, 0.14, 0.15)), 6))
+    xa = x - s * 2.4
+    x0, x1 = sorted((x, xa))
+    parts.append(box("lamp_arm", x0, x1, y - 0.05, y + 0.05, CURB_H + h - 0.1, CURB_H + h, mat("LampPost", (0.13, 0.14, 0.15))))
+    parts.append(box("lamp_head", xa - 0.35, xa + 0.35, y - 0.18, y + 0.18, CURB_H + h - 0.22, CURB_H + h, mat("LampPost", (0.13, 0.14, 0.15))))
+    parts.append(box("lamp_glass", xa - 0.3, xa + 0.3, y - 0.14, y + 0.14, CURB_H + h - 0.26, CURB_H + h - 0.22, mat("LampLight", (1.0, 0.93, 0.75))))
+
+
+def bin_(parts, s, y):
+    """Kanta za smece (gradsko zelena) uz spoljnu ivicu trotoara."""
+    x = s * (ROAD_HALF + CURB_W + WALK_W - 0.4)
+    parts.append(cyl("bin", x, y, CURB_H, 0.28, 0.85, mat("BinGreen", (0.07, 0.24, 0.14)), 8))
+    parts.append(cyl("bin_lid", x, y, CURB_H + 0.85, 0.31, 0.06, mat("LampPost", (0.13, 0.14, 0.15)), 8))
+
+
+def bench(parts, s, y):
+    """Klupa okrenuta ka ulici: drvena sedalica i naslon na metalnim nogama."""
+    x = s * (ROAD_HALF + CURB_W + WALK_W - 0.55)
+    wood, iron = mat("BenchWood", (0.45, 0.28, 0.15)), mat("LampPost", (0.13, 0.14, 0.15))
+    for dy in (-0.8, 0.8):
+        parts.append(box("bench_leg", x - 0.25, x + 0.25, y + dy - 0.04, y + dy + 0.04, CURB_H, CURB_H + 0.45, iron))
+    parts.append(box("bench_seat", x - 0.25, x + 0.25, y - 0.95, y + 0.95, CURB_H + 0.42, CURB_H + 0.48, wood))
+    bx = x + s * 0.22
+    parts.append(box("bench_back", bx - 0.04, bx + 0.04, y - 0.95, y + 0.95, CURB_H + 0.55, CURB_H + 0.95, wood))
+
+
+def street_furniture(parts, rnd, trees=False):
+    """Bandere na obe strane (naizmenicno) + po neka kanta/klupa: ulica ne deluje prazno."""
+    # y birani izmedju drveca (drvece je na y = 5/15/25 +-1)
+    for s, y in ((-1, 10.0), (1, 20.0)):
+        lamp(parts, s, y)
+    for s in (-1, 1):
+        if rnd.random() < 0.6:
+            bin_(parts, s, 1.5 + rnd.uniform(-0.5, 0.5))
+        if not trees and rnd.random() < 0.5:
+            bench(parts, s, 12.5 + rnd.uniform(-1, 1))
+
+
 # ---------- segmenti ----------
 def seg_boulevard(parts, rnd):
     """Obican bulevar sa drvoredom i ogradama."""
@@ -183,6 +225,7 @@ def seg_boulevard(parts, rnd):
         fence(parts, s)
         for y in (5.0, 15.0, 25.0):
             tree(parts, s * (ROAD_HALF + CURB_W + WALK_W - 0.9), y + rnd.uniform(-1, 1), rnd)
+    street_furniture(parts, rnd, trees=True)
 
 
 def seg_plain(parts, rnd):
@@ -190,6 +233,7 @@ def seg_plain(parts, rnd):
     road(parts)
     for s in (-1, 1):
         fence(parts, s)
+    street_furniture(parts, rnd)
 
 
 def seg_water(parts, rnd):

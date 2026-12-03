@@ -46,34 +46,116 @@ TEX_PATH = r"C:\Users\PC\UnityProjects\Beograd42\Assets\_Project\Art\Textures\fa
 BAY_W, FLOOR_H = 3.0, 3.2   # jedan "bay" teksture = jedan prozor jednog sprata
 
 
+SHOP_TEX_PATH = r"C:\Users\PC\UnityProjects\Beograd42\Assets\_Project\Art\Textures\shopfront.png"
+SHOP_H, SHOP_BAY = 4.2, 5.0   # prizemlje (lokali): visina i sirina jednog izloga
+SHOPS = [(0.75, 0.12, 0.10), (0.10, 0.40, 0.25), (0.15, 0.30, 0.65), (0.85, 0.60, 0.10)]  # boje tendi
+
+
+def _save_img(img, path):
+    import os
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    img.filepath_raw = path
+    img.file_format = "PNG"
+    img.save()
+
+
 def facade_texture():
-    """Proceduralna tekstura 128x128: beli zid + tamni prozor sa okvirom. Boja fasade se mnozi u materijalu."""
+    """Proceduralna piksel-tekstura 128x64 = dva "baya" (prozora) jednog sprata, beli zid (boja fasade se mnozi):
+    levi prozor sa drvenim salonima, desni sa francuskim balkonom; prozorske klupice, venac i blag sum zida."""
     img = bpy.data.images.get("facade_windows")
+    if img and img.size[0] == 128 and img.size[1] == 64:
+        return img
+    if img:
+        bpy.data.images.remove(img)
+    W, H = 128, 64
+    img = bpy.data.images.new("facade_windows", W, H)
+    rnd = random.Random(7)
+    px = []
+    for y in range(H):
+        for x in range(W):
+            bay, u, v = x // 64, (x % 64) / 64, y / H
+            n = rnd.uniform(-0.035, 0.035)
+            c = (0.97 + n, 0.97 + n, 0.95 + n)                     # zid
+            if v < 0.07:
+                c = (0.78, 0.77, 0.74)                             # venac izmedju spratova
+            win = 0.30 < u < 0.70 and 0.24 < v < 0.84
+            if 0.27 < u < 0.73 and 0.19 < v < 0.24:
+                c = (0.85, 0.85, 0.82)                             # prozorska klupica
+            if win:
+                inner = 0.33 < u < 0.67 and 0.27 < v < 0.81
+                c = (0.92, 0.92, 0.90) if not inner else (0.16, 0.21, 0.27)
+                if inner and (abs(u - 0.5) < 0.016 or abs(v - 0.60) < 0.02):
+                    c = (0.92, 0.92, 0.90)                         # precke
+                if inner and u + v * 0.5 < 0.62 and u > 0.36:
+                    c = (0.30, 0.38, 0.46)                         # odsjaj stakla
+            if bay == 0 and (0.17 < u < 0.29 or 0.71 < u < 0.83) and 0.24 < v < 0.84:
+                c = (0.45, 0.30, 0.18) if (y % 3) else (0.33, 0.21, 0.12)   # saloni (letvice)
+            if bay == 1 and 0.28 < u < 0.72 and 0.24 < v < 0.46:
+                if v > 0.43 or (x % 4 == 0) or v < 0.27:
+                    c = (0.12, 0.12, 0.13)                         # ograda balkona
+            px += [min(1, c[0]), min(1, c[1]), min(1, c[2]), 1.0]
+    img.pixels = px
+    _save_img(img, TEX_PATH)
+    return img
+
+
+def shop_texture():
+    """Piksel-tekstura prizemlja 64x64 (jedan izlog, 5 m x 4,2 m): podnozje, izlog sa okvirom i vratima,
+    prugasta tenda i tabla sa "natpisom". Belo/sivo se mnozi bojom tende."""
+    img = bpy.data.images.get("shopfront")
     if img:
         return img
-    import os
-    S = 128
-    img = bpy.data.images.new("facade_windows", S, S)
+    S = 64
+    img = bpy.data.images.new("shopfront", S, S)
+    rnd = random.Random(11)
     px = []
     for y in range(S):
         for x in range(S):
             u, v = x / S, y / S
-            if 0.22 < u < 0.78 and 0.22 < v < 0.82:          # prozor
-                inner = 0.27 < u < 0.73 and 0.27 < v < 0.77
-                c = (0.20, 0.25, 0.31) if inner else (0.92, 0.92, 0.90)
-                if inner and abs(u - 0.5) < 0.012:              # srednja precka
-                    c = (0.92, 0.92, 0.90)
-            elif v < 0.06:                                     # razdelni venac izmedju spratova
-                c = (0.80, 0.80, 0.78)
-            else:
-                c = (1.0, 1.0, 1.0)
+            c = (0.35, 0.35, 0.36)                                  # stub/okvir (tamno sivo)
+            if v < 0.06:
+                c = (0.28, 0.27, 0.27)                              # podnozje
+            elif 0.08 < v < 0.66 and 0.06 < u < 0.94:
+                c = (0.14, 0.19, 0.24)                              # staklo
+                if 0.62 < u < 0.82 and v < 0.62:
+                    c = (0.10, 0.10, 0.11) if 0.64 < u < 0.80 else (0.35, 0.35, 0.36)   # vrata
+                elif (u * 1.4 + v) % 0.9 < 0.08:
+                    c = (0.34, 0.42, 0.50)                          # odsjaj
+            elif 0.68 < v < 0.84:
+                c = (1.0, 1.0, 1.0) if (x // 6) % 2 == 0 else (0.72, 0.72, 0.72)   # tenda (pruge)
+                if v < 0.70:
+                    c = (0.5, 0.5, 0.5)                             # senka tende
+            elif 0.86 < v < 0.98:
+                c = (0.22, 0.22, 0.24)                              # tabla
+                if 0.15 < u < 0.85 and 0.89 < v < 0.95 and rnd.random() < 0.55:
+                    c = (0.95, 0.93, 0.85)                          # "slova"
             px += [c[0], c[1], c[2], 1.0]
     img.pixels = px
-    os.makedirs(os.path.dirname(TEX_PATH), exist_ok=True)
-    img.filepath_raw = TEX_PATH
-    img.file_format = "PNG"
-    img.save()
+    _save_img(img, SHOP_TEX_PATH)
     return img
+
+
+def shop_mat(i):
+    """Lokal u prizemlju: tekstura izloga pomnozena bojom tende."""
+    name = f"M_Shop{i}"
+    m = bpy.data.materials.get(name)
+    if m and m.get("b42_tex"):
+        return m
+    m = mat(f"Shop{i}", SHOPS[i])
+    nt = m.node_tree
+    bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.image = shop_texture()
+    tex.interpolation = "Closest"
+    mix = nt.nodes.new("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    mix.blend_type = "MULTIPLY"
+    mix.inputs["Factor"].default_value = 1.0
+    mix.inputs[6].default_value = (*SHOPS[i], 1.0)
+    nt.links.new(tex.outputs["Color"], mix.inputs[7])
+    nt.links.new(mix.outputs[2], bsdf.inputs["Base Color"])
+    m["b42_tex"] = True
+    return m
 
 
 def facade_mat(i):
@@ -99,8 +181,9 @@ def facade_mat(i):
     return m
 
 
-def assign_uvs(bm):
-    """UV u metrima: zidovi -> (duz zida / BAY_W, visina / FLOOR_H), krovovi -> planarno odozgo."""
+def assign_uvs(bm, shop_first=None):
+    """UV u metrima: zidovi -> (duz zida / 2 baya, (visina - prizemlje) / FLOOR_H), prizemlje (lokali) ->
+    (duz zida / SHOP_BAY, visina / SHOP_H), krovovi -> planarno odozgo."""
     uv = bm.loops.layers.uv.verify()
     for f in bm.faces:
         if abs(f.normal.z) < 0.5:
@@ -108,8 +191,12 @@ def assign_uvs(bm):
             if d.length < 1e-6:
                 continue
             d.normalize()
+            shop = shop_first is not None and f.material_index >= shop_first
             for l in f.loops:
-                l[uv].uv = (l.vert.co.dot(d) / BAY_W, l.vert.co.z / FLOOR_H)
+                if shop:
+                    l[uv].uv = (l.vert.co.dot(d) / SHOP_BAY, l.vert.co.z / SHOP_H)
+                else:
+                    l[uv].uv = (l.vert.co.dot(d) / (2 * BAY_W), (l.vert.co.z - SHOP_H) / FLOOR_H)
         else:
             for l in f.loops:
                 l[uv].uv = (l.vert.co.x / 10.0, l.vert.co.y / 10.0)
@@ -117,6 +204,35 @@ def assign_uvs(bm):
 
 def roof_mat(i):
     return mat(f"Roof{i}", ROOFS[i])
+
+
+ROOF_RIM = len(FACADES) + len(ROOFS)            # indeks materijala ivice atike
+SKYLINE = ROOF_RIM + 1 + len(SHOPS)             # indeks materijala siluete (poslednji)
+
+
+def add_skyline(bm, mod, side, rnd):
+    """Silueta grada iza ulice: nizovi jednobojnih blokova (magla ih utapa u horizont),
+    da se izmedju i iza zgrada ne vidi praznina."""
+    s = 1 if side == "R" else -1
+    for row, (x0, x1, hmin, hmax) in enumerate(((55, 75, 14, 34), (85, 110, 22, 55))):
+        y = rnd.uniform(0, 8)
+        while y < MODULE_LEN:
+            w = rnd.uniform(10, 22)
+            d = rnd.uniform(8, 14)
+            h = rnd.uniform(hmin, hmax)
+            xa = s * rnd.uniform(x0, x1)
+            xb = xa + s * d
+            ya, yb = y, min(y + w, MODULE_LEN)
+            vs = [bm.verts.new((x, yy, z)) for z in (0.0, h) for (x, yy) in
+                  ((xa, ya), (xb, ya), (xb, yb), (xa, yb))]
+            for q in ((0, 1, 2, 3), (4, 7, 6, 5), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)):
+                try:
+                    f = bm.faces.new([vs[i] for i in q])
+                    f.material_index = SKYLINE
+                except ValueError:
+                    pass
+            y += w + rnd.uniform(1, 6)
+    bmesh.ops.recalc_face_normals(bm, faces=[f for f in bm.faces if f.material_index == SKYLINE])
 
 
 def load(area):
@@ -267,11 +383,33 @@ def build_corridor(area, street, lv_range, seed, col):
                 for lf in e.link_faces:
                     if lf is not nf and lf is not f:
                         lf.material_index = fi  # zidovi
+            # atika: uski zidic oko ivice krova (krov se spusti 0,6 m unutar ivice)
+            try:
+                ins = bmesh.ops.inset_region(bm, faces=[nf], thickness=0.35, depth=0.0)
+                for rf in ins["faces"]:
+                    rf.material_index = ROOF_RIM
+                ex = bmesh.ops.extrude_face_region(bm, geom=[nf])
+                for v in (g for g in ex["geom"] if isinstance(g, bmesh.types.BMVert)):
+                    v.co.z -= 0.6
+                for g in ex["geom"]:
+                    if isinstance(g, bmesh.types.BMFace):
+                        g.material_index = len(FACADES) + ri
+                bmesh.ops.delete(bm, geom=[nf], context="FACES")   # stari gornji poklopac
+            except Exception:
+                pass
     names = []
+    shop_first = len(FACADES) + len(ROOFS) + 1
     for (mod, side), bm in sorted(bms.items()):
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
         bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.normal.z < -0.99], context="FACES")  # dna zgrada
-        assign_uvs(bm)
+        # prizemlje: zidovi se seku na SHOP_H, donji deo postaje lokal (boja tende po fasadi zgrade)
+        bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:],
+                               plane_co=(0, 0, SHOP_H), plane_no=(0, 0, 1))
+        for f in bm.faces:
+            if abs(f.normal.z) < 0.5 and f.material_index < len(FACADES) and f.calc_center_median().z < SHOP_H:
+                f.material_index = shop_first + f.material_index % len(SHOPS)
+        assign_uvs(bm, shop_first)
+        add_skyline(bm, mod, side, rnd)
         name = "BG_" + street.replace(" ", "") + f"_{mod:02d}_{side}"
         me = bpy.data.meshes.new(name)
         bm.to_mesh(me)
@@ -280,6 +418,10 @@ def build_corridor(area, street, lv_range, seed, col):
             me.materials.append(facade_mat(i))
         for i in range(len(ROOFS)):
             me.materials.append(roof_mat(i))
+        me.materials.append(mat("RoofRim", (0.62, 0.60, 0.56)))          # ROOF_RIM
+        for i in range(len(SHOPS)):
+            me.materials.append(shop_mat(i))
+        me.materials.append(mat("Skyline", (0.52, 0.60, 0.70)))          # SKYLINE (poslednji)
         o = bpy.data.objects.new(name, me)
         o["osm_area"] = area
         o["street"] = street
