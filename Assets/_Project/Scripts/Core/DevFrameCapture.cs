@@ -21,10 +21,15 @@ namespace Beograd42.Core
         public bool autoPlay;
         [Tooltip("Auto-igrac namerno promasuje skalu (test ishoda Promasaj)")]
         public bool autoMiss;
+        [Tooltip("Rezolucija snimka (vise = ostriji GIF/MP4)")]
+        public int width = 1280, height = 720;
+        [Tooltip("Hvataj po stvarnom vremenu: usporenje (slow-mo) se na snimku i vidi kao usporeno")]
+        public bool realtime = true;
         public bool Done { get; private set; }
 
         private bool keyDown;
         private int mashToggle;
+        private float lastPointer;
 
         private void Update()
         {
@@ -58,8 +63,11 @@ namespace Beograd42.Core
             UnityEngine.InputSystem.Key key;
             if (a is Gameplay.TimingSkillCheck t)
             {
-                float d = Mathf.Abs(t.Pointer - t.ZoneCenter);
-                bool fire = autoMiss ? d > t.GoodWidth * 2f && t.Pointer > 0.1f : d < t.GoodWidth * 0.35f;
+                // pritisak se racuna u sledecem frejmu -> predvidi gde ce pokazivac tada biti
+                float pred = t.Pointer + (t.Pointer - lastPointer);
+                lastPointer = t.Pointer;
+                float d = Mathf.Abs(pred - t.ZoneCenter);
+                bool fire = autoMiss ? d > t.GoodWidth * 2f && t.Pointer > 0.1f : d < t.GoodWidth * 0.3f;
                 if (!fire) return;
                 key = UnityEngine.InputSystem.Key.E;
             }
@@ -79,15 +87,19 @@ namespace Beograd42.Core
             var side = new GameObject("DevSideCam").AddComponent<Camera>();
             side.enabled = false;
             side.fieldOfView = 40f;
-            var rt = new RenderTexture(480, 270, 24);
-            var tex = new Texture2D(480, 270, TextureFormat.RGB24, false);
+            var rt = new RenderTexture(width, height, 24) { antiAliasing = 4 };
+            var tex = new Texture2D(width, height, TextureFormat.RGB24, false);
             var ra = runner.GetComponentInChildren<RunnerAnimator>();
             int frame = 0;
-            float t0 = Time.time;
+            // captureFramerate: svaki frejm igre traje tacno 1/fps (bez obzira koliko sporo Editor radi) -> svaki frejm = kadar
+            if (realtime) Time.captureFramerate = Mathf.RoundToInt(fps);
+            int framesLeft = Mathf.RoundToInt(duration * fps);
+            float Now() => realtime ? (duration * fps - framesLeft) / fps : Time.time;
+            float t0 = realtime ? 0f : Now();
             bool drank = false, threw = false, jumped = false, tripped = false, fell = false;
-            while (Time.time - t0 < duration)
+            while (Now() - t0 < duration)
             {
-                float t = Time.time - t0;
+                float t = Now() - t0;
                 if (scriptedActions && ra != null)
                 {
                     if (!drank && t > 1f) { ra.PlayDrink(); drank = true; }
@@ -102,8 +114,10 @@ namespace Beograd42.Core
                 Save(main, rt, tex, $"game_{frame:000}.png");
                 Save(side, rt, tex, $"side_{frame:000}.png");
                 frame++;
-                yield return new WaitForSeconds(1f / fps);
+                if (realtime) { framesLeft--; yield return null; }
+                else yield return new WaitForSeconds(1f / fps);
             }
+            if (realtime) Time.captureFramerate = 0;
             Destroy(side.gameObject);
             Done = true;
         }
