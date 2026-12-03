@@ -14,13 +14,42 @@ namespace Beograd42.EditorTools
     public static class CharacterPreview
     {
         private const string Chars = "Assets/_Project/Art/Characters/";
-        private const string Anims = "Assets/_Project/Art/Animations/UAL_Standard.fbx";
+        private const string AnimsDir = "Assets/_Project/Art/Animations";
 
         public static AnimationClip Clip(string name)
         {
-            foreach (var o in AssetDatabase.LoadAllAssetsAtPath(Anims))
-                if (o is AnimationClip c && !c.name.StartsWith("__preview__") && c.name.EndsWith(name)) return c;
+            // sve biblioteke u Art/Animations (UAL, UAL2); ime klipa je "Rig|<ime>" ili samo "<ime>"
+            foreach (var guid in AssetDatabase.FindAssets("t:Model", new[] { AnimsDir }))
+                foreach (var o in AssetDatabase.LoadAllAssetsAtPath(AssetDatabase.GUIDToAssetPath(guid)))
+                    if (o is AnimationClip c && !c.name.StartsWith("__preview__") &&
+                        (c.name == name || c.name.EndsWith("|" + name))) return c;
             return null;
+        }
+
+        /// <summary>Svi klipovi iz biblioteka u Art/Animations (bez T-poze i pomocnih __preview__).</summary>
+        public static string[] AllClipNames()
+        {
+            var names = new System.Collections.Generic.List<string>();
+            foreach (var guid in AssetDatabase.FindAssets("t:Model", new[] { AnimsDir }))
+                foreach (var o in AssetDatabase.LoadAllAssetsAtPath(AssetDatabase.GUIDToAssetPath(guid)))
+                    if (o is AnimationClip c && !c.name.StartsWith("__") && !c.name.EndsWith("A_TPose")) names.Add(c.name);
+            names.Sort();
+            return names.ToArray();
+        }
+
+        /// <summary>Za svaki klip snimi kadrove (15 fps) jednog lika: outDir/&lt;klip&gt;/f_XX.png.</summary>
+        public static string RenderAll(string character, string outDir, Vector3 camPos, Vector3 camTarget)
+        {
+            int n = 0;
+            foreach (var name in AllClipNames())
+            {
+                var clip = Clip(name);
+                int frames = Mathf.Clamp(Mathf.CeilToInt(clip.length * 15f), 6, 60);
+                string safe = name.Substring(name.IndexOf('|') + 1);
+                Render(name, new[] { character }, camPos, camTarget, frames, Path.Combine(outDir, safe), "f", 320, 240);
+                n++;
+            }
+            return n + " klipova";
         }
 
         /// <summary>Snimi 'frames' kadrova klipa za sve likove; kamera na (camPos) gleda ka (camTarget).</summary>
