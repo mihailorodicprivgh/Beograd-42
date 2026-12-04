@@ -14,6 +14,8 @@ namespace Beograd42.EditorTools
         private const string ModelsRoot = "Assets/_Project/Art/Models";
         private const string FacadeTexturePath = "Assets/_Project/Art/Textures/facade_windows.png";
         private const string ShopTexturePath = "Assets/_Project/Art/Textures/shopfront.png";
+        private const string ModernTexturePath = "Assets/_Project/Art/Textures/facade_modern.png";
+        private const string BillboardTexturePath = "Assets/_Project/Art/Textures/billboards.png";
 
         private void OnPreprocessModel()
         {
@@ -41,22 +43,28 @@ namespace Beograd42.EditorTools
             if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", 0.1f); // low-poly mat izgled
             if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", 0f);
 
-            string texPath = description.materialName.StartsWith("M_Facade") ? FacadeTexturePath
-                : description.materialName.StartsWith("M_Shop") ? ShopTexturePath : null;
+            string n = description.materialName;
+            string texPath = n.StartsWith("M_Facade") ? FacadeTexturePath
+                : n.StartsWith("M_Shop") ? ShopTexturePath
+                : n.StartsWith("M_Modern") ? ModernTexturePath
+                : n.StartsWith("M_Billboard") ? BillboardTexturePath : null;
             if (texPath != null)
             {
                 var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(texPath);
                 if (tex != null) material.SetTexture("_BaseMap", tex); // _BaseColor (boja fasade/tende) mnozi teksturu
             }
+            if (n.StartsWith("M_Billboard") && material.HasProperty("_BaseColor"))
+                material.SetColor("_BaseColor", Color.white); // reklama u punim bojama
         }
 
         /// <summary>Piksel-teksture grada: ostri pikseli (retro), mipmape ostaju zbog udaljenih fasada.</summary>
         private void OnPreprocessTexture()
         {
-            if (assetPath != FacadeTexturePath && assetPath != ShopTexturePath) return;
+            if (assetPath != FacadeTexturePath && assetPath != ShopTexturePath && assetPath != ModernTexturePath
+                && assetPath != BillboardTexturePath) return;
             var ti = (TextureImporter)assetImporter;
             ti.filterMode = FilterMode.Point;
-            ti.wrapMode = TextureWrapMode.Repeat;
+            ti.wrapMode = assetPath == BillboardTexturePath ? TextureWrapMode.Clamp : TextureWrapMode.Repeat;
             ti.textureCompression = TextureImporterCompression.Uncompressed;
         }
     }

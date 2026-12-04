@@ -48,6 +48,27 @@ ZEMUN_FACADES = [9, 10, 11, 12, 7, 5]
 ZEMUN_MAX_H = 11.0
 STYLE = {"area": None}
 
+# Socijalisticke/moderne zgrade (beton + trakasti prozori, staklo): beton, plavo staklo, tamno staklo, bez-beton
+MODERN = [(0.58, 0.58, 0.56), (0.34, 0.46, 0.60), (0.22, 0.28, 0.34), (0.66, 0.60, 0.50)]
+MODERN_TEX_PATH = r"C:\Users\PC\UnityProjects\Beograd42\Assets\_Project\Art\Textures\facade_modern.png"
+BILL_TEX_PATH = r"C:\Users\PC\UnityProjects\Beograd42\Assets\_Project\Art\Textures\billboards.png"
+BILL_ADS = 4                          # broj reklama u atlasu (redovi odozdo nagore)
+
+
+def facade_x():
+    """Novi Beograd: zgrade uvucene iza drvoreda i travnjaka (kao Bulevar Mihajla Pupina); inace ivica trotoara."""
+    return 16.0 if STYLE["area"] == "novibeograd" else 9.0
+
+
+def modern_chance(h, near_x):
+    """Verovatnoca da zgrada bude socijalisticka/staklena: Novi Beograd skoro sve, centar visoke ponekad."""
+    a = STYLE["area"]
+    if a == "novibeograd":
+        return 0.8
+    if a == "zemun":
+        return 0.7 if near_x > 30.0 else 0.0   # soliteri iza Glavne
+    return 0.3 if h > 14.0 else 0.08
+
 
 TEX_PATH = r"C:\Users\PC\UnityProjects\Beograd42\Assets\_Project\Art\Textures\facade_windows.png"
 BAY_W, FLOOR_H = 3.0, 3.2   # jedan "bay" teksture = jedan prozor jednog sprata
@@ -104,6 +125,233 @@ def facade_texture():
     img.pixels = px
     _save_img(img, TEX_PATH)
     return img
+
+
+def modern_texture():
+    """Piksel-tekstura 128x64 (dva baya jednog sprata) socijalisticke/staklene zgrade: betonski parapet,
+    trakasti prozor preko cele sirine sa tankim aluminijumskim precima i odsjajem. Belo se mnozi bojom."""
+    img = bpy.data.images.get("facade_modern")
+    if img:
+        return img
+    W, H = 128, 64
+    img = bpy.data.images.new("facade_modern", W, H)
+    rnd = random.Random(5)
+    px = []
+    for y in range(H):
+        for x in range(W):
+            v = y / H
+            n = rnd.uniform(-0.03, 0.03)
+            c = (0.93 + n, 0.93 + n, 0.92 + n)                     # beton/obloga
+            if 0.30 < v < 0.92:
+                c = (0.30, 0.36, 0.44)                             # staklo
+                if (x * 0.6 + y) % 40 < 7:
+                    c = (0.52, 0.60, 0.68)                         # odsjaj
+                if x % 21 < 2 or abs(v - 0.62) < 0.015:
+                    c = (0.80, 0.80, 0.80)                         # aluminijumske precke
+            elif 0.26 < v <= 0.30:
+                c = (0.62, 0.62, 0.62)                             # senka ispod trake
+            px += [c[0], c[1], c[2], 1.0]
+    img.pixels = px
+    _save_img(img, MODERN_TEX_PATH)
+    return img
+
+
+def modern_mat(i):
+    name = f"M_Modern{i}"
+    m = bpy.data.materials.get(name)
+    if m and m.get("b42_tex"):
+        return m
+    m = mat(f"Modern{i}", MODERN[i])
+    nt = m.node_tree
+    bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.image = modern_texture()
+    tex.interpolation = "Closest"
+    mix = nt.nodes.new("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    mix.blend_type = "MULTIPLY"
+    mix.inputs["Factor"].default_value = 1.0
+    mix.inputs[6].default_value = (*MODERN[i], 1.0)
+    nt.links.new(tex.outputs["Color"], mix.inputs[7])
+    nt.links.new(mix.outputs[2], bsdf.inputs["Base Color"])
+    m["b42_tex"] = True
+    return m
+
+
+# 5x7 piksel-font za natpise na bilbordima (izmisljene reklame, bez pravih brendova)
+FONT = {
+    "A": ["01110", "10001", "10001", "11111", "10001", "10001", "10001"],
+    "B": ["11110", "10001", "10001", "11110", "10001", "10001", "11110"],
+    "E": ["11111", "10000", "10000", "11110", "10000", "10000", "11111"],
+    "F": ["11111", "10000", "10000", "11110", "10000", "10000", "10000"],
+    "G": ["01111", "10000", "10000", "10011", "10001", "10001", "01111"],
+    "I": ["11111", "00100", "00100", "00100", "00100", "00100", "11111"],
+    "J": ["00111", "00010", "00010", "00010", "00010", "10010", "01100"],
+    "K": ["10001", "10010", "10100", "11000", "10100", "10010", "10001"],
+    "M": ["10001", "11011", "10101", "10101", "10001", "10001", "10001"],
+    "N": ["10001", "11001", "10101", "10011", "10001", "10001", "10001"],
+    "O": ["01110", "10001", "10001", "10001", "10001", "10001", "01110"],
+    "P": ["11110", "10001", "10001", "11110", "10000", "10000", "10000"],
+    "R": ["11110", "10001", "10001", "11110", "10100", "10010", "10001"],
+    "S": ["01111", "10000", "10000", "01110", "00001", "00001", "11110"],
+    "T": ["11111", "00100", "00100", "00100", "00100", "00100", "00100"],
+    "U": ["10001", "10001", "10001", "10001", "10001", "10001", "01110"],
+    "0": ["01110", "10011", "10101", "10101", "11001", "10001", "01110"],
+    "2": ["01110", "10001", "00001", "00110", "01000", "10000", "11111"],
+    "4": ["00010", "00110", "01010", "10010", "11111", "00010", "00010"],
+    "-": ["00000", "00000", "00000", "11111", "00000", "00000", "00000"],
+    " ": ["00000"] * 7,
+}
+# (pozadina, boja slova, akcenat, natpis gore, natpis dole, oblik)
+ADS = [((0.85, 0.62, 0.10), (0.25, 0.10, 0.05), (0.95, 0.85, 0.55), "BUREK", "0-24", "burek"),
+       ((0.10, 0.30, 0.65), (1.0, 1.0, 1.0), (0.95, 0.20, 0.15), "SPRINT", "GAS", "bottle"),
+       ((0.35, 0.18, 0.10), (0.98, 0.90, 0.75), (0.95, 0.95, 0.95), "KAFA", "ODMAH", "cup"),
+       ((0.80, 0.12, 0.12), (1.0, 1.0, 1.0), (0.98, 0.85, 0.15), "MARATON", "BG 42", "medal")]
+
+
+def billboard_texture():
+    """Atlas 256x512: 4 izmisljene reklame (256x128), svaka sa pozadinom, ilustracijom i piksel-natpisom."""
+    img = bpy.data.images.get("billboards")
+    if img:
+        return img
+    W, CH = 256, 128
+    H = CH * BILL_ADS
+    img = bpy.data.images.new("billboards", W, H)
+    buf = [[(0, 0, 0)] * W for _ in range(H)]
+    for k, (bg, fg, ac, t1, t2, shape) in enumerate(ADS):
+        y0 = k * CH
+        for y in range(CH):
+            for x in range(W):
+                c = bg
+                if y < 6 or y > CH - 7 or x < 6 or x > W - 7:
+                    c = (0.95, 0.95, 0.95)                         # beli okvir plakata
+                elif (x + y) % 64 < 32 and x > 150:
+                    c = tuple(min(1, v * 1.12) for v in bg)        # dijagonalne pruge desno
+                buf[y0 + y][x] = c
+        # ilustracija desno (centar ~ (200, 64))
+        cx, cy = 200, 64
+        for y in range(CH):
+            for x in range(150, W - 8):
+                dx, dy = x - cx, y - cy
+                hit = None
+                if shape == "burek" and (dx / 38) ** 2 + (dy / 22) ** 2 < 1:
+                    hit = ac if (dx + dy * 2) % 14 > 3 else tuple(v * 0.8 for v in ac)
+                elif shape == "bottle" and ((abs(dx) < 13 and -40 < dy < 22) or (abs(dx) < 5 and 22 <= dy < 38)):
+                    hit = ac if not (-12 < dy < 6) else (1.0, 1.0, 1.0)
+                elif shape == "cup":
+                    if abs(dx) < 24 and -30 < dy < 14:
+                        hit = ac
+                    elif 24 <= dx < 34 and -18 < dy < 6 and not (24 <= dx < 29 and -12 < dy < 0):
+                        hit = ac
+                    elif abs(dx + (dy - 22) * 0.3) < 4 and 18 < dy < 44:
+                        hit = (0.85, 0.85, 0.85)                   # para
+                elif shape == "medal":
+                    if dx * dx + (dy + 10) ** 2 < 26 * 26:
+                        hit = ac if dx * dx + (dy + 10) ** 2 > 18 * 18 else (0.85, 0.65, 0.10)
+                    elif abs(abs(dx) - 10 - (dy - 16) * 0.3) < 6 and 14 < dy < 52:
+                        hit = (0.15, 0.25, 0.70)                   # traka medalje
+                if hit:
+                    buf[y0 + y][x] = hit
+
+        def text(s, x, ytop, scale, col):
+            for ch in s:
+                g = FONT.get(ch, FONT[" "])
+                for r in range(7):
+                    for cc in range(5):
+                        if g[r][cc] == "1":
+                            for a in range(scale):
+                                for b in range(scale):
+                                    yy = y0 + ytop - r * scale - a
+                                    xx = x + cc * scale + b
+                                    if 0 <= yy < H and 0 <= xx < W:
+                                        buf[yy][xx] = col
+                x += 6 * scale
+
+        sc1 = 4 if len(t1) <= 6 else 3
+        text(t1, 16, CH - 18, sc1, fg)
+        text(t2, 18, CH - 18 - 7 * sc1 - 12, 3, ac)
+    img.pixels = [v for row in buf for c in row for v in (c[0], c[1], c[2], 1.0)]
+    _save_img(img, BILL_TEX_PATH)
+    return img
+
+
+def billboard_mat():
+    m = bpy.data.materials.get("M_Billboard")
+    if m and m.get("b42_tex"):
+        return m
+    m = mat("Billboard", (1.0, 1.0, 1.0))
+    nt = m.node_tree
+    bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.image = billboard_texture()
+    tex.interpolation = "Closest"
+    nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+    m["b42_tex"] = True
+    return m
+
+
+def add_billboard(bm, s, x_face, yc, w, z0, ad, uv):
+    """Bilbord na fasadi okrenut ka ulici: ram (kutija) + prednja ploca sa reklamom iz atlasa."""
+    h = w * 0.5
+    xa, xb = s * (x_face - 0.35), s * x_face        # od fasade 0,35 m ka ulici
+    r = bmesh.ops.create_cube(bm, size=1.0)
+    lo, hi = sorted((xa, xb))
+    for v in r["verts"]:
+        v.co.x = lo + (v.co.x + 0.5) * (hi - lo)
+        v.co.y = yc + v.co.y * (w + 0.3)
+        v.co.z = z0 - 0.15 + (v.co.z + 0.5) * (h + 0.3)
+    for f in {f for v in r["verts"] for f in v.link_faces}:
+        f.material_index = ROOF_RIM
+    # ploca malo ispred rama; u = duz ulice gledano sa staze, v = red reklame u atlasu
+    xf = s * (x_face - 0.37)
+    # gledano sa staze: desno (s>0) leva ivica slike je na +Y, levo (s<0) na -Y
+    ys = (yc + w / 2, yc - w / 2) if s > 0 else (yc - w / 2, yc + w / 2)
+    vs = [bm.verts.new((xf, ys[0], z0)), bm.verts.new((xf, ys[1], z0)),
+          bm.verts.new((xf, ys[1], z0 + h)), bm.verts.new((xf, ys[0], z0 + h))]
+    f = bm.faces.new(vs)
+    f.normal_update()
+    if f.normal.x * s > 0:          # normala mora gledati ka ulici
+        f.normal_flip()
+    f.material_index = BILL
+    v0, v1 = ad / BILL_ADS, (ad + 1) / BILL_ADS
+    for l in f.loops:
+        u = 0.0 if abs(l.vert.co.y - ys[0]) < 1e-4 else 1.0
+        l[uv].uv = (u, v0 if l.vert.co.z < z0 + h / 2 else v1)
+    # dva nosaca ispod
+    for dy in (-w / 3, w / 3):
+        r = bmesh.ops.create_cube(bm, size=1.0)
+        for v in r["verts"]:
+            v.co.x = lo + (v.co.x + 0.5) * (hi - lo)
+            v.co.y = yc + dy + v.co.y * 0.2
+            v.co.z = z0 - 1.2 + (v.co.z + 0.5) * 1.1
+        for f2 in {f2 for v in r["verts"] for f2 in v.link_faces}:
+            f2.material_index = ROOF_RIM
+
+
+def add_trees(bm, s, rnd):
+    """Novi Beograd: travnjak i dva drvoreda izmedju trotoara i uvucenih zgrada."""
+    xa, xb = sorted((s * 8.0, s * 15.6))
+    f = bm.faces.new([bm.verts.new(c) for c in ((xa, 0, 0.02), (xb, 0, 0.02), (xb, MODULE_LEN, 0.02), (xa, MODULE_LEN, 0.02))])
+    f.material_index = TREE + 3
+    for ri, rx in enumerate((9.8, 13.6)):
+        y = rnd.uniform(1, 4) + (3.5 if ri else 0.0)
+        while y < MODULE_LEN - 2:
+            tx, h = rx + rnd.uniform(-0.5, 0.5), rnd.uniform(3.0, 4.6)
+            r = bmesh.ops.create_cube(bm, size=1.0)
+            for v in r["verts"]:
+                v.co.x = s * tx + v.co.x * 0.3
+                v.co.y = y + v.co.y * 0.3
+                v.co.z = (v.co.z + 0.5) * h
+            for f in {f for v in r["verts"] for f in v.link_faces}:
+                f.material_index = TREE
+            r = bmesh.ops.create_icosphere(bm, subdivisions=1, radius=rnd.uniform(1.8, 2.6))
+            for v in r["verts"]:
+                v.co.z *= 0.9
+                v.co += Vector((s * tx, y, h + 1.1))
+            mi = TREE + (1 if rnd.random() < 0.5 else 2)
+            for f in {f for v in r["verts"] for f in v.link_faces}:
+                f.material_index = mi
+            y += rnd.uniform(6.5, 9.5)
 
 
 def shop_texture():
@@ -198,7 +446,7 @@ def assign_uvs(bm, shop_first=None):
             if d.length < 1e-6:
                 continue
             d.normalize()
-            shop = shop_first is not None and f.material_index >= shop_first
+            shop = shop_first is not None and shop_first <= f.material_index < shop_first + len(SHOPS)
             for l in f.loops:
                 if shop:
                     l[uv].uv = (l.vert.co.dot(d) / SHOP_BAY, l.vert.co.z / SHOP_H)
@@ -214,11 +462,14 @@ def roof_mat(i):
 
 
 ROOF_RIM = len(FACADES) + len(ROOFS)            # indeks materijala ivice atike
-SKYLINE = ROOF_RIM + 1 + len(SHOPS)             # indeks materijala siluete (poslednji)
+SKYLINE = ROOF_RIM + 1 + len(SHOPS)             # indeks materijala siluete
+MODERN0 = SKYLINE + 1                           # socijalisticke/staklene fasade
+BILL = MODERN0 + len(MODERN)                    # ploca bilborda
+TREE = BILL + 1                                 # kora, lisce, lisce2, trava (drvored Novog Beograda)
 
 
 
-def add_building(bm, verts, h, rnd):
+def add_building(bm, verts, h, rnd, near_x=9.0):
     """Ekstruzija osnove (lista BMVert na z=0) do visine h: zidovi (fasada), krov sa atikom.
     Vraca False ako osnova nije validan poligon."""
     try:
@@ -231,6 +482,8 @@ def add_building(bm, verts, h, rnd):
     fi, ri = rnd.randrange(len(FACADES) - 4), rnd.randrange(len(ROOFS))   # zemunske boje samo u Zemunu
     if STYLE["area"] == "zemun":
         fi, ri = rnd.choice(ZEMUN_FACADES), 2   # svetla fasada, crveni crep
+    if rnd.random() < modern_chance(h, near_x):
+        fi, ri = MODERN0 + rnd.randrange(len(MODERN)), 1   # socijalisticka/staklena zgrada, ravan sivi krov
     ext = bmesh.ops.extrude_face_region(bm, geom=[f])
     new_faces = [g for g in ext["geom"] if isinstance(g, bmesh.types.BMFace)]
     for v in (g for g in ext["geom"] if isinstance(g, bmesh.types.BMVert)):
@@ -266,7 +519,9 @@ MIN_GAP = 7.0    # praznina u frontu veca od ovoga se popunjava
 def fill_gaps(bm, fronts, s, rnd, lv_range):
     """Popuni praznine u uličnom frontu modula zgradama (sirina 9-18 m, dubina 12-22 m, uske prolaze ostavi),
     da ulica ne deluje prazno. Zgrade iza fronta (dalje od FRONT_X) ne racunaju se kao front."""
-    iv = sorted((a, b) for a, b, x in fronts if x < FRONT_X)
+    fx = facade_x()
+    front_x = fx + (FRONT_X - FACADE_X)
+    iv = sorted((a, b) for a, b, x, _ in fronts if x < front_x)
     gaps, cur = [], 0.0
     for a, b in iv:
         if a - cur > MIN_GAP:
@@ -280,10 +535,10 @@ def fill_gaps(bm, fronts, s, rnd, lv_range):
             w = min(rnd.uniform(9, 18), g1 - y - 1.0)
             if w < 5.0:
                 break
-            x0 = FACADE_X + rnd.uniform(0, 1.5)
+            x0 = fx + rnd.uniform(0, 1.5)
             d = rnd.uniform(12, 22)
             # ne zabijaj se u zgradu koja stoji dublje iza praznine
-            behind = [x for a, b, x in fronts if x >= FRONT_X and a < y + w and b > y]
+            behind = [x for a, b, x, _ in fronts if x >= front_x and a < y + w and b > y]
             if behind:
                 d = min(d, min(behind) - x0 - 0.5)
             if d < 4.0:
@@ -292,7 +547,8 @@ def fill_gaps(bm, fronts, s, rnd, lv_range):
             xs = (s * x0, s * (x0 + d))
             vs = [bm.verts.new((x, yy, 0.0)) for x, yy in ((xs[0], y), (xs[1], y), (xs[1], y + w), (xs[0], y + w))]
             h = rnd.randint(*lv_range) * 3.2 + 1.0
-            add_building(bm, vs, h, rnd)
+            if add_building(bm, vs, h, rnd, near_x=x0):
+                fronts.append((y, y + w, x0, h))
             y += w + rnd.uniform(0.0, 2.0)
 
 
@@ -442,7 +698,7 @@ def build_corridor(area, street, lv_range, seed, col):
         side = 1 if sd[0][1] > 0 else -1
         pts = []
         for s, d in sd:
-            nd = FACADE_X + max(0.0, abs(d) - shift[side])
+            nd = facade_x() + max(0.0, abs(d) - shift[side])
             pts.append(Vector((side * nd, s, 0)))
         if min(abs(p.x) for p in pts) > MAX_D:
             continue
@@ -455,9 +711,10 @@ def build_corridor(area, street, lv_range, seed, col):
         h = building_height(t, rnd, lv_range)
         if area == "zemun" and min(abs(p.x) for p in pts) < 30.0:
             h = min(h, ZEMUN_MAX_H)   # ulicni front Glavne: niske kuce; soliteri Novog Beograda ostaju u pozadini
-        if add_building(bm, verts, h, rnd):
+        near_x = min(abs(p.x) for p in pts)
+        if add_building(bm, verts, h, rnd, near_x=near_x):
             ys = [p.y - y0 for p in pts]
-            fronts.setdefault(key, []).append((min(ys), max(ys), min(abs(p.x) for p in pts)))
+            fronts.setdefault(key, []).append((min(ys), max(ys), near_x, h))
     # 4) popuna praznina u uličnom frontu (OSM ima rupe: placevi, raskrsnice, nedostajuci podaci)
     n_mod = int(total // MODULE_LEN) + 1
     for mod in range(n_mod):
@@ -466,7 +723,7 @@ def build_corridor(area, street, lv_range, seed, col):
             if key not in bms and not any(k[0] == mod for k in bms):
                 continue  # ceo modul prazan sa obe strane (npr. iza kraja ulice) - ne izmisljaj ulicu
             bm = bms.setdefault(key, bmesh.new())
-            fill_gaps(bm, fronts.get(key, []), 1 if side == "R" else -1, rnd, lv_range)
+            fill_gaps(bm, fronts.setdefault(key, []), 1 if side == "R" else -1, rnd, lv_range)
     names = []
     shop_first = len(FACADES) + len(ROOFS) + 1
     for (mod, side), bm in sorted(bms.items()):
@@ -479,6 +736,17 @@ def build_corridor(area, street, lv_range, seed, col):
             if abs(f.normal.z) < 0.5 and f.material_index < len(FACADES) and f.calc_center_median().z < SHOP_H:
                 f.material_index = shop_first + f.material_index % len(SHOPS)
         assign_uvs(bm, shop_first)
+        s = 1 if side == "R" else -1
+        # bilbordi na visim zgradama uličnog fronta (kao na Slaviji i Bulevaru)
+        uv = bm.loops.layers.uv.verify()
+        for a, b, x, h in fronts.get((mod, side), []):
+            span = b - a
+            if x < facade_x() + 2.5 and h >= 12.0 and span >= 10.0 and rnd.random() < 0.3:
+                w = min(9.0, span * 0.6)
+                z0 = min(max(SHOP_H + 2.5, h * 0.45), h - w * 0.5 - 1.0)
+                add_billboard(bm, s, x, (a + b) / 2, w, z0, rnd.randrange(BILL_ADS), uv)
+        if area == "novibeograd":
+            add_trees(bm, s, rnd)
         add_skyline(bm, mod, side, rnd)
         name = "BG_" + street.replace(" ", "") + f"_{mod:02d}_{side}"
         me = bpy.data.meshes.new(name)
@@ -491,7 +759,12 @@ def build_corridor(area, street, lv_range, seed, col):
         me.materials.append(mat("RoofRim", (0.62, 0.60, 0.56)))          # ROOF_RIM
         for i in range(len(SHOPS)):
             me.materials.append(shop_mat(i))
-        me.materials.append(mat("Skyline", (0.52, 0.60, 0.70)))          # SKYLINE (poslednji)
+        me.materials.append(mat("Skyline", (0.52, 0.60, 0.70)))          # SKYLINE
+        for i in range(len(MODERN)):
+            me.materials.append(modern_mat(i))                           # MODERN0..
+        me.materials.append(billboard_mat())                             # BILL
+        for m in (mat("Bark"), mat("Leaf"), mat("Leaf2"), mat("ParkGrass", (0.22, 0.42, 0.16))):
+            me.materials.append(m)                                       # TREE..TREE+3
         o = bpy.data.objects.new(name, me)
         o["osm_area"] = area
         o["street"] = street
