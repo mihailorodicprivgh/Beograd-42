@@ -43,7 +43,7 @@ namespace Beograd42.Core
 
         /// <summary>Izvori koji menjaju brzinu (stanje trkaca, energija...). Proizvod svih se primenjuje.</summary>
         private readonly List<Func<float>> speedSources = new();
-        /// <summary>Privremeni bonusi/kazne brzine (npr. petak navijacu, posrtanje u finisu).</summary>
+        /// <summary>Privremeni bonusi/kazne brzine (npr. bacanje pet navijacu, posrtanje u finisu).</summary>
         private readonly List<TimedModifier> timedModifiers = new();
         private int lastKm;
 

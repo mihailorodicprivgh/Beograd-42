@@ -1,9 +1,9 @@
 namespace Beograd42.Gameplay
 {
-    /// <summary>Petak sa navijacima: pogodi zonu (E) za bonus energije i kratak bonus brzine.</summary>
+    /// <summary>Bacanje pet sa navijacima: pogodi zonu (E) za bonus energije i bonus brzine.</summary>
     public class HighFiveCheck : TimingSkillCheck
     {
-        protected override string PromptText => "Navijači! Pritisni E u zoni za petaka!";
+        protected override string PromptText => "Navijači! Pritisni E u zoni i baci pet!";
 
         protected override void OnSuccess()
         {
@@ -16,7 +16,7 @@ namespace Beograd42.Gameplay
         public void GiveBoost()
         {
             if (Difficulty == null) return;
-            session?.AddTimedModifier(Difficulty.highFiveBoostMultiplier * 1.1f, Difficulty.highFiveBoostSeconds * RewardMultiplier);
+            session?.AddTimedModifier(Difficulty.highFiveBoostMultiplier, Difficulty.highFiveBoostSeconds * RewardMultiplier);
         }
     }
 }

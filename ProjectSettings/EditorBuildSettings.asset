@@ -6,11 +6,23 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/SampleScene.unity
-    guid: 99c9720ab356a0642a771bea13969a05
+    path: Assets/_Project/Scenes/MainMenu.unity
+    guid: e9d2088bf46223744b6b1d74c8a18387
+  - enabled: 1
+    path: Assets/_Project/Scenes/RaceSelect.unity
+    guid: e0b76cdc444550549b67ee81e5d106b0
   - enabled: 1
     path: Assets/_Project/Scenes/Race.unity
     guid: 8a9634d0ac13b7248aea895bcdea0398
+  - enabled: 1
+    path: Assets/_Project/Scenes/Results.unity
+    guid: ff05462e8f2c60b42b8150e95c56fe5b
+  - enabled: 1
+    path: Assets/_Project/Scenes/Leaderboard.unity
+    guid: 34278aa0a04029e4287fa53ff9004d1e
+  - enabled: 1
+    path: Assets/_Project/Scenes/HowToPlay.unity
+    guid: 20b6312dd223f794aa29a0c2b2e80222
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

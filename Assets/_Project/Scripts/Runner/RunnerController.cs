@@ -32,7 +32,7 @@ namespace Beograd42.Runner
         public Obstacle LastHit { get; private set; }
         /// <summary>A/D ne menjaju traku (npr. dok traje zid, gde se A/D koriste za probijanje).</summary>
         public bool SteerLocked { get; set; }
-        /// <summary>Bocni pomeraj modela (bez promene trake) - trkac pridje ogradi za petak.</summary>
+        /// <summary>Bocni pomeraj modela (bez promene trake) - trkac pridje ogradi za bacanje pet.</summary>
         public float VisualOffsetX { get; set; }
 
         private RaceSession session;
@@ -175,7 +175,7 @@ namespace Beograd42.Runner
             if (Animator != null)
             {
                 // telo animira Animator; ovde ostaje samo nagib u stranu pri promeni trake
-                visual.localPosition = new Vector3(VisualOffsetX, 0f, 0f);   // npr. naginjanje ka ogradi za petak
+                visual.localPosition = new Vector3(VisualOffsetX, 0f, 0f);   // npr. naginjanje ka ogradi za bacanje pet
                 visual.localRotation = Quaternion.Euler(0f, 0f, -laneVelocity * 1.5f);
                 return;
             }

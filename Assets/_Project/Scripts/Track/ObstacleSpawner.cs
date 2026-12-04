@@ -5,8 +5,9 @@ using UnityEngine;
 namespace Beograd42.Track
 {
     /// <summary>
-    /// Postavlja prepreke na obicne segmente staze (gustina po tezini iz DifficultyConfig).
-    /// U svakom redu prepreka je bar jedna traka slobodna, a punkt sa vodom i navijacka zona ostaju cisti.
+    /// Postavlja prepreke na obicne segmente staze. Gustina zavisi od tezine (DifficultyConfig) i raste
+    /// sa napretkom trke; pred kraj se javljaju i redovi sa dve prepreke. U svakom redu je bar jedna
+    /// traka slobodna, a traka za punkt sa vodom / navijace ostaje cista.
     /// </summary>
     public class ObstacleSpawner : MonoBehaviour
     {
@@ -16,7 +17,7 @@ namespace Beograd42.Track
         public float laneWidth = 2.5f;
         [Tooltip("Brzina sporog trkaca (m/s) kad mu se igrac priblizi")]
         public float slowRunnerSpeed = 2f;
-        [Tooltip("Od ovog udela staze pocinje finis oluja: tu nema prepreka")]
+        [Tooltip("Od ovog udela staze pocinje finis oluja: gustina prepreka se vraca na pocetnu")]
         public float finishStormStart = 0.94f;
 
         public IReadOnlyList<Obstacle> Active => active;
@@ -98,30 +99,82 @@ namespace Beograd42.Track
             return o;
         }
 
+        // redovi prepreka unutar segmenta od 30 m (razmak 7,5 m)
+        private static readonly float[] Rows = { 4.5f, 12f, 19.5f, 27f };
+        [Tooltip("Najmanji razmak izmedju dva reda sa dve prepreke (m)")]
+        public float doubleRowSpacing = 14f;
+        // pamti se preko granice segmenta, da pravila vaze i izmedju susednih segmenata
+        private float lastDoubleZ = -999f, lastSlowZ = -999f, lastSingleZ = -999f;
+        private int lastDoubleFree, lastSingleLane;
+
+        /// <summary>
+        /// Gustina prepreka (0..1) na udelu staze p: raste od starta do finis oluje (najgusce pred kraj),
+        /// a u samoj finis oluji pada nazad na pocetnu - igrac tada lupa Space i istovremeno vozi trake.
+        /// </summary>
+        public float DensityAt(float p, out bool storm)
+        {
+            storm = p >= finishStormStart;
+            return storm ? 0f : Mathf.Pow(Mathf.Clamp01(p / finishStormStart), session.Difficulty.obstacleRampExponent);
+        }
+
         private void HandleSegment(RouteSegment seg, GameObject segmentObject)
         {
             var cfg = session.Difficulty;
             if (!AllowedSegments.Contains(seg.segment)) return;
             if (seg.index < cfg.safeStartSegments) return;
-            if (seg.y / track.Route.lengthMeters >= finishStormStart) return;
 
-            int count = rnd.Next(cfg.obstaclesMin, cfg.obstaclesMax + 1);
-            float[] rows = { 7f, 15f, 23f };
-            // pas lutalica: samo na ulici (na mostu nema zgrada iza kojih bi se krio), umesto jednog reda prepreka
-            bool dog = seg.segment != "Seg_Bridge" && rnd.NextDouble() < dogChance && ZoneLaneAt(seg.y + rows[1]) == NoZone;
-            for (int i = 0; i < count && i < rows.Length; i++)
+            float t = DensityAt(seg.y / track.Route.lengthMeters, out bool storm);
+            float min = Mathf.Lerp(cfg.obstaclesMin, cfg.obstaclesMinPeak, t);
+            float max = Mathf.Lerp(cfg.obstaclesMax, cfg.obstaclesMaxPeak, t);
+            int count = Mathf.RoundToInt(Mathf.Lerp(min, max, (float)rnd.NextDouble()));
+            float doubleChance = storm ? 0f : Mathf.Lerp(cfg.doubleRowChance, cfg.doubleRowChancePeak, t);
+
+            // koji redovi dobijaju prepreku: nasumicnih min(count, 4); visak preko 4 postaje dupli red
+            var order = new List<int> { 0, 1, 2, 3 };
+            for (int i = order.Count - 1; i > 0; i--) { int j = rnd.Next(i + 1); (order[i], order[j]) = (order[j], order[i]); }
+            var used = new bool[Rows.Length];
+            for (int i = 0; i < Mathf.Min(count, Rows.Length); i++) used[order[i]] = true;
+            int extra = Mathf.Max(0, count - Rows.Length);
+
+            // pas lutalica: samo na ulici (na mostu nema zgrada iza kojih bi se krio), umesto treceg reda
+            bool dog = !storm && seg.segment != "Seg_Bridge" && rnd.NextDouble() < dogChance && ZoneLaneAt(seg.y + Rows[2]) == NoZone;
+            if (dog) used[2] = false;
+
+            for (int i = 0; i < Rows.Length; i++)
             {
-                if (dog && i == 1) continue;
-                int lane = rnd.Next(-1, 2); // jedna prepreka po redu = uvek dve slobodne trake
-                // pred punktom sa vodom / navijacima traka u koju igrac mora da predje ostaje cista
-                int keep = ZoneLaneAt(seg.y + rows[i]);
-                if (lane == keep) lane = 0; // pomeri prepreku u srednju traku
-                var t = Types[PickType()];
-                Spawn(t.model, new Vector3(lane * laneWidth, seg.z, seg.y + rows[i]), t.kind, t.jumpable, t.depth, t.lesson);
+                if (!used[i]) continue;
+                float z = seg.y + Rows[i];
+                int keep = ZoneLaneAt(z);   // pred punktom sa vodom / navijacima ta traka ostaje cista
+                bool nearDog = dog && (i == 1 || i == 3);
+                // dupli red (jedna slobodna traka) - nikad odmah posle drugog duplog reda, ni ispred sporog trkaca
+                // (on krene napred kad mu se pridje i mogao bi da zatvori slobodnu traku)
+                bool wantDouble = extra > 0 || rnd.NextDouble() < doubleChance;
+                bool canDouble = !nearDog && z - lastDoubleZ >= doubleRowSpacing && z - lastSlowZ >= 12f;
+                if (wantDouble && canDouble)
+                {
+                    if (extra > 0) extra--;
+                    int free = keep != NoZone ? keep : rnd.Next(-1, 2);
+                    // slobodna traka ne sme biti ona koju je zatvarao red neposredno pre (nema vremena za dve promene)
+                    if (keep == NoZone && z - lastSingleZ < 9f && free == lastSingleLane) free = free == 0 ? (rnd.Next(2) == 0 ? -1 : 1) : 0;
+                    for (int lane = -1; lane <= 1; lane++)
+                        if (lane != free) SpawnRow(z, lane, seg.z, allowSlow: false);
+                    lastDoubleZ = z;
+                    lastDoubleFree = free;
+                    continue;
+                }
+
+                int l = rnd.Next(-1, 2);
+                if (l == keep) l = 0;
+                // odmah posle duplog reda ne zatvaraj njegovu slobodnu traku
+                if (z - lastDoubleZ < 9f && l == lastDoubleFree) l = l == 0 ? (keep == 1 ? -1 : 1) : 0;
+                SpawnRow(z, l, seg.z, allowSlow: true);
+                lastSingleZ = z;
+                lastSingleLane = l;
             }
+
             if (dog)
             {
-                var o = Spawn(DogModel, new Vector3(0f, seg.z, seg.y + rows[1]), ObstacleKind.Dog, true, 0.2f,
+                var o = Spawn(DogModel, new Vector3(0f, seg.z, seg.y + Rows[2]), ObstacleKind.Dog, true, 0.2f,
                     "Psi lutalice i dalje trce ulicama.");
                 if (o != null)
                 {
@@ -129,6 +182,16 @@ namespace Beograd42.Track
                     d.Init(rnd.Next(2) == 0 ? -1 : 1);
                 }
             }
+        }
+
+        /// <summary>Jedna prepreka nasumicne vrste u traci lane na distanci z.</summary>
+        private void SpawnRow(float z, int lane, float height, bool allowSlow)
+        {
+            int k = PickType();
+            while (!allowSlow && Types[k].kind == ObstacleKind.SlowRunner) k = PickType();
+            var t = Types[k];
+            if (t.kind == ObstacleKind.SlowRunner) lastSlowZ = z;
+            Spawn(t.model, new Vector3(lane * laneWidth, height, z), t.kind, t.jumpable, t.depth, t.lesson);
         }
 
         /// <summary>Sudar: izmet se posle okliznuca razmaze po asfaltu (zamena modela tragom).</summary>

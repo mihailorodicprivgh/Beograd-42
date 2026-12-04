@@ -20,12 +20,6 @@ MonoBehaviour:
   raceDurationSeconds: 120
   timeFactor: 15
   energyDrainPerSecond: 0.6
-  pointerTravelTime: 1.4
-  goodZoneWidth: 0.25
-  perfectZoneWidth: 0.08
-  obstaclesMin: 0
-  obstaclesMax: 1
-  safeStartSegments: 4
   maxEnergy: 120
   energyDrainPerMeter: 0.03
   sprintDrainMultiplier: 2.5
@@ -33,10 +27,30 @@ MonoBehaviour:
   lowEnergyThreshold: 0.2
   lowEnergySpeedMultiplier: 0.8
   exhaustedSpeedMultiplier: 0.6
+  sprintSpeedMultiplier: 1.25
+  pointerTravelTime: 1.4
+  goodZoneWidth: 0.25
+  perfectZoneWidth: 0.08
   skillCheckWindowSeconds: 1.6
   waterRestoreAmount: 40
+  perfectRewardMultiplier: 1.5
   highFiveBonusEnergy: 15
-  highFiveBoostMultiplier: 1.1
-  highFiveBoostSeconds: 4
+  highFiveBoostMultiplier: 1.2
+  highFiveBoostSeconds: 8
   wallPressesRequired: 8
-  finishStormPressesRequired: 10
+  stormTurnSeconds: 1.4
+  stormGoodWidth: 0.17
+  stormPerfectWidth: 0.05
+  finishStormBonusEnergy: 4
+  finishStormBoostMultiplier: 1.1
+  finishStormBoostSeconds: 1.5
+  stormMissMultiplier: 0.6
+  stormMissSeconds: 1.6
+  obstaclesMin: 1
+  obstaclesMax: 1
+  obstaclesMinPeak: 2
+  obstaclesMaxPeak: 3
+  doubleRowChance: 0
+  doubleRowChancePeak: 0.15
+  obstacleRampExponent: 1.3
+  safeStartSegments: 4

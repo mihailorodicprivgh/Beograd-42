@@ -5,7 +5,7 @@ namespace Beograd42.Runner
 {
     /// <summary>
     /// Osecaj brzine: "vetar" (izduzene crtice koje lete ka kameri) stalno blago duva, a pri sprintu/ubrzanju
-    /// (petak, finis) jaca - vise i brzih crtica - i kamera dobija siri FOV.
+    /// (bacanje pet, finis) jaca - vise i brzih crtica - i kamera dobija siri FOV.
     /// Jacina = koliko je trenutna brzina iznad osnovne (1 = +25% i vise).
     /// </summary>
     [RequireComponent(typeof(CameraFollow))]

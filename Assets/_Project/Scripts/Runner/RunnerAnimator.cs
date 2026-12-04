@@ -64,7 +64,7 @@ namespace Beograd42.Runner
 
             // gornji sloj: tezina 1 dok traje radnja (ili prelaz u nju), inace 0
             bool busy = anim.GetCurrentAnimatorStateInfo(1).shortNameHash != EmptyState || anim.IsInTransition(1)
-                        || HandTargetWeight > 0f; // petak: IK na gornjem sloju
+                        || HandTargetWeight > 0f; // bacanje pet: IK na gornjem sloju
             upperWeight = Mathf.MoveTowards(upperWeight, busy ? 1f : 0f, Time.deltaTime * 8f);
             anim.SetLayerWeight(1, upperWeight);
         }
@@ -98,13 +98,13 @@ namespace Beograd42.Runner
             if (bottle != null) bottle.OnThrow();
         }
 
-        /// <summary>Petak: leva saka ide ka ovoj tacki (tezina 0..1); postavlja SkillCheckDirector.</summary>
+        /// <summary>bacanje pet: leva saka ide ka ovoj tacki (tezina 0..1); postavlja SkillCheckDirector.</summary>
         public Vector3 HandTarget { get; set; }
         public float HandTargetWeight { get; set; }
 
         /// <summary>
         /// Pijenje: leva saka (u kojoj je flasa) ide ka ustima, glatko na pocetku i kraju gutljaja.
-        /// Petak: leva saka ka ruci navijaca (HandTarget).
+        /// bacanje pet: leva saka ka ruci navijaca (HandTarget).
         /// </summary>
         private void OnAnimatorIK(int layerIndex)
         {

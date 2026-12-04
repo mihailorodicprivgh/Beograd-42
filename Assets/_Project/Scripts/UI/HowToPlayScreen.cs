@@ -21,7 +21,7 @@ namespace Beograd42.UI
                 { "A / D", "leva / desna traka" },
                 { "W", "skok" },
                 { "Shift", "sprint (troši energiju)" },
-                { "E", "voda i petak" },
+                { "E", "voda i bacanje pet" },
                 { "Space", "finiš oluja" },
                 { "Esc", "pauza" },
             };
@@ -40,9 +40,9 @@ namespace Beograd42.UI
             string[,] c =
             {
                 { "Voda", "Pređi u DESNU traku kad vidiš plavo „!“. Drži E da napuniš flašu i pusti pre vrha." },
-                { "Petak", "Pređi u LEVU traku kod navijača. Pritisni E dok je pokazivač u žutoj zoni – ubrzaćeš." },
+                { "Baci pet", "Pređi u LEVU traku kod navijača. Pritisni E dok je pokazivač u žutoj zoni – dugo ubrzanje." },
                 { "Zid", "Oko 30. kilometra noge otkazuju. Naizmenično lupaj A i D da ga probiješ." },
-                { "Finiš", "Pred ciljem lupaj Space što brže možeš." },
+                { "Finiš", "Pred ciljem se vrti kazaljka: Space kad uđe u zonu, inače usporiš. I pritom izbegavaj prepreke!" },
             };
             for (int i = 0; i < c.GetLength(0); i++)
             {

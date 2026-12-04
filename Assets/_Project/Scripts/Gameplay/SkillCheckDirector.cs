@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Beograd42.Core;
 using Beograd42.Runner;
+using Beograd42.Runner.States;
 using Beograd42.Track;
 using UnityEngine;
 
@@ -30,7 +31,7 @@ namespace Beograd42.Gameplay
         public Material waterMarkerMaterial, fansMarkerMaterial;
         [Tooltip("Od ovog udela staze pocinje finis oluja (isto kao u ObstacleSpawner)")]
         public float finishStormStart = 0.94f;
-        [Tooltip("Najmanji razmak izmedju dve navijacke zone sa petakom (m)")]
+        [Tooltip("Najmanji razmak izmedju dve navijacke zone sa bacanjem pet (m)")]
         public float fansSpacing = 260f;
         [Tooltip("Koliko unapred se zona najavljuje (m)")]
         public float announceDistance = 160f;
@@ -69,6 +70,8 @@ namespace Beograd42.Gameplay
             fixedDt = Time.fixedDeltaTime;
             BuildZones();
             water.Completed += ok => { if (ok && runner.Animator != null) { runner.Animator.PlayDrink(); throwAt = 1.7f; } };
+            // promasaj u finis oluji: trzaj tela (trake i dalje mogu da se menjaju), usporenje daje sam check
+            finishStorm.Completed += ok => { if (!ok && runner.StateMachine.Current is RunningState) runner.StateMachine.ChangeState(new StumbleState(runner, 1f, 0.5f, true)); };
 
             // VFX za ishode: Savrseno = zlatne iskre oko trkaca, zid = prasina "probijanja", cilj = konfete
             foreach (var c in new SkillCheck[] { water, highFive, wall, finishStorm })
@@ -80,7 +83,7 @@ namespace Beograd42.Gameplay
                     var p = runner.transform.position + Vector3.up * 1.1f;
                     if (check.LastResult == SkillResult.Perfect) Vfx.Burst(p, VfxKind.Sparkle, 1.3f);
                     if (ok && check == wall) Vfx.Burst(p + Vector3.forward * 1.2f, VfxKind.Dust, 1.6f);
-                    if (ok && check == finishStorm) Vfx.Burst(p + Vector3.forward * 2f, VfxKind.Confetti, 1.2f);
+                    if (ok && check == finishStorm) Vfx.Burst(p + Vector3.forward * 1.5f, VfxKind.Clap, 0.6f);
                 };
             }
             session.OnRaceFinished += () =>
@@ -127,7 +130,8 @@ namespace Beograd42.Gameplay
 
             if (runner.Animator != null) runner.Animator.Tired = energy != null && energy.IsExhausted;
             if (Active != null && !Active.IsActive) EndCheck();
-            runner.SteerLocked = Active != null || hfPending; // tokom check-a A/D/E sluze check-u, ne menjaju traku
+            // tokom check-a A/D/E sluze check-u, ne menjaju traku; u finis oluji (Space) igrac i dalje vozi trake
+            runner.SteerLocked = (Active != null && Active != finishStorm) || hfPending;
 
             if (throwAt > 0f && (throwAt -= Time.deltaTime) <= 0f && runner.Animator != null) runner.Animator.PlayThrow();
 
@@ -135,7 +139,23 @@ namespace Beograd42.Gameplay
             UpdateHighFive();
 
             if (!wallDone && Active == null && TryBegin(wall)) wallDone = true;
-            if (!finishDone && session.Progress >= finishStormStart && Active == null && TryBegin(finishStorm)) finishDone = true;
+            UpdateFinishStorm();
+        }
+
+        [Tooltip("Pauza izmedju dva brojcanika finis oluje (s)")]
+        public float stormGap = 0.45f;
+        private float stormWait;
+
+        /// <summary>
+        /// Finis oluja: od finishStormStart do cilja krugovi brzih pritisaka (Space) idu jedan za drugim,
+        /// bez usporenja i bez cutscene kadra - igrac istovremeno izbegava prepreke.
+        /// </summary>
+        private void UpdateFinishStorm()
+        {
+            if (session.Progress < finishStormStart || finishStorm == null) return;
+            if (!finishDone) { finishDone = true; stormWait = 0f; }
+            if (Active != null) { stormWait = stormGap; return; }
+            if ((stormWait -= Time.deltaTime) <= 0f) TryBegin(finishStorm);
         }
 
         private void UpdateZones()
@@ -165,7 +185,7 @@ namespace Beograd42.Gameplay
             }
         }
 
-        // ---------- petak: navijac pruza ruku, trkac prilazi ogradi, ruke se sretnu (ili promase) ----------
+        // ---------- bacanje pet: navijac pruza ruku, trkac prilazi ogradi, ruke se sretnu (ili promase) ----------
         [Tooltip("Prefab navijaca koji pruza ruku (CrowdSetup.BuildHighFiveFan)")]
         public GameObject highFiveFanPrefab;
         [Tooltip("Koliko metara posle pocetka zone stoji navijac")]
@@ -241,7 +261,7 @@ namespace Beograd42.Gameplay
             if (!check.Begin()) return false;
             Active = check;
             // cutscene kadar po vrsti check-a (pomeraj kamere i tacka gledanja u odnosu na trkaca)
-            if (cameraFollow != null)
+            if (cameraFollow != null && check != finishStorm)   // finis oluja: obican kadar, igrac mora da vidi stazu
             {
                 if (check == water) cameraFollow.SetCutscene(new Vector3(-2.2f, 1.5f, 3.4f), new Vector3(1.4f, 1.1f, 0f));
                 else if (check == highFive) cameraFollow.SetCutscene(new Vector3(2.4f, 1.6f, 3.0f), new Vector3(-1.8f, 1.3f, 0f));
@@ -254,8 +274,9 @@ namespace Beograd42.Gameplay
 
         private void EndCheck()
         {
+            // kadar i usporenje traju jos malo, da se vidi ishod (finis oluja nema ni jedno ni drugo)
+            if (Active != finishStorm) linger = lingerSeconds;
             Active = null;
-            linger = lingerSeconds; // kadar i usporenje traju jos malo, da se vidi ishod
         }
 
         [Tooltip("Koliko cutscene kadar i usporenje traju posle zavrsetka check-a (s, nerealno vreme)")]
@@ -267,8 +288,9 @@ namespace Beograd42.Gameplay
         {
             if (linger > 0f && (linger -= Time.unscaledDeltaTime) <= 0f && cameraFollow != null && Active == null && !hfPending)
                 cameraFollow.ClearCutscene();
-            // petak: usporeno sve dok se ruke ne sretnu (i malo posle)
-            float target = (Active != null && Active.IsActive) || linger > 0f || hfPending ? slowMotion : 1f;
+            // bacanje pet: usporeno sve dok se ruke ne sretnu (i malo posle)
+            bool slowCheck = Active != null && Active.IsActive && Active != finishStorm;
+            float target = slowCheck || linger > 0f || hfPending ? slowMotion : 1f;
             if (session != null && session.IsFinished) target = 1f;
             Time.timeScale = Mathf.MoveTowards(Time.timeScale, target, Time.unscaledDeltaTime * 3f);
             Time.fixedDeltaTime = fixedDt * Time.timeScale;

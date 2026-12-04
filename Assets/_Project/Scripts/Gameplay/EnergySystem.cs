@@ -9,7 +9,7 @@ namespace Beograd42.Gameplay
     /// <summary>
     /// Energija trkaca 0..max (Observer: EnergyChanged, Exhausted).
     /// Trosi se po predjenom metru, jace dok igrac drzi sprint; polako se vraca kad ne sprintuje.
-    /// Restore() zovu skill check-ovi (voda, petak). Ispod praga, a posebno na nuli, trkac usporava:
+    /// Restore() zovu skill check-ovi (voda, bacanje pet). Ispod praga, a posebno na nuli, trkac usporava:
     /// mnozilac se salje u RaceSession.EnergySpeedMultiplier.
     /// </summary>
     public class EnergySystem : MonoBehaviour
@@ -74,7 +74,7 @@ namespace Beograd42.Gameplay
             SetEnergy(Energy - drain + regen);
         }
 
-        /// <summary>Vrati energiju (voda, petak, bonus).</summary>
+        /// <summary>Vrati energiju (voda, bacanje pet, bonus).</summary>
         public void Restore(float amount)
         {
             if (amount <= 0f) return;

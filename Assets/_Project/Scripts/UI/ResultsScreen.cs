@@ -45,7 +45,7 @@ namespace Beograd42.UI
             Stat(stats, 1, 0, "Dobro", r.goods.ToString(), UiKit.Bib);
             Stat(stats, 2, 0, "Promašaj", r.misses.ToString(), UiKit.Red);
             Stat(stats, 0, 1, "Flaše vode", r.waterTaken.ToString(), UiKit.RaceBlue);
-            Stat(stats, 1, 1, "Petaka", r.highFives.ToString(), UiKit.RaceBlue);
+            Stat(stats, 1, 1, "Bacanja pet", r.highFives.ToString(), UiKit.RaceBlue);
             Stat(stats, 2, 1, "Sudara", r.obstacleHits.ToString(), r.obstacleHits == 0 ? UiKit.Green : Color.white);
 
             // desno: slanje na listu

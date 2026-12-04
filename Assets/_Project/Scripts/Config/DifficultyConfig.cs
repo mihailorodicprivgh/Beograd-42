@@ -59,20 +59,43 @@ namespace Beograd42.Config
         public float waterRestoreAmount = 30f;
         [Tooltip("Mnozilac nagrade za pogodak u zonu Savrseno")]
         public float perfectRewardMultiplier = 1.5f;
-        [Tooltip("Bonus energije za uspesan petak sa navijacima")]
+        [Tooltip("Bonus energije za uspesno bacanje pet sa navijacima")]
         public float highFiveBonusEnergy = 12f;
-        [Tooltip("Mnozilac brzine posle uspesnog petaka")]
-        public float highFiveBoostMultiplier = 1.08f;
-        [Tooltip("Trajanje bonusa brzine posle petaka (s)")]
-        public float highFiveBoostSeconds = 3f;
+        [Tooltip("Mnozilac brzine posle uspesnog bacanja pet")]
+        public float highFiveBoostMultiplier = 1.18f;
+        [Tooltip("Trajanje bonusa brzine posle bacanja pet (s); Savrseno ga produzava")]
+        public float highFiveBoostSeconds = 7f;
         [Tooltip("Broj naizmenicnih pritisaka A/D za prolaz kroz zid")]
         public int wallPressesRequired = 12;
-        [Tooltip("Broj pritisaka Space za finis oluju")]
-        public int finishStormPressesRequired = 14;
+        [Header("Finis oluja (brojcanik sa kazaljkom, Space u zoni)")]
+        [Tooltip("Za koliko sekundi kazaljka napravi pun krug")]
+        public float stormTurnSeconds = 1.1f;
+        [Tooltip("Sirina zone Dobro, udeo kruga (0..1)")]
+        [Range(0f, 1f)] public float stormGoodWidth = 0.13f;
+        [Tooltip("Sirina zone Savrseno na pocetku zone, udeo kruga (0..1)")]
+        [Range(0f, 1f)] public float stormPerfectWidth = 0.035f;
+        [Tooltip("Energija za Savrseno u finis oluji")]
+        public float finishStormBonusEnergy = 4f;
+        [Tooltip("Mnozilac brzine posle Savrseno u finis oluji")]
+        public float finishStormBoostMultiplier = 1.1f;
+        [Tooltip("Trajanje bonusa brzine posle Savrseno (s)")]
+        public float finishStormBoostSeconds = 1.5f;
+        [Tooltip("Promasaj u finis oluji: mnozilac brzine i trajanje usporenja (s)")]
+        public float stormMissMultiplier = 0.6f;
+        public float stormMissSeconds = 1.6f;
 
-        [Header("Prepreke (po segmentu od 30 m)")]
+        [Header("Prepreke (po segmentu od 30 m, 4 reda)")]
+        [Tooltip("Broj prepreka po segmentu na pocetku trke (i ponovo u finis oluji)")]
         public int obstaclesMin = 1;
-        public int obstaclesMax = 3;
+        public int obstaclesMax = 2;
+        [Tooltip("Broj prepreka po segmentu pred finis oluju (najgusce); izmedju raste sa napretkom")]
+        public int obstaclesMinPeak = 3;
+        public int obstaclesMaxPeak = 4;
+        [Tooltip("Sansa da red ima dve prepreke (jedna traka slobodna): na pocetku / pred kraj")]
+        [Range(0f, 1f)] public float doubleRowChance = 0.05f;
+        [Range(0f, 1f)] public float doubleRowChancePeak = 0.3f;
+        [Tooltip("Oblik rasta gustine: 1 = linearno, >1 = sporije na pocetku, naglo pred kraj")]
+        public float obstacleRampExponent = 1.3f;
         [Tooltip("Prvih N segmenata bez prepreka (start)")]
         public int safeStartSegments = 4;
     }

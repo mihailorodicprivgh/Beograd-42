@@ -22,7 +22,7 @@ namespace Beograd42.UI
             UiKit.Rect(bib, "BibStripe", new Vector2(0.5f, 1), new Vector2(0, 0), new Vector2(240, 30), UiKit.RaceBlue);
             var num = UiKit.Label(bib, "42", 130, new Vector2(0.5f, 0.5f), new Vector2(0, -12), new Vector2(240, 150), TextAnchor.MiddleCenter, new Color(0.08f, 0.09f, 0.13f));
             num.GetComponent<Shadow>().enabled = false;
-            UiKit.Label(root, "Trči kroz Beograd od starta do cilja. Pij vodu, daj petaka navijačima\ni pazi gde gaziš – ulice nisu baš najčistije.",
+            UiKit.Label(root, "Trči kroz Beograd od starta do cilja. Pij vodu, baci pet navijačima\ni pazi gde gaziš – ulice nisu baš najčistije.",
                 30, new Vector2(0, 1), new Vector2(124, -350), new Vector2(1000, 90), TextAnchor.UpperLeft, UiKit.Muted, bold: false);
 
             var size = new Vector2(560, 92);

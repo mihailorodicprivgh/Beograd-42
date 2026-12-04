@@ -92,8 +92,8 @@ namespace Beograd42.EditorTools
             return m;
         }
 
-        /// <summary>Navijac za petak: CH_FanTata, stoji uz ogradu (Idle_Rail_Loop) i IK-om pruza ruku (FanReach).</summary>
-        [MenuItem("Beograd42/Napravi navijaca za petak")]
+        /// <summary>Navijac za bacanje pet: CH_FanTata, stoji uz ogradu (Idle_Rail_Loop) i IK-om pruza ruku (FanReach).</summary>
+        [MenuItem("Beograd42/Napravi navijaca za bacanje pet")]
         public static string BuildHighFiveFan()
         {
             Directory.CreateDirectory(Dir);

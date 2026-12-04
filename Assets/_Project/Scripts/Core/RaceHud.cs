@@ -32,6 +32,9 @@ namespace Beograd42.Core
         private Image energyFill, progressFill, skillGood, skillPerfect, skillPointer, mashFill;
         private RectTransform skillPanel, lessonPanel, finishPanel, bottlePanel;
         private Image bottleFill;
+        private RectTransform dialPanel, dialPointer;
+        private Image dialGood, dialPerfect;
+        private Text dialPrompt;
         private Text finishText;
         private float countdownLeft, resultTimer, lessonTimer, toastTimer, nextExhaustToast;
         private Obstacle shownHit;
@@ -66,7 +69,7 @@ namespace Beograd42.Core
                 };
                 director.ZoneMissed += z => Toast(z.kind == SkillCheckDirector.ZoneKind.Water
                     ? "Promašio si punkt sa vodom! (desna traka)"
-                    : "Navijači su ostali bez petaka! (leva traka)");
+                    : "Navijači su ostali bez bacanja pet! (leva traka)");
             }
         }
 
@@ -110,9 +113,21 @@ namespace Beograd42.Core
         private void UpdateSkill()
         {
             bool on = shown != null && shown.IsActive;
-            skillPanel.gameObject.SetActive(on);
+            bool storm = on && shown is FinishStormCheck;
+            skillPanel.gameObject.SetActive(on && !storm);
+            dialPanel.gameObject.SetActive(storm);
             bottlePanel.gameObject.SetActive(on && shown is WaterCheck);
             if (!on) return;
+            if (shown is FinishStormCheck f)
+            {
+                // brojcanik: zona pocinje na ZoneStart (u smeru kazaljke od vrha), kazaljka na Pointer
+                dialPrompt.text = f.Prompt;
+                dialGood.fillAmount = f.GoodWidth;
+                dialPerfect.fillAmount = f.PerfectWidth;
+                dialGood.rectTransform.localEulerAngles = dialPerfect.rectTransform.localEulerAngles = new Vector3(0f, 0f, -f.ZoneStart * 360f);
+                dialPointer.localEulerAngles = new Vector3(0f, 0f, -f.Pointer * 360f);
+                return;
+            }
             if (shown is WaterCheck w)
             {
                 // flasa: nivo vode, zona Savrseno pri vrhu; crveno kad je blizu prelivanja
@@ -227,7 +242,7 @@ namespace Beograd42.Core
 
             // kontrole (nestaju posle starta)
             hintText = Label(root, "Hint", 26, TextAnchor.LowerCenter, new Vector2(0, 40), new Vector2(1400, 40), center: true, anchor: new Vector2(0.5f, 0));
-            hintText.text = "A / D – traka     W – skok     Shift – sprint     E – voda i petak     Esc – pauza";
+            hintText.text = "A / D – traka     W – skok     Shift – sprint     E – voda i bacanje pet     Space – finiš     Esc – pauza";
 
             // sredina: odbrojavanje i kratke poruke
             centerText = Label(root, "Center", 150, TextAnchor.MiddleCenter, new Vector2(0, 120), new Vector2(800, 200), center: true, anchor: new Vector2(0.5f, 0.5f));
@@ -262,6 +277,28 @@ namespace Beograd42.Core
             top.color = Perfect;
             bottlePanel.gameObject.SetActive(false);
 
+            // finis oluja: brojcanik desno od trkaca (staza u sredini ostaje pregledna)
+            var ring = RingSprite();
+            dialPanel = Box(root, "Dial", new Vector2(0.5f, 0.5f), new Vector2(560, -40), new Vector2(300, 300), new Color(0, 0, 0, 0));
+            var ringBg = Child(dialPanel, "Ring", new Color(0.05f, 0.06f, 0.09f, 0.8f));
+            ringBg.sprite = ring;
+            dialGood = Radial(Child(dialPanel, "Good", Good), ring);
+            dialPerfect = Radial(Child(dialPanel, "Perfect", Perfect), ring);
+            var center = Box(dialPanel, "Center", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(150, 150), new Color(0.05f, 0.06f, 0.09f, 0.6f));
+            center.GetComponent<Image>().sprite = DiscSprite();
+            var key = Label(center, "Key", 34, TextAnchor.MiddleCenter, Vector2.zero, new Vector2(150, 60), center: true, anchor: new Vector2(0.5f, 0.5f));
+            key.text = "SPACE";
+            var pv = new GameObject("Pointer", typeof(RectTransform), typeof(Image));
+            dialPointer = (RectTransform)pv.transform;
+            dialPointer.SetParent(dialPanel, false);
+            dialPointer.anchorMin = dialPointer.anchorMax = new Vector2(0.5f, 0.5f);
+            dialPointer.pivot = new Vector2(0.5f, 0f);
+            dialPointer.anchoredPosition = Vector2.zero;
+            dialPointer.sizeDelta = new Vector2(10, 152);
+            pv.GetComponent<Image>().color = new Color(0.95f, 0.2f, 0.18f);
+            dialPrompt = Label(dialPanel, "DialPrompt", 30, TextAnchor.LowerCenter, new Vector2(0, 40), new Vector2(700, 40), center: true, anchor: new Vector2(0.5f, 1f));
+            dialPanel.gameObject.SetActive(false);
+
             // "pouka" o prljavim ulicama
             lessonPanel = Box(root, "Lesson", new Vector2(0.5f, 0), new Vector2(0, 150), new Vector2(900, 70), new Color(0.45f, 0.08f, 0.06f, 0.85f), pivotBottom: true);
             lessonText = Label(lessonPanel, "LessonText", 32, TextAnchor.MiddleCenter, Vector2.zero, new Vector2(880, 70), center: true, anchor: new Vector2(0.5f, 0.5f));
@@ -285,6 +322,40 @@ namespace Beograd42.Core
             rt.sizeDelta = size;
             go.GetComponent<Image>().color = color;
             return rt;
+        }
+
+        /// <summary>Luk na prstenu: radijalno punjenje od vrha u smeru kazaljke (fillAmount = duzina luka).</summary>
+        private static Image Radial(Image img, Sprite ring)
+        {
+            img.sprite = ring;
+            img.type = Image.Type.Filled;
+            img.fillMethod = Image.FillMethod.Radial360;
+            img.fillOrigin = (int)Image.Origin360.Top;
+            img.fillClockwise = true;
+            return img;
+        }
+
+        private static Sprite ringSprite, discSprite;
+
+        /// <summary>Prsten (unutrasnji poluprecnik 70%) sa mekim ivicama, pravljen u kodu.</summary>
+        private static Sprite RingSprite() => ringSprite != null ? ringSprite : ringSprite = CircleSprite(0.7f);
+        private static Sprite DiscSprite() => discSprite != null ? discSprite : discSprite = CircleSprite(0f);
+
+        private static Sprite CircleSprite(float inner)
+        {
+            const int n = 256;
+            var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            float px = 2f / n;
+            for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                float dx = (x + 0.5f) / n * 2f - 1f, dy = (y + 0.5f) / n * 2f - 1f;
+                float r = Mathf.Sqrt(dx * dx + dy * dy);
+                float a = Mathf.Clamp01((1f - r) / px) * (inner > 0f ? Mathf.Clamp01((r - inner) / px) : 1f);
+                tex.SetPixel(x, y, new Color(1f, 1f, 1f, a));
+            }
+            tex.Apply();
+            return Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f));
         }
 
         private static Image Fill(RectTransform parent, Color color)

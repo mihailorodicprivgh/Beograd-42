@@ -37,7 +37,7 @@ namespace Beograd42.Gameplay
         /// <summary>Tekst prompta (za HUD koji se ukljuci kasnije).</summary>
         public string Prompt => PromptText;
 
-        /// <summary>Skala sa pokazivacem (voda, petak) - HUD crta zone i pokazivac.</summary>
+        /// <summary>Skala sa pokazivacem (voda, bacanje pet) - HUD crta zone i pokazivac.</summary>
         public virtual bool IsTimingBar => false;
         /// <summary>Napredak brzih pritisaka 0..1 (zid, finis) - HUD crta traku koja se puni.</summary>
         public virtual float MashProgress => 0f;

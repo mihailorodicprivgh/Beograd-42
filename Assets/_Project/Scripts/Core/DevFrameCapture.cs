@@ -53,6 +53,7 @@ namespace Beograd42.Core
                     return;
                 }
             }
+            if ((a == null || a is Gameplay.FinishStormCheck) && Dodge()) return;
             if (a == null || !a.IsActive) { GameInput.SimulateHold(UnityEngine.InputSystem.Key.E, false); return; }
             if (a is Gameplay.WaterCheck w)
             {
@@ -71,11 +72,53 @@ namespace Beograd42.Core
                 if (!fire) return;
                 key = UnityEngine.InputSystem.Key.E;
             }
+            else if (a is Gameplay.FinishStormCheck s)
+            {
+                // brojcanik: pritisni kad ce kazaljka (sledeci frejm) biti malo posle pocetka zone
+                float pred = s.Pointer + (s.Pointer - lastPointer);
+                lastPointer = s.Pointer;
+                float d = pred - s.ZoneStart;
+                bool fire = autoMiss ? d > s.GoodWidth * 1.5f : d > s.PerfectWidth * 0.3f && d < s.GoodWidth * 0.6f;
+                if (!fire) return;
+                key = UnityEngine.InputSystem.Key.Space;
+            }
             else if (a is Gameplay.WallCheck)
                 key = (mashToggle++ & 1) == 0 ? UnityEngine.InputSystem.Key.A : UnityEngine.InputSystem.Key.D;
             else key = UnityEngine.InputSystem.Key.Space;
             GameInput.Simulate(key);
             keyDown = true;
+        }
+
+        /// <summary>Auto-igrac izbegava prepreku ispred sebe: prelazi u slobodnu susednu traku, inace skace.</summary>
+        private bool Dodge()
+        {
+            var runner = FindFirstObjectByType<RunnerController>();
+            var obs = FindFirstObjectByType<Track.ObstacleSpawner>();
+            if (runner == null || obs == null || runner.SteerLocked) return false;
+            float rz = runner.transform.position.z;
+            bool Blocked(int lane, float from, float to)
+            {
+                foreach (var o in obs.Active)
+                {
+                    if (o == null || !o.isActiveAndEnabled) continue;
+                    float dz = o.transform.position.z - rz;
+                    if (dz < from || dz > to) continue;
+                    if (o.kind == Track.ObstacleKind.Dog) return true;
+                    if (Mathf.RoundToInt(o.transform.position.x / 2.5f) == lane) return true;
+                }
+                return false;
+            }
+            if (!Blocked(runner.Lane, 0.5f, 11f)) return false;
+            foreach (int step in new[] { -1, 1 })
+            {
+                int l = runner.Lane + step;
+                if (l < -1 || l > 1 || Blocked(l, -1f, 12f)) continue;
+                GameInput.Simulate(step < 0 ? UnityEngine.InputSystem.Key.A : UnityEngine.InputSystem.Key.D);
+                keyDown = true;
+                return true;
+            }
+            if (Blocked(runner.Lane, 0.5f, 3.5f)) { GameInput.Simulate(UnityEngine.InputSystem.Key.W); keyDown = true; return true; }
+            return false;
         }
 
         private IEnumerator Start()

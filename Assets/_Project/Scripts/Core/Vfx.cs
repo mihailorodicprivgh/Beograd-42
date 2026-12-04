@@ -8,7 +8,7 @@ namespace Beograd42.Core
         Splash,    // kapi vode (bara, pijenje, flasa pada)
         Splat,     // izmet se razleti
         Dust,      // prasina (pad, doskok, kese)
-        Clap,      // zvezdice kod petaka
+        Clap,      // zvezdice kod bacanja pet
         Confetti,  // konfete (navijaci, cilj)
         Sparkle,   // zlatne iskre (Savrseno)
     }

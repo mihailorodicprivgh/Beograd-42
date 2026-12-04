@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Beograd42.Crowd
 {
-    /// <summary>Navijac za petak: IK pruza desnu ruku preko ograde ka tacki Reach (dlan ka trkacu).</summary>
+    /// <summary>Navijac za bacanje pet: IK pruza desnu ruku preko ograde ka tacki Reach (dlan ka trkacu).</summary>
     [RequireComponent(typeof(Animator))]
     public class FanReach : MonoBehaviour
     {

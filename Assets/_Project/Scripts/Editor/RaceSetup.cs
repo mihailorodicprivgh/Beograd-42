@@ -134,7 +134,7 @@ namespace Beograd42.EditorTools
         }
 
         /// <summary>
-        /// Energija, skill check-ovi (voda, petak, zid, finis) sa rezijom i HUD na srpskom.
+        /// Energija, skill check-ovi (voda, bacanje pet, zid, finis) sa rezijom i HUD na srpskom.
         /// Moze se pozvati vise puta: stari DebugHud/Gameplay/Hud objekti se brisu.
         /// </summary>
         public static string WireGameplay(RunnerController runner, TrackSpawner track, ObstacleSpawner obstacles)
