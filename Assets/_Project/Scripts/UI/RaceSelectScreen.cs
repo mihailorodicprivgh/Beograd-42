@@ -82,7 +82,7 @@ namespace Beograd42.UI
         {
             "5k" => ("Lako", UiKit.Green, "Trka zadovoljstva", "Kratko kroz centar. Široke zone, spor pokazivač."),
             "21k" => ("Srednje", UiKit.Bib, d.displayName, "Preko mostova. Više prepreka, uže zone."),
-            _ => ("Teško", UiKit.Red, d.displayName, "Zid na 30. km i finiš oluja pred ciljem."),
+            _ => ("Teško", UiKit.Red, d.displayName, "Najviše prepreka i adrenalinski finiš."),
         };
 
         private void Select(int i)

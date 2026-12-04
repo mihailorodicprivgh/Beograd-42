@@ -91,6 +91,9 @@ namespace Beograd42.Core
                 float e = energy.Normalized;
                 energyFill.fillAmount = e;
                 energyFill.color = e < 0.15f ? new Color(0.95f, 0.25f, 0.2f) : e < 0.35f ? Good : new Color(0.35f, 0.85f, 0.35f);
+                // adrenalin: puna traka koja tinja narandzasto-crveno (beskonacna energija)
+                if (energy.Adrenaline)
+                    energyFill.color = Color.Lerp(new Color(1f, 0.45f, 0.1f), new Color(1f, 0.15f, 0.1f), 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 8f));
                 // munja: pulsira pri sprintu, siva kad nema snage
                 float pulse = energy.IsSprinting ? 1f + 0.18f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 12f)) : 1f;
                 energyIcon.localScale = new Vector3(pulse, pulse, 1f);

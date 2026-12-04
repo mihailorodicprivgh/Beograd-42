@@ -147,6 +147,7 @@ namespace Beograd42.EditorTools
 
             // efekti cestica (providan URP Particles/Unlit) + vetar/FOV na kameri
             new GameObject("Vfx").AddComponent<VfxSettings>().particleMaterial = ParticleMat();
+            WireSky();
             var camFollow = Object.FindFirstObjectByType<CameraFollow>();
             if (camFollow != null && camFollow.GetComponent<SpeedFx>() == null) camFollow.gameObject.AddComponent<SpeedFx>();
 
@@ -188,6 +189,27 @@ namespace Beograd42.EditorTools
             hud.track = track;
             hud.obstacles = obstacles;
             return "gameplay + HUD povezani";
+        }
+
+        /// <summary>Oblaci (CloudLayer) i zemunske lampe na zicama (StreetWires); dalja ravan kamere za oblake.</summary>
+        public static void WireSky()
+        {
+            foreach (var n in new[] { "Clouds", "StreetWires" })
+            {
+                var old = GameObject.Find(n);
+                if (old != null) Object.DestroyImmediate(old);
+            }
+            const string matPath = "Assets/_Project/Art/Materials/M_Cloud.mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(matPath);
+            if (m == null)
+            {
+                m = new Material(Shader.Find("Beograd42/Cloud"));
+                AssetDatabase.CreateAsset(m, matPath);
+            }
+            new GameObject("Clouds").AddComponent<Track.CloudLayer>().cloudMaterial = m;
+            new GameObject("StreetWires").AddComponent<Track.StreetWires>().track = Object.FindFirstObjectByType<Track.TrackSpawner>();
+            var cam = Camera.main;
+            if (cam != null && cam.farClipPlane < 1500f) cam.farClipPlane = 1500f;
         }
 
         /// <summary>Providan materijal za cestice (URP Particles/Unlit, alfa blend); teksturu daje Vfx u kodu.</summary>

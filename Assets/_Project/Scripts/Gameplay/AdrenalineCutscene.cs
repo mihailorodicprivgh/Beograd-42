@@ -33,7 +33,7 @@ namespace Beograd42.Gameplay
         private int beats;
         private readonly List<(Transform dot, Vector3 from, Transform to, float age)> pulses = new();
         private RawImage vignette;
-        private Text title;
+        private Text title, subtitle;
 
         public void Play(RunnerController r, Action onDone)
         {
@@ -110,12 +110,14 @@ namespace Beograd42.Gameplay
             // --- ekran: crveni puls uz otkucaje, natpis na kraju ---
             float flash = Mathf.Clamp01(1f - beatClock * 4f) * spread;
             vignette.color = new Color(0.9f, 0.05f, 0.05f, xray ? 0.15f + 0.5f * flash : Mathf.Max(0f, vignette.color.a - dt * 2f));
-            title.enabled = t > 3.1f && t < 4.4f;
+            title.enabled = subtitle.enabled = t > 2.9f && t < 4.4f;
             if (title.enabled)
             {
-                float k = Mathf.Clamp01((t - 3.1f) / 0.15f);
+                float k = Mathf.Clamp01((t - 2.9f) / 0.15f);
                 title.rectTransform.localScale = Vector3.one * Mathf.Lerp(2.2f, 1f, k);
-                title.color = new Color(1f, 0.85f, 0.2f, Mathf.Clamp01((4.4f - t) / 0.3f));
+                float a = Mathf.Clamp01((4.4f - t) / 0.3f);
+                title.color = new Color(1f, 0.85f, 0.2f, a);
+                subtitle.color = new Color(1f, 1f, 1f, a * Mathf.Clamp01((t - 3.05f) / 0.2f));
             }
 
             if (t >= Duration) Finish();
@@ -232,6 +234,9 @@ namespace Beograd42.Gameplay
             title = UI.UiKit.Label(root, "ADRENALIN!", 130, new Vector2(0.5f, 0.5f), new Vector2(0, 200), new Vector2(1400, 170), TextAnchor.MiddleCenter);
             title.GetComponent<Shadow>().effectDistance = new Vector2(6, -6);
             title.enabled = false;
+            subtitle = UI.UiKit.Label(root, "Beskonačna energija – ali nema sprinta!\nSve zavisi od kazaljke.", 46,
+                new Vector2(0.5f, 0.5f), new Vector2(0, 70), new Vector2(1400, 130), TextAnchor.MiddleCenter);
+            subtitle.enabled = false;
         }
 
         private void Finish()

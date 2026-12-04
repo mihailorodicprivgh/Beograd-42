@@ -43,8 +43,6 @@ namespace Beograd42.Gameplay
         /// <summary>Podrazumevani pocetak finis oluje (udeo staze) i koliko pre nje ne sme biti zona (m).</summary>
         public const float StormStartDefault = 0.94f;
         public const float ZoneStormMargin = 220f;
-        [Tooltip("Zid ne krece ako je zona (voda/navijaci) blize od ovoga (m)")]
-        public float wallZoneGap = 140f;
 
         /// <summary>Zona za skill check na stazi: pocinje na Start (z), trazi traku Lane.</summary>
         public class Zone
@@ -66,7 +64,7 @@ namespace Beograd42.Gameplay
 
         private RaceSession session;
         private readonly List<Zone> zones = new();
-        private bool wallDone, finishDone;
+        private bool finishDone;
         private float throwAt = -1f;
         private float fixedDt;
 
@@ -146,9 +144,7 @@ namespace Beograd42.Gameplay
             UpdateZones();
             UpdateHighFive();
 
-            // dogadjaji se ne preklapaju: zid samo kad nema zone u blizini i ne traje bacanje pet
-            bool zoneNear = ZoneAhead != null && ZoneAheadDistance < wallZoneGap;
-            if (!wallDone && Active == null && !hfPending && linger <= 0f && !zoneNear && TryBegin(wall)) wallDone = true;
+            // "zid"/kriza je izbacen iz igre (bio je nejasan); WallCheck ostaje u kodu, ali se ne pokrece
             UpdateFinishStorm();
         }
 
@@ -168,6 +164,7 @@ namespace Beograd42.Gameplay
                 // uvodni kadar (srce i adrenalin) tek kad se zavrsi sve ostalo - dogadjaji se ne preklapaju
                 if (Active != null || hfPending || linger > 0f) return;
                 finishDone = true;
+                if (energy != null) energy.Adrenaline = true;   // do cilja: beskonacna energija, bez sprinta
                 adrenaline ??= gameObject.AddComponent<AdrenalineCutscene>();
                 adrenaline.Play(runner, () => { stormReady = true; stormWait = 0.3f; });
                 return;

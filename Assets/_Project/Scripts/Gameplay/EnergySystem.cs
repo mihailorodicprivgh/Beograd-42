@@ -29,6 +29,8 @@ namespace Beograd42.Gameplay
         public float Normalized => MaxEnergy > 0f ? Mathf.Clamp01(Energy / MaxEnergy) : 0f;
         public bool IsExhausted { get; private set; }
         public bool IsSprinting { get; private set; }
+        /// <summary>Adrenalin (finis oluja): beskonacna energija, sprint iskljucen. Postavlja SkillCheckDirector.</summary>
+        public bool Adrenaline { get; set; }
         /// <summary>Mnozilac brzine zbog energije (1 = puna energija).</summary>
         public float SpeedMultiplier { get; private set; } = 1f;
 
@@ -58,6 +60,14 @@ namespace Beograd42.Gameplay
         {
             if (Difficulty == null) return;
             bool running = session.IsRunning && !session.IsFinished;
+            // adrenalin (finis oluja): energija je beskonacna, ali sprint ne radi - brzinu odredjuju samo skill check-ovi
+            if (Adrenaline)
+            {
+                IsSprinting = false;
+                lastDistance = session.Distance;
+                SetEnergy(MaxEnergy);
+                return;
+            }
             IsSprinting = running && GameInput.IsHeld(sprintKey) && !IsExhausted;
 
             // trosak: predjeni metri * cena po metru, skuplje dok se sprintuje

@@ -41,7 +41,7 @@ namespace Beograd42.UI
             {
                 { "Voda", "Pređi u DESNU traku kad vidiš plavo „!“. Drži E da napuniš flašu i pusti pre vrha." },
                 { "Baci pet", "Pređi u LEVU traku kod navijača. Pritisni E dok je pokazivač u žutoj zoni – dugo ubrzanje." },
-                { "Kriza", "Oko 30. km telo ostane bez snage („maratonski zid“). Lupaj A, D, A, D da je prebrodiš." },
+                { "Adrenalin", "Pred ciljem dobijaš beskonačnu energiju, ali bez sprinta – brzina zavisi samo od kazaljke." },
                 { "Finiš", "Pred ciljem se vrti kazaljka: Space kad uđe u zonu, inače usporiš. I pritom izbegavaj prepreke!" },
             };
             for (int i = 0; i < c.GetLength(0); i++)

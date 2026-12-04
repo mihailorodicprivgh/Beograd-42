@@ -30,7 +30,7 @@ CORRIDORS = [
     ("slavija", "Nemanjina", (4, 8), 3),
     ("terazije", "Terazije", (5, 8), 4),
     ("novibeograd", "Bulevar Mihajla Pupina", (6, 16), 5),
-    ("zemun", "Glavna", (2, 4), 6),
+    ("zemun", "Glavna", (2, 3), 6),
 ]
 EXCLUDE_BUILDING = {"church", "cathedral", "chapel", "roof", "construction", "ruins", "garage", "garages", "shed", "kiosk"}
 EXCLUDE_NAMES = ("Skupštin", "Скупштин", "Svetog Marka", "Светог Марка", "Moskva", "Москва", "Albanija", "Албанија",
@@ -38,8 +38,15 @@ EXCLUDE_NAMES = ("Skupštin", "Скупштин", "Svetog Marka", "Светог 
 
 # Linearne boje (Blender/Unity linear): oker, losos, siva, zuta, terakota, bez, plavo-siva, krem, braon
 FACADES = [(0.62, 0.42, 0.18), (0.70, 0.35, 0.25), (0.42, 0.42, 0.42), (0.78, 0.62, 0.25), (0.55, 0.25, 0.15),
-           (0.72, 0.60, 0.45), (0.35, 0.42, 0.50), (0.80, 0.74, 0.58), (0.40, 0.28, 0.20)]
+           (0.72, 0.60, 0.45), (0.35, 0.42, 0.50), (0.80, 0.74, 0.58), (0.40, 0.28, 0.20),
+           # Zemun (Glavna): svetle stare kuce - bledozuta, krem, pesak, skoro bela
+           (0.86, 0.74, 0.42), (0.88, 0.82, 0.62), (0.80, 0.68, 0.48), (0.90, 0.88, 0.80)]
 ROOFS = [(0.45, 0.25, 0.18), (0.38, 0.38, 0.40), (0.55, 0.32, 0.22)]
+
+# Stil po oblasti: Zemun = niske kuce (prizemlje + 1-2 sprata) svetlih fasada; ostale oblasti bez ogranicenja
+ZEMUN_FACADES = [9, 10, 11, 12, 7, 5]
+ZEMUN_MAX_H = 11.0
+STYLE = {"area": None}
 
 
 TEX_PATH = r"C:\Users\PC\UnityProjects\Beograd42\Assets\_Project\Art\Textures\facade_windows.png"
@@ -221,7 +228,9 @@ def add_building(bm, verts, h, rnd):
     f.normal_update()
     if f.normal.z < 0:
         f.normal_flip()
-    fi, ri = rnd.randrange(len(FACADES)), rnd.randrange(len(ROOFS))
+    fi, ri = rnd.randrange(len(FACADES) - 4), rnd.randrange(len(ROOFS))   # zemunske boje samo u Zemunu
+    if STYLE["area"] == "zemun":
+        fi, ri = rnd.choice(ZEMUN_FACADES), 2   # svetla fasada, crveni crep
     ext = bmesh.ops.extrude_face_region(bm, geom=[f])
     new_faces = [g for g in ext["geom"] if isinstance(g, bmesh.types.BMFace)]
     for v in (g for g in ext["geom"] if isinstance(g, bmesh.types.BMVert)):
@@ -390,6 +399,7 @@ def building_height(t, rnd, lv_range):
 
 def build_corridor(area, street, lv_range, seed, col):
     rnd = random.Random(seed)
+    STYLE["area"] = area
     ways, nodes, xy = load(area)
     poly = street_axis(ways, nodes, xy, street)
     cum = [0.0]
@@ -443,6 +453,8 @@ def build_corridor(area, street, lv_range, seed, col):
         y0 = mod * MODULE_LEN
         verts = [bm.verts.new((p.x, p.y - y0, 0.0)) for p in pts]
         h = building_height(t, rnd, lv_range)
+        if area == "zemun" and min(abs(p.x) for p in pts) < 30.0:
+            h = min(h, ZEMUN_MAX_H)   # ulicni front Glavne: niske kuce; soliteri Novog Beograda ostaju u pozadini
         if add_building(bm, verts, h, rnd):
             ys = [p.y - y0 for p in pts]
             fronts.setdefault(key, []).append((min(ys), max(ys), min(abs(p.x) for p in pts)))
