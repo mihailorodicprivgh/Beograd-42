@@ -141,8 +141,8 @@ namespace Beograd42.Track
             return sum;
         }
 
-        private void Start() => Refresh(session.Distance);
-
+        // Prvo postavljanje ide tek u LateUpdate: tada su svi Start-ovi (navijaci, prepreke, zice) vec prijavljeni
+        // na OnSegmentSpawned. Ranije je Start ovde dolazio prvi i prvih ~330 m ostajalo bez publike na tribinama.
         private void LateUpdate() => Refresh(session.Distance);
 
         private void Refresh(float d)

@@ -123,7 +123,7 @@ namespace Beograd42.Track
             return g;
         }
 
-        private void Wire(GameObject root, Color c, Vector3 a, Vector3 b, float t = 0.035f)
+        private void Wire(GameObject root, Color c, Vector3 a, Vector3 b, float t = 0.06f)
         {
             var g = Box(root, c, (a + b) * 0.5f, new Vector3(t, t, Vector3.Distance(a, b)), false);
             g.transform.localRotation = Quaternion.LookRotation(b - a);
@@ -147,8 +147,8 @@ namespace Beograd42.Track
             Wire(root, WireCol, new Vector3(0f, 7.3f, 0f), new Vector3(poleX, 7.6f, 0f));
             foreach (float x in new[] { -2.1f, -1.5f, 1.5f, 2.1f })
             {
-                Wire(root, WireCol, new Vector3(x, 6.7f, 0f), new Vector3(x, 6.7f, 30f), 0.03f);
-                Wire(root, WireCol, new Vector3(x, 6.7f, 0f), new Vector3(x, 7.33f, 0f), 0.02f);       // vesaljka
+                Wire(root, WireCol, new Vector3(x, 6.7f, 0f), new Vector3(x, 6.7f, 30f), 0.055f);
+                Wire(root, WireCol, new Vector3(x, 6.7f, 0f), new Vector3(x, 7.33f, 0f), 0.035f);      // vesaljka
                 Box(root, PoleCol, new Vector3(x, 6.72f, 0f), new Vector3(0.12f, 0.08f, 0.25f), false); // izolator
             }
         }

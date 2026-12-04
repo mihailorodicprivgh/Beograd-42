@@ -194,7 +194,7 @@ namespace Beograd42.EditorTools
         /// <summary>Oblaci (CloudLayer) i zemunske lampe na zicama (StreetWires); dalja ravan kamere za oblake.</summary>
         public static void WireSky()
         {
-            foreach (var n in new[] { "Clouds", "StreetWires", "CityDressing" })
+            foreach (var n in new[] { "Clouds", "StreetWires", "CityDressing", "RiverBanks" })
             {
                 var old = GameObject.Find(n);
                 if (old != null) Object.DestroyImmediate(old);
@@ -210,6 +210,11 @@ namespace Beograd42.EditorTools
             new GameObject("StreetWires").AddComponent<Track.StreetWires>().track = Object.FindFirstObjectByType<Track.TrackSpawner>();
             // trolejbuske zice, tramvajske sine, autobusi i stanice
             new GameObject("CityDressing").AddComponent<Track.CityDressing>().track = Object.FindFirstObjectByType<Track.TrackSpawner>();
+            // obale reke za pogled sa mostova (grad, splavovi, Kalemegdan, Ada)
+            var spawner = Object.FindFirstObjectByType<Track.TrackSpawner>();
+            var banks = new GameObject("RiverBanks").AddComponent<Track.RiverBanks>();
+            banks.track = spawner;
+            banks.buildingMaterial = spawner != null ? spawner.skylineMaterial : null;
             var cam = Camera.main;
             if (cam != null && cam.farClipPlane < 1500f) cam.farClipPlane = 1500f;
         }

@@ -191,7 +191,9 @@ def lm_narodna_skupstina(parts, rnd):
     parts.append(box("body", -60, 60, -25, 25, 0, 22, lm("Sand")))
     parts.append(box("wing_l", -60, -40, -30, 25, 0, 24, lm("Sand")))
     parts.append(box("wing_r", 40, 60, -30, 25, 0, 24, lm("Sand")))
-    parts.append(box("stairs", -20, 20, -40, -25, 0, 3, lm("Stone")))
+    # stepenice u tri stepenika, plice (ranije puna kocka 3 m do same ograde - izgledala kao zid uz stazu)
+    for k, (ya, zt) in enumerate(((-34, 1.0), (-31, 2.0), (-28, 3.0))):
+        parts.append(box("stairs", -20 + k * 1.5, 20 - k * 1.5, ya, -25, 0, zt, lm("Stone")))
     for i in range(6):  # portik
         x = -12.5 + i * 5
         parts.append(cyl("column", x, -30, 3, 1.0, 15, lm("Cream"), 8))
@@ -212,6 +214,11 @@ def lm_narodna_skupstina(parts, rnd):
         parts.append(dome("side_dome", sx * 50, -10, 24, 6, lm("DomeGreen"), 10, 3))
     windows_grid(parts, -58, -18, -25, 2, 20, 2, 8)
     windows_grid(parts, 18, 58, -25, 2, 20, 2, 8)
+    # bocna krila se vide iz blizine dok trkac prolazi: prozori na svim stranama + venac (ne prazan zid)
+    for x0, x1 in ((-60, -40), (40, 60)):
+        windows_all_sides(parts, x0, x1, -30, 25, 2, 21, 4, spacing=4.0)
+        parts.append(box("cornice", x0 - 0.4, x1 + 0.4, -30.4, 25.4, 21.2, 22.0, lm("Cream")))
+        parts.append(box("base", x0 - 0.3, x1 + 0.3, -30.3, 25.3, 0, 1.6, lm("Stone")))
     windows_all_sides(parts, -40, 40, -25, 25, 2, 20, 3, 5.0)          # glavni korpus: bok i ledja
     for wx0 in (-60, 40):
         windows_all_sides(parts, wx0, wx0 + 20, -30, 25, 2, 22, 3, 4.5)  # krila

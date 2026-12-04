@@ -119,6 +119,54 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1 &90983687
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 90983689}
+  - component: {fileID: 90983688}
+  m_Layer: 0
+  m_Name: StreetWires
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &90983688
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 90983687}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 140bf31092be0c34993f383b42ef8875, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Beograd42.Track.StreetWires
+  track: {fileID: 176916882}
+  sectionContains: Zemun
+  height: 7.6
+  span: 9.6
+--- !u!4 &90983689
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 90983687}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &137247622
 GameObject:
   m_ObjectHideFlags: 0
@@ -405,6 +453,56 @@ Transform:
   - {fileID: 1289328592}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &314612626
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 314612628}
+  - component: {fileID: 314612627}
+  m_Layer: 0
+  m_Name: RiverBanks
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &314612627
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 314612626}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b6bd4d75e64f8c249b303ae62b46cf04, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Beograd42.Track.RiverBanks
+  track: {fileID: 176916882}
+  buildingMaterial: {fileID: 2100000, guid: d6205cb17a17863418c39d30e7755e65, type: 2}
+  landY: -0.08
+  waterY: -9.05
+  minX: 70
+  maxX: 1300
+--- !u!4 &314612628
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 314612626}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &323983203
 GameObject:
   m_ObjectHideFlags: 0
@@ -458,6 +556,69 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 323983203}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &575476728
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 575476730}
+  - component: {fileID: 575476729}
+  m_Layer: 0
+  m_Name: CityDressing
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &575476729
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 575476728}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 956f6bb42987fbd45b4862ffe69d77ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Beograd42.Track.CityDressing
+  track: {fileID: 176916882}
+  trolleySections:
+  - Bulevar kralja
+  - Slavija
+  - Kneza
+  - Terazije
+  tramSections:
+  - Slavija
+  - Kneza
+  busSections:
+  - Bulevar kralja
+  - Slavija
+  - Novi Beograd
+  - Zid
+  - Kneza
+  busChance: 0.2
+  stopChance: 0.16
+  poleX: 7
+  sideX: 7.3
+--- !u!4 &575476730
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 575476728}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -598,6 +759,7 @@ MonoBehaviour:
   slowRunnerSpeed: 2
   finishStormStart: 0.94
   dogChance: 0.12
+  extraSlowRunnerChance: 0.55
   zoneClearDistance: 45
   doubleRowSpacing: 14
 --- !u!4 &657218930
@@ -657,57 +819,6 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1033167049}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1115117852
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1115117854}
-  - component: {fileID: 1115117853}
-  m_Layer: 0
-  m_Name: Clouds
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1115117853
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1115117852}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 08427fa6f12849342a45911fd84993a0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Beograd42.Track.CloudLayer
-  cloudMaterial: {fileID: 2100000, guid: 6bf32f3d9dcb78e46b00c3ceae43f018, type: 2}
-  count: 32
-  minRadius: 450
-  maxRadius: 1000
-  minHeight: 110
-  maxHeight: 230
-  drift: 2.5
---- !u!4 &1115117854
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1115117852}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -1016,7 +1127,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1565824557
+--- !u!1 &1467520279
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1024,38 +1135,41 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1565824559}
-  - component: {fileID: 1565824558}
+  - component: {fileID: 1467520281}
+  - component: {fileID: 1467520280}
   m_Layer: 0
-  m_Name: StreetWires
+  m_Name: Clouds
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1565824558
+--- !u!114 &1467520280
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1565824557}
+  m_GameObject: {fileID: 1467520279}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 140bf31092be0c34993f383b42ef8875, type: 3}
+  m_Script: {fileID: 11500000, guid: 08427fa6f12849342a45911fd84993a0, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Beograd42.Track.StreetWires
-  track: {fileID: 176916882}
-  sectionContains: Zemun
-  height: 7.6
-  span: 9.6
---- !u!4 &1565824559
+  m_EditorClassIdentifier: Assembly-CSharp::Beograd42.Track.CloudLayer
+  cloudMaterial: {fileID: 2100000, guid: 6bf32f3d9dcb78e46b00c3ceae43f018, type: 2}
+  count: 32
+  minRadius: 450
+  maxRadius: 1000
+  minHeight: 110
+  maxHeight: 230
+  drift: 2.5
+--- !u!4 &1467520281
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1565824557}
+  m_GameObject: {fileID: 1467520279}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -1103,69 +1217,6 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1938826698}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &2074347668
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2074347670}
-  - component: {fileID: 2074347669}
-  m_Layer: 0
-  m_Name: CityDressing
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &2074347669
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2074347668}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 956f6bb42987fbd45b4862ffe69d77ff, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Beograd42.Track.CityDressing
-  track: {fileID: 176916882}
-  trolleySections:
-  - Bulevar kralja
-  - Slavija
-  - Kneza
-  - Terazije
-  tramSections:
-  - Slavija
-  - Kneza
-  busSections:
-  - Bulevar kralja
-  - Slavija
-  - Novi Beograd
-  - Zid
-  - Kneza
-  busChance: 0.2
-  stopChance: 0.16
-  poleX: 7
-  sideX: 7.3
---- !u!4 &2074347670
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2074347668}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -1287,6 +1338,7 @@ SceneRoots:
   - {fileID: 137247629}
   - {fileID: 1033167051}
   - {fileID: 1938826700}
-  - {fileID: 1115117854}
-  - {fileID: 1565824559}
-  - {fileID: 2074347670}
+  - {fileID: 1467520281}
+  - {fileID: 90983689}
+  - {fileID: 575476730}
+  - {fileID: 314612628}

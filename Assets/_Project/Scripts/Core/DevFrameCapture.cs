@@ -26,6 +26,8 @@ namespace Beograd42.Core
         [Tooltip("Hvataj po stvarnom vremenu: usporenje (slow-mo) se na snimku i vidi kao usporeno")]
         public bool realtime = true;
         public bool Done { get; private set; }
+        [Tooltip("Obilazak: dodatni kadrovi sa kamerom okrenutom za ove uglove (npr. -70, 70 za pogled sa mosta)")]
+        public float[] tourYaws;
 
         private bool keyDown;
         private int mashToggle;
@@ -183,6 +185,20 @@ namespace Beograd42.Core
                 prop.SetValue(session, p * track.Route.lengthMeters);
                 yield return new WaitForSecondsRealtime(1.2f);
                 cap.Save(Camera.main, rt, tex, $"tour_{Mathf.RoundToInt(p * 1000):0000}.png");
+                // dodatni pogledi levo/desno (npr. sa mosta) - privremena kamera iznad trkaca
+                if (cap.tourYaws != null && cap.tourYaws.Length > 0)
+                {
+                    var go = new GameObject("TourSideCam");
+                    var c = go.AddComponent<Camera>();
+                    c.CopyFrom(Camera.main);
+                    go.transform.position = Camera.main.transform.position + Vector3.up * 1.5f;
+                    foreach (var y in cap.tourYaws)
+                    {
+                        go.transform.rotation = Quaternion.Euler(4f, y, 0f);
+                        cap.Save(c, rt, tex, $"tour_{Mathf.RoundToInt(p * 1000):0000}_y{Mathf.RoundToInt(y) + 180:000}.png");
+                    }
+                    Destroy(go);
+                }
             }
             done?.Invoke();
         }

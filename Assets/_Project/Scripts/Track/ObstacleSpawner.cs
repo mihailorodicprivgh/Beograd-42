@@ -32,7 +32,7 @@ namespace Beograd42.Track
         // Vecina prepreka prikazuje koliko su beogradske ulice neociscene cak i na dan maratona.
         private static readonly (string model, ObstacleKind kind, bool jumpable, float depth, int weight, string lesson)[] Types =
         {
-            ("Obs_SlowRunner", ObstacleKind.SlowRunner, false, 0.3f, 3, null),
+            ("Obs_SlowRunner", ObstacleKind.SlowRunner, false, 0.3f, 8, null),   // maraton je pun sporih trkaca
             ("Obs_Cups", ObstacleKind.SpilledWater, true, 0.9f, 2, "Prosute case niko ne kupi..."),
             ("Obs_DogPoop", ObstacleKind.DogPoop, true, 0.3f, 3, "Neko nije pokupio za svojim psom!"),
             ("Obs_Pothole", ObstacleKind.Pothole, true, 0.75f, 2, "Rupa u asfaltu - jos od prosle godine."),
@@ -45,6 +45,8 @@ namespace Beograd42.Track
         private const string DogModel = "Obs_Dog";
         [Tooltip("Sansa da na obicnom segmentu (ne na mostu) istrci pas lutalica")]
         [Range(0f, 1f)] public float dogChance = 0.12f;
+        [Tooltip("Sansa da prazan red dobije sporog trkaca (vise rekreativaca na stazi u svim tezinama)")]
+        [Range(0f, 1f)] public float extraSlowRunnerChance = 0.55f;
 
         // i kod tribina i punktova sa vodom ima prepreka; traka za zonu ostaje cista (ZoneLaneAt)
         private static readonly HashSet<string> AllowedSegments = new()
@@ -145,9 +147,25 @@ namespace Beograd42.Track
 
             for (int i = 0; i < Rows.Length; i++)
             {
-                if (!used[i]) continue;
                 float z = seg.y + Rows[i];
                 int keep = ZoneLaneAt(z);   // pred punktom sa vodom / navijacima ta traka ostaje cista
+                if (!used[i])
+                {
+                    // prazan red: cesto samo spori trkac (gomila rekreativaca), ali ne pored psa i ne odmah posle duplog reda
+                    bool besideDog = dog && i >= 1;
+                    if (!besideDog && rnd.NextDouble() < extraSlowRunnerChance && z - lastDoubleZ >= 9f)
+                    {
+                        int sl = rnd.Next(-1, 2);
+                        if (sl == keep) sl = 0;
+                        if (sl != keep)
+                        {
+                            var st = Types[0];
+                            lastSlowZ = z;
+                            Spawn(st.model, new Vector3(sl * laneWidth, seg.z, z), st.kind, st.jumpable, st.depth, st.lesson);
+                        }
+                    }
+                    continue;
+                }
                 bool nearDog = dog && (i == 1 || i == 3);
                 // dupli red (jedna slobodna traka) - nikad odmah posle drugog duplog reda, ni ispred sporog trkaca
                 // (on krene napred kad mu se pridje i mogao bi da zatvori slobodnu traku)
