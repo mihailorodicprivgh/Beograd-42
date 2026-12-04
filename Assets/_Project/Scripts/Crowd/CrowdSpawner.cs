@@ -43,6 +43,20 @@ namespace Beograd42.Crowd
                 case "Seg_Water":
                     foreach (var y in new[] { 8f, 15f, 22f })   // volonteri iza stola (sto je na x = 5.25)
                         Place(rnd, new Vector3(6.35f, h + CurbH, z0 + y), -90f, Pick(rnd, VolunteerClips), 1f);
+                    Row(rnd, -1, z0, h, RowX, CurbH, 0.45f);
+                    break;
+                // obicne ulice: publika duz ograde sa obe strane (u grupicama), ponegde i drugi red
+                case "Seg_Plain":
+                case "Seg_Boulevard":
+                case "Seg_Uphill":
+                case "Seg_Downhill":
+                    Row(rnd, -1, z0, h, RowX, CurbH, Clustered(rnd, 0.45f));
+                    Row(rnd, 1, z0, h, RowX, CurbH, Clustered(rnd, 0.45f));
+                    if (rnd.NextDouble() < 0.5) Row(rnd, rnd.Next(2) == 0 ? -1 : 1, z0, h, RowX + 0.8f, CurbH, 0.3f);
+                    break;
+                case "Seg_Bridge":   // na mostu retko: poneki prolaznik koji navija
+                    Row(rnd, -1, z0, h, RowX, CurbH, 0.12f);
+                    Row(rnd, 1, z0, h, RowX, CurbH, 0.12f);
                     break;
             }
         }
@@ -62,6 +76,9 @@ namespace Beograd42.Crowd
                 z += 0.6f + (float)rnd.NextDouble() * 0.3f;
             }
         }
+
+        /// <summary>Gustina varira po segmentu (negde gomila, negde par ljudi), da publika ne izgleda kao sablon.</summary>
+        private static float Clustered(System.Random rnd, float mean) => mean * (0.4f + (float)rnd.NextDouble() * 1.2f);
 
         private static string Pick(System.Random rnd, string[] a) => a[rnd.Next(a.Length)];
 

@@ -67,6 +67,7 @@ namespace Beograd42.Track
                 if (RiverOverlap(b.y, b.y + mod) < 0.35f * mod) // zgrade ne stoje na reci (RouteTerrain)
                     items.Add(new Item { model = b.module, pos = new Vector3(0, 0, b.y), start = b.y, end = b.y + mod,
                                          ahead = backgroundAhead });
+            FillMissingSides(mod);
             for (float z = 0; z < Route.lengthMeters; z += mod)
                 if (RiverOverlap(z, z + mod) <= 0f) // ispod mosta je reka, ne tlo
                     items.Add(new Item { model = "BG_Ground", pos = new Vector3(0, 0, z), start = z, end = z + mod,
@@ -76,6 +77,36 @@ namespace Beograd42.Track
                                      start = l.y - l.halfAlong, end = l.y + l.halfAlong, ahead = landmarksAhead });
             // sortiraj po trenutku kad treba da se pojavi (start - ahead)
             items.Sort((a, b) => (a.start - a.ahead).CompareTo(b.start - b.ahead));
+        }
+
+        // gusti gradski blokovi kojima se popunjava strana bez zgrada (OSM tu nije dao nista)
+        private static readonly string[] FillerBase = { "BG_Glavna_00", "BG_Nemanjina_02", "BG_Glavna_03", "BG_Nemanjina_04", "BG_Glavna_05", "BG_Nemanjina_00" };
+
+        /// <summary>
+        /// Za svaki modul (120 m) proveri da li postoje i leva i desna strana; prazna strana (koja nije iznad reke)
+        /// dobija zamenski blok zgrada - da se ne vidi prazno sivo tlo.
+        /// </summary>
+        private void FillMissingSides(float mod)
+        {
+            var have = new HashSet<(int, char)>();
+            foreach (var b in Route.background)
+            {
+                int k = Mathf.RoundToInt(b.y / mod);
+                if (b.module.EndsWith("_L")) have.Add((k, 'L'));
+                else if (b.module.EndsWith("_R")) have.Add((k, 'R'));
+            }
+            int slots = Mathf.CeilToInt(Route.lengthMeters / mod);
+            for (int k = 0; k < slots; k++)
+            {
+                float y = k * mod;
+                if (RiverOverlap(y, y + mod) >= 0.35f * mod) continue;
+                foreach (char side in new[] { 'L', 'R' })
+                {
+                    if (have.Contains((k, side))) continue;
+                    string model = FillerBase[k % FillerBase.Length] + "_" + side;
+                    items.Add(new Item { model = model, pos = new Vector3(0, 0, y), start = y, end = y + mod, ahead = backgroundAhead });
+                }
+            }
         }
 
         private List<(float a, float b)> rivers;

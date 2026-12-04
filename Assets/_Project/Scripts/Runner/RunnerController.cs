@@ -123,7 +123,12 @@ namespace Beograd42.Runner
             invulnerable = config.invulnerableTime;
             LastHit = o;
             if (o.kind == ObstacleKind.SlowRunner)
+            {
+                // obojica reaguju: igrac se trgne i uspori, spori trkac zatetura u stranu
                 StateMachine.ChangeState(new StumbleState(this, config.slowRunnerMultiplier, config.slowRunnerDuration, true));
+                if (o.TryGetComponent(out Crowd.SlowRunnerVisual sr))
+                    sr.Bump(o.transform.position.x >= laneX ? 1f : -1f);
+            }
             else if (o.kind == ObstacleKind.TrashBags)
                 // kese: saplitanje (trzaj) i usporavanje, trkac moze i dalje da menja traku
                 StateMachine.ChangeState(new StumbleState(this, config.stumbleMultiplier, config.stumbleDuration, true));

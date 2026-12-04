@@ -40,6 +40,12 @@ namespace Beograd42.Gameplay
 
         public enum ZoneKind { Water, Fans }
 
+        /// <summary>Podrazumevani pocetak finis oluje (udeo staze) i koliko pre nje ne sme biti zona (m).</summary>
+        public const float StormStartDefault = 0.94f;
+        public const float ZoneStormMargin = 220f;
+        [Tooltip("Zid ne krece ako je zona (voda/navijaci) blize od ovoga (m)")]
+        public float wallZoneGap = 140f;
+
         /// <summary>Zona za skill check na stazi: pocinje na Start (z), trazi traku Lane.</summary>
         public class Zone
         {
@@ -105,11 +111,13 @@ namespace Beograd42.Gameplay
         {
             var list = new List<Zone>();
             float lastFans = -9999f;
+            // poslednjih ~6% (+ rezerva za uvodni kadar) pripada finis oluji - tu nema vode ni bacanja pet
+            float lastAllowed = r.lengthMeters * StormStartDefault - ZoneStormMargin;
             for (int i = 0; i < r.segments.Length; i++)
             {
                 var s = r.segments[i];
                 bool first = i == 0 || r.segments[i - 1].segment != s.segment;
-                if (!first) continue;
+                if (!first || s.y > lastAllowed) continue;
                 if (s.segment == "Seg_Water")
                     list.Add(new Zone { kind = ZoneKind.Water, start = s.y + 4f, lane = 1 });
                 else if (s.segment == "Seg_Fans" && s.y - lastFans >= fansSpacing)
@@ -131,14 +139,16 @@ namespace Beograd42.Gameplay
             if (runner.Animator != null) runner.Animator.Tired = energy != null && energy.IsExhausted;
             if (Active != null && !Active.IsActive) EndCheck();
             // tokom check-a A/D/E sluze check-u, ne menjaju traku; u finis oluji (Space) igrac i dalje vozi trake
-            runner.SteerLocked = (Active != null && Active != finishStorm) || hfPending;
+            runner.SteerLocked = (Active != null && Active != finishStorm) || hfPending || IntroPlaying;
 
             if (throwAt > 0f && (throwAt -= Time.deltaTime) <= 0f && runner.Animator != null) runner.Animator.PlayThrow();
 
             UpdateZones();
             UpdateHighFive();
 
-            if (!wallDone && Active == null && TryBegin(wall)) wallDone = true;
+            // dogadjaji se ne preklapaju: zid samo kad nema zone u blizini i ne traje bacanje pet
+            bool zoneNear = ZoneAhead != null && ZoneAheadDistance < wallZoneGap;
+            if (!wallDone && Active == null && !hfPending && linger <= 0f && !zoneNear && TryBegin(wall)) wallDone = true;
             UpdateFinishStorm();
         }
 
@@ -153,10 +163,23 @@ namespace Beograd42.Gameplay
         private void UpdateFinishStorm()
         {
             if (session.Progress < finishStormStart || finishStorm == null) return;
-            if (!finishDone) { finishDone = true; stormWait = 0f; }
+            if (!finishDone)
+            {
+                // uvodni kadar (srce i adrenalin) tek kad se zavrsi sve ostalo - dogadjaji se ne preklapaju
+                if (Active != null || hfPending || linger > 0f) return;
+                finishDone = true;
+                adrenaline ??= gameObject.AddComponent<AdrenalineCutscene>();
+                adrenaline.Play(runner, () => { stormReady = true; stormWait = 0.3f; });
+                return;
+            }
+            if (!stormReady) return;
             if (Active != null) { stormWait = stormGap; return; }
             if ((stormWait -= Time.deltaTime) <= 0f) TryBegin(finishStorm);
         }
+
+        private AdrenalineCutscene adrenaline;
+        private bool stormReady;
+        private bool IntroPlaying => adrenaline != null && adrenaline.Playing;
 
         private void UpdateZones()
         {
@@ -291,6 +314,7 @@ namespace Beograd42.Gameplay
             // bacanje pet: usporeno sve dok se ruke ne sretnu (i malo posle)
             bool slowCheck = Active != null && Active.IsActive && Active != finishStorm;
             float target = slowCheck || linger > 0f || hfPending ? slowMotion : 1f;
+            if (IntroPlaying) target = 0.03f;   // uvod u finis: vreme skoro stoji
             if (session != null && session.IsFinished) target = 1f;
             Time.timeScale = Mathf.MoveTowards(Time.timeScale, target, Time.unscaledDeltaTime * 3f);
             Time.fixedDeltaTime = fixedDt * Time.timeScale;

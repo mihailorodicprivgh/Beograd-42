@@ -15,7 +15,8 @@ namespace Beograd42.Gameplay
         private int presses;
         private int lastKey; // 0 = nijedan, 1 = A, 2 = D
 
-        protected override string PromptText => "Zid! Brzo naizmenično pritiskaj A i D!";
+        // "zid" = maratonska kriza: oko 30. km telo ostane bez goriva i noge ne slusaju (nije pravi zid na stazi)
+        protected override string PromptText => "KRIZA! Noge ne slušaju – lupaj A, D, A, D da prebrodiš!";
         public override float MashProgress => Difficulty != null ? (float)presses / Difficulty.wallPressesRequired : 0f;
         protected override float WindowSeconds => 3f;
         // u maratonu posle 30 km; u kracim trkama na 70% staze (da i one imaju "zid")

@@ -28,10 +28,13 @@ namespace Beograd42.Core
 
         private RaceSession session;
         private Font font;
-        private Text kmText, timeText, sectionText, energyLabel, centerText, promptText, resultText, lessonText, toastText, hintText;
+        private RectTransform hudRoot;
+        private Text kmText, timeText, sectionText, centerText, promptText, resultText, lessonText, toastText, hintText;
         private Image energyFill, progressFill, skillGood, skillPerfect, skillPointer, mashFill;
-        private RectTransform skillPanel, lessonPanel, finishPanel, bottlePanel;
+        private RectTransform skillPanel, finishPanel, bottlePanel;
         private Image bottleFill;
+        private RectTransform energyIcon;
+        private Image energyIconImg;
         private RectTransform dialPanel, dialPointer;
         private Image dialGood, dialPerfect;
         private Text dialPrompt;
@@ -88,7 +91,10 @@ namespace Beograd42.Core
                 float e = energy.Normalized;
                 energyFill.fillAmount = e;
                 energyFill.color = e < 0.15f ? new Color(0.95f, 0.25f, 0.2f) : e < 0.35f ? Good : new Color(0.35f, 0.85f, 0.35f);
-                energyLabel.text = energy.IsSprinting ? "ENERGIJA  <color=#ffd23f>SPRINT!</color>" : "ENERGIJA";
+                // munja: pulsira pri sprintu, siva kad nema snage
+                float pulse = energy.IsSprinting ? 1f + 0.18f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 12f)) : 1f;
+                energyIcon.localScale = new Vector3(pulse, pulse, 1f);
+                energyIconImg.color = e <= 0.01f ? new Color(0.55f, 0.55f, 0.6f) : Color.white;
             }
 
             UpdateSkill();   // najava zone je u svetu (znak "!" - ZoneMarker), ne u UI-u
@@ -150,19 +156,39 @@ namespace Beograd42.Core
             else mashFill.fillAmount = shown.MashProgress;
         }
 
+        private static readonly string[] Curses = { "#$@!", "%&*!", "@#!?", "$#%&!", "*@#$!" };
+
+        /// <summary>Sudar: kratka crtana psovka (#$@!) iskoci iznad glave trkaca i odlebdi nagore.</summary>
         private void UpdateLesson()
         {
             if (runner != null && runner.LastHit != shownHit)
             {
                 shownHit = runner.LastHit;
-                if (shownHit != null && !string.IsNullOrEmpty(shownHit.lesson))
+                if (shownHit != null)
                 {
-                    lessonText.text = shownHit.lesson;
-                    lessonTimer = 3.5f;
+                    lessonText.text = Curses[Random.Range(0, Curses.Length)];
+                    lessonTimer = 1.2f;
                 }
             }
-            lessonTimer -= Time.deltaTime;
-            lessonPanel.gameObject.SetActive(lessonTimer > 0f);
+            lessonTimer -= Time.unscaledDeltaTime;
+            bool on = lessonTimer > 0f && runner != null;
+            lessonText.enabled = on;
+            if (!on) return;
+            float age = 1.2f - lessonTimer;
+            var cam = Camera.main;
+            var world = runner.transform.position + Vector3.up * (2.2f + age * 0.6f);
+            var screen = cam.WorldToScreenPoint(world);
+            if (screen.z < 0f) { lessonText.enabled = false; return; }
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(hudRoot, screen, cam, out var local);
+            var rt = lessonText.rectTransform;
+            rt.anchoredPosition = local;
+            // "pop": brzo naraste pa se smiri, na kraju izbledi
+            float s = age < 0.12f ? Mathf.Lerp(0.3f, 1.25f, age / 0.12f) : Mathf.Lerp(1.25f, 1f, Mathf.Clamp01((age - 0.12f) / 0.15f));
+            rt.localScale = new Vector3(s, s, 1f);
+            rt.localEulerAngles = new Vector3(0f, 0f, Mathf.Sin(age * 30f) * 6f * Mathf.Clamp01(1f - age * 2f));
+            var c = lessonText.color;
+            c.a = Mathf.Clamp01(lessonTimer / 0.3f);
+            lessonText.color = c;
         }
 
         private void ShowResult(SkillResult r)
@@ -235,9 +261,20 @@ namespace Beograd42.Core
             progressFill = Fill(bar, RaceBlue);
 
             // dole levo: energija
-            var en = Box(root, "Energy", new Vector2(0, 0), new Vector2(24, 24), new Vector2(460, 84), Panel, pivotBottom: true);
-            energyLabel = Label(en, "EnergyLabel", 26, TextAnchor.UpperLeft, new Vector2(16, -6), new Vector2(430, 34));
-            var ebar = Box(en, "EnergyBar", new Vector2(0, 1), new Vector2(16, -44), new Vector2(428, 26), new Color(1, 1, 1, 0.15f));
+            // ikona munje (bez teksta) + traka; munja pulsira dok traje sprint
+            var en = Box(root, "Energy", new Vector2(0, 0), new Vector2(24, 24), new Vector2(470, 72), Panel, pivotBottom: true);
+            var boltGo = new GameObject("Bolt", typeof(RectTransform), typeof(Image));
+            energyIcon = (RectTransform)boltGo.transform;
+            energyIcon.SetParent(en, false);
+            energyIcon.anchorMin = energyIcon.anchorMax = new Vector2(0, 0.5f);
+            energyIcon.pivot = new Vector2(0.5f, 0.5f);
+            energyIcon.anchoredPosition = new Vector2(40, 0);
+            energyIcon.sizeDelta = new Vector2(58, 58);
+            energyIconImg = boltGo.GetComponent<Image>();
+            energyIconImg.sprite = BoltSprite();
+            var ebar = Box(en, "EnergyBar", new Vector2(0, 0.5f), new Vector2(80, 0), new Vector2(370, 28), new Color(1, 1, 1, 0.15f));
+            ebar.pivot = new Vector2(0, 0.5f);
+            ebar.anchoredPosition = new Vector2(80, 0);
             energyFill = Fill(ebar, Perfect);
 
             // kontrole (nestaju posle starta)
@@ -299,10 +336,13 @@ namespace Beograd42.Core
             dialPrompt = Label(dialPanel, "DialPrompt", 30, TextAnchor.LowerCenter, new Vector2(0, 40), new Vector2(700, 40), center: true, anchor: new Vector2(0.5f, 1f));
             dialPanel.gameObject.SetActive(false);
 
-            // "pouka" o prljavim ulicama
-            lessonPanel = Box(root, "Lesson", new Vector2(0.5f, 0), new Vector2(0, 150), new Vector2(900, 70), new Color(0.45f, 0.08f, 0.06f, 0.85f), pivotBottom: true);
-            lessonText = Label(lessonPanel, "LessonText", 32, TextAnchor.MiddleCenter, Vector2.zero, new Vector2(880, 70), center: true, anchor: new Vector2(0.5f, 0.5f));
-            lessonPanel.gameObject.SetActive(false);
+            // sudar: crtana psovka iznad glave (polozaj se racuna svaki frejm iz pozicije trkaca)
+            hudRoot = (RectTransform)root;
+            lessonText = Label(root, "Curse", 72, TextAnchor.MiddleCenter, Vector2.zero, new Vector2(400, 100), center: true, anchor: new Vector2(0.5f, 0.5f));
+            lessonText.color = new Color(1f, 0.85f, 0.2f);
+            lessonText.GetComponent<Outline>().effectDistance = new Vector2(4, -4);
+            lessonText.GetComponent<Outline>().effectColor = new Color(0.55f, 0.05f, 0.05f, 1f);
+            lessonText.enabled = false;
 
             // cilj
             finishPanel = Box(root, "Finish", new Vector2(0.5f, 0.5f), new Vector2(0, 60), new Vector2(900, 300), Panel);
@@ -335,7 +375,50 @@ namespace Beograd42.Core
             return img;
         }
 
-        private static Sprite ringSprite, discSprite;
+        private static Sprite ringSprite, discSprite, boltSprite;
+
+        /// <summary>Uglasta munja (zuta, tamni obrub) - isti "blokovski" stil kao likovi u igri.</summary>
+        private static Sprite BoltSprite()
+        {
+            if (boltSprite != null) return boltSprite;
+            const int n = 128;
+            // munja u jedinicama 0..1 (y nagore)
+            Vector2[] poly =
+            {
+                new(0.62f, 0.97f), new(0.22f, 0.46f), new(0.47f, 0.46f), new(0.36f, 0.03f),
+                new(0.80f, 0.58f), new(0.54f, 0.58f), new(0.70f, 0.97f),
+            };
+            var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            var fill = new Color(1f, 0.82f, 0.15f);
+            var edge = new Color(0.08f, 0.07f, 0.05f);
+            for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                var p = new Vector2((x + 0.5f) / n, (y + 0.5f) / n);
+                float d = SignedDist(p, poly);          // < 0 unutra
+                Color c = d < -0.035f ? fill : d < 0f ? edge : new Color(0, 0, 0, 0);
+                if (d >= 0f && d < 0.012f) c = new Color(edge.r, edge.g, edge.b, 1f - d / 0.012f); // meka spoljna ivica
+                tex.SetPixel(x, y, c);
+            }
+            tex.Apply();
+            return boltSprite = Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f));
+        }
+
+        /// <summary>Udaljenost tacke od ivice poligona, negativna unutra.</summary>
+        private static float SignedDist(Vector2 p, Vector2[] poly)
+        {
+            float best = float.MaxValue;
+            bool inside = false;
+            for (int i = 0, j = poly.Length - 1; i < poly.Length; j = i++)
+            {
+                Vector2 a = poly[j], b = poly[i];
+                if ((b.y > p.y) != (a.y > p.y) && p.x < (a.x - b.x) * (p.y - b.y) / (a.y - b.y) + b.x) inside = !inside;
+                var ab = a - b;
+                float t = Mathf.Clamp01(Vector2.Dot(p - b, ab) / ab.sqrMagnitude);
+                best = Mathf.Min(best, Vector2.Distance(p, b + ab * t));
+            }
+            return inside ? -best : best;
+        }
 
         /// <summary>Prsten (unutrasnji poluprecnik 70%) sa mekim ivicama, pravljen u kodu.</summary>
         private static Sprite RingSprite() => ringSprite != null ? ringSprite : ringSprite = CircleSprite(0.7f);

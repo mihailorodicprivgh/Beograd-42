@@ -129,6 +129,19 @@ namespace Beograd42.EditorTools
             st.motion = CharacterPreview.Clip("Jog_Fwd_Loop");
             st.speed = 0.6f; // spori trkac (~2 m/s)
             st.cycleOffset = 0f;
+            // sudar sa igracem: trzaj (Hit_Chest), pa nazad u trcanje
+            ac.AddParameter("Bumped", AnimatorControllerParameterType.Trigger);
+            var hit = ac.layers[0].stateMachine.AddState("Bumped");
+            hit.motion = CharacterPreview.Clip("Hit_Chest");
+            hit.speed = 1.1f;
+            var into = st.AddTransition(hit);
+            into.AddCondition(AnimatorConditionMode.If, 0, "Bumped");
+            into.hasExitTime = false;
+            into.duration = 0.08f;
+            var back = hit.AddTransition(st);
+            back.hasExitTime = true;
+            back.exitTime = 0.85f;
+            back.duration = 0.2f;
 
             var root = new GameObject("Obs_SlowRunner");
             root.AddComponent<SlowRunnerVisual>();

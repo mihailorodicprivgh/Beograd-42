@@ -46,7 +46,9 @@ namespace Beograd42.Track
         [Tooltip("Sansa da na obicnom segmentu (ne na mostu) istrci pas lutalica")]
         [Range(0f, 1f)] public float dogChance = 0.12f;
 
-        private static readonly HashSet<string> AllowedSegments = new() { "Seg_Boulevard", "Seg_Plain", "Seg_Bridge" };
+        // i kod tribina i punktova sa vodom ima prepreka; traka za zonu ostaje cista (ZoneLaneAt)
+        private static readonly HashSet<string> AllowedSegments = new()
+            { "Seg_Boulevard", "Seg_Plain", "Seg_Bridge", "Seg_Fans", "Seg_Water", "Seg_Uphill", "Seg_Downhill" };
         private int totalWeight;
 
         private void Awake()
@@ -68,7 +70,8 @@ namespace Beograd42.Track
         {
             zones ??= Gameplay.SkillCheckDirector.ZonesFor(track.Route);
             foreach (var zn in zones)
-                if (z > zn.start - zoneClearDistance && z < zn.start + 6f) return zn.lane;
+                // cisto i dok traje check (usporeno, trkac stoji u toj traci) i kod bacanja pet (navijac ~10 m dalje)
+                if (z > zn.start - zoneClearDistance && z < zn.start + 30f) return zn.lane;
             return NoZone;
         }
 

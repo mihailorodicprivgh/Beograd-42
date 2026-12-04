@@ -46,11 +46,11 @@ MonoBehaviour:
   finishStormBoostSeconds: 1.5
   stormMissMultiplier: 0.6
   stormMissSeconds: 1.6
-  obstaclesMin: 1
+  obstaclesMin: 2
   obstaclesMax: 2
-  obstaclesMinPeak: 3
-  obstaclesMaxPeak: 4
-  doubleRowChance: 0.05
-  doubleRowChancePeak: 0.3
-  obstacleRampExponent: 1.3
+  obstaclesMinPeak: 4
+  obstaclesMaxPeak: 5
+  doubleRowChance: 0.1
+  doubleRowChancePeak: 0.4
+  obstacleRampExponent: 1.1
   safeStartSegments: 4
