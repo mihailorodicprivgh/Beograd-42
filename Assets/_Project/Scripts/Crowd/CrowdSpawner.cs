@@ -54,10 +54,7 @@ namespace Beograd42.Crowd
                     Row(rnd, 1, z0, h, RowX, CurbH, Clustered(rnd, 0.45f));
                     if (rnd.NextDouble() < 0.5) Row(rnd, rnd.Next(2) == 0 ? -1 : 1, z0, h, RowX + 0.8f, CurbH, 0.3f);
                     break;
-                case "Seg_Bridge":   // na mostu retko: poneki prolaznik koji navija
-                    Row(rnd, -1, z0, h, RowX, CurbH, 0.12f);
-                    Row(rnd, 1, z0, h, RowX, CurbH, 0.12f);
-                    break;
+                // na mostovima nema publike (kao na pravoj trci) - pogled na reku ostaje cist
             }
         }
 

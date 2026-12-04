@@ -19,6 +19,23 @@ namespace Beograd42.Track
         public float landmarksAhead = 1400f;
         [Tooltip("Koliko iza trkaca objekti ostaju pre vracanja u pool (kamera je iza trkaca)")]
         public float keepBehind = 40f;
+        [Tooltip("Zamena za jednobojni 'Skyline' materijal iz Blendera: fasade sa prozorima (SkylineWindows shader)")]
+        public Material skylineMaterial;
+        private readonly HashSet<int> skylined = new();
+
+        /// <summary>Silueta grada dobija boje fasada i prozore umesto sivih blokova (jednom po objektu iz pool-a).</summary>
+        private void ApplySkyline(GameObject go)
+        {
+            if (skylineMaterial == null || !skylined.Add(go.GetInstanceID())) return;
+            foreach (var r in go.GetComponentsInChildren<Renderer>())
+            {
+                var mats = r.sharedMaterials;
+                bool changed = false;
+                for (int i = 0; i < mats.Length; i++)
+                    if (mats[i] != null && mats[i].name.Contains("Skyline")) { mats[i] = skylineMaterial; changed = true; }
+                if (changed) r.sharedMaterials = mats;
+            }
+        }
 
         /// <summary>Dogadjaj kad se segment postavi (ObstacleSpawner ubacuje prepreke).</summary>
         public event Action<RouteSegment, GameObject> OnSegmentSpawned;
@@ -79,12 +96,9 @@ namespace Beograd42.Track
             items.Sort((a, b) => (a.start - a.ahead).CompareTo(b.start - b.ahead));
         }
 
-        // gusti gradski blokovi kojima se popunjava strana bez zgrada (OSM tu nije dao nista)
-        private static readonly string[] FillerBase = { "BG_Glavna_00", "BG_Nemanjina_02", "BG_Glavna_03", "BG_Nemanjina_04", "BG_Glavna_05", "BG_Nemanjina_00" };
-
         /// <summary>
-        /// Za svaki modul (120 m) proveri da li postoje i leva i desna strana; prazna strana (koja nije iznad reke)
-        /// dobija zamenski blok zgrada - da se ne vidi prazno sivo tlo.
+        /// Za svaki modul (120 m) proveri da li postoje i leva i desna strana. Prazna strana dobija park
+        /// (drvored + silueta grada iza) - ne tudje fasade, da ulica ostane prepoznatljiva. Mostovi i reka ostaju otvoreni.
         /// </summary>
         private void FillMissingSides(float mod)
         {
@@ -99,14 +113,22 @@ namespace Beograd42.Track
             for (int k = 0; k < slots; k++)
             {
                 float y = k * mod;
-                if (RiverOverlap(y, y + mod) >= 0.35f * mod) continue;
+                if (RiverOverlap(y, y + mod) > 0f || NearBridge(y, y + mod)) continue;
                 foreach (char side in new[] { 'L', 'R' })
                 {
                     if (have.Contains((k, side))) continue;
-                    string model = FillerBase[k % FillerBase.Length] + "_" + side;
+                    string model = "BG_ParkStrip_" + side;
                     items.Add(new Item { model = model, pos = new Vector3(0, 0, y), start = y, end = y + mod, ahead = backgroundAhead });
                 }
             }
+        }
+
+        /// <summary>Da li je u opsegu (ili do 60 m od njega) segment mosta.</summary>
+        private bool NearBridge(float z0, float z1)
+        {
+            foreach (var s in Route.segments)
+                if (s.segment == "Seg_Bridge" && s.y + Route.segmentLength > z0 - 60f && s.y < z1 + 60f) return true;
+            return false;
         }
 
         private List<(float a, float b)> rivers;
@@ -132,6 +154,7 @@ namespace Beograd42.Track
                 var prefab = catalog.Get(it.model);
                 if (prefab == null) { Debug.LogWarning($"TrackCatalog: nema modela {it.model}"); continue; }
                 var go = pool.Get(prefab, it.pos, Quaternion.Euler(0, it.yaw, 0));
+                ApplySkyline(go);
                 live.Add(new Placed { go = go, end = it.end });
                 if (it.segment != null) OnSegmentSpawned?.Invoke(it.segment, go);
             }
