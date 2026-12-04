@@ -227,7 +227,7 @@ namespace Beograd42.Core
 
             // kontrole (nestaju posle starta)
             hintText = Label(root, "Hint", 26, TextAnchor.LowerCenter, new Vector2(0, 40), new Vector2(1400, 40), center: true, anchor: new Vector2(0.5f, 0));
-            hintText.text = "A / D – traka     W – skok     Shift – sprint     E – voda i petak";
+            hintText.text = "A / D – traka     W – skok     Shift – sprint     E – voda i petak     Esc – pauza";
 
             // sredina: odbrojavanje i kratke poruke
             centerText = Label(root, "Center", 150, TextAnchor.MiddleCenter, new Vector2(0, 120), new Vector2(800, 200), center: true, anchor: new Vector2(0.5f, 0.5f));

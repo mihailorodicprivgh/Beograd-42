@@ -18,7 +18,9 @@ skriptama u Blenderu 5.2.
 ## Struktura
 - `Assets/_Project/Scripts/{Core,Runner,Track,Config,Editor}`, namespace `Beograd42.*`
 - `Assets/_Project/Config/`: Easy/Medium/Hard (DifficultyConfig), RunnerConfig, TrackCatalog
-- `Assets/_Project/Scenes/`: `Race.unity` (igriva trka), `TrackPreview.unity`
+- `Assets/_Project/Scenes/`: `MainMenu` (prva u buildu), `RaceSelect`, `Race` (igriva trka), `Results`, `Leaderboard`,
+  `HowToPlay`, plus `TrackPreview` (samo za razvoj). Scene menija pravi `Beograd42/Napravi scene menija` (`MenuSetup`);
+  ekrani se grade iz koda (`Scripts/UI`, `MenuScreen` = Template Method, `UiKit`). Pauza: `RaceFlow` + `GamePause`.
 - `Assets/_Project/Art/Models` (101 FBX staze), `Art/Characters` (CH_*.fbx), `Art/Textures/Characters`
 - `Assets/_Project/Data/Routes/route_*.json`: trase 5/21/42 km
 - `Blender/scripts/`: build_track, build_landmarks, build_osm, build_route, build_characters,

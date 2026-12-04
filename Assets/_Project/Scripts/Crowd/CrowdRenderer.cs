@@ -44,7 +44,7 @@ namespace Beograd42.Crowd
         private void Update()
         {
             if (bank == null) return;
-            time += Time.unscaledDeltaTime;
+            if (!Core.GamePause.IsPaused) time += Time.unscaledDeltaTime;
             var cam = Camera.main;
             float behind = cam != null ? cam.transform.position.z - keepBehind : float.MinValue;
             members.RemoveAll(m => m.z < behind);

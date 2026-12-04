@@ -89,7 +89,7 @@ namespace Beograd42.Runner
 
         private void ReadInput()
         {
-            if (!session.IsRunning) return;
+            if (!session.IsRunning || GamePause.IsPaused) return;
             var state = StateMachine.Current;
             if (state.CanSteer && !SteerLocked)
             {

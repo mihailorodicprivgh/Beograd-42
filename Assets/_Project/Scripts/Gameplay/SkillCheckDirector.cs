@@ -120,6 +120,8 @@ namespace Beograd42.Gameplay
 
         private void Update()
         {
+            // pauza: vreme stoji (i usporenje i nerealni tajmeri cekaju)
+            if (GamePause.IsPaused) { Time.timeScale = 0f; return; }
             UpdateSlowMotion();
             if (session == null || !session.IsRunning) { ZoneAhead = null; return; }
 
