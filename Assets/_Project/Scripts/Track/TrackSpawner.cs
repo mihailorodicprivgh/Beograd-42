@@ -90,7 +90,7 @@ namespace Beograd42.Track
                     items.Add(new Item { model = "BG_Ground", pos = new Vector3(0, 0, z), start = z, end = z + mod,
                                          ahead = backgroundAhead });
             foreach (var l in Route.landmarks)
-                items.Add(new Item { model = l.name, pos = new Vector3(l.x, 0, l.y), yaw = l.YawDegrees,
+                items.Add(new Item { model = l.name, pos = new Vector3(l.x, PobednikLift(l), l.y), yaw = l.YawDegrees,
                                      start = l.y - l.halfAlong, end = l.y + l.halfAlong, ahead = landmarksAhead });
             // sortiraj po trenutku kad treba da se pojavi (start - ahead)
             items.Sort((a, b) => (a.start - a.ahead).CompareTo(b.start - b.ahead));
@@ -121,6 +121,15 @@ namespace Beograd42.Track
                     items.Add(new Item { model = model, pos = new Vector3(0, 0, y), start = y, end = y + mod, ahead = backgroundAhead });
                 }
             }
+        }
+
+        /// <summary>Pobednik stoji na vrhu brda Kalemegdan (RiverBanks) kad je na rtu pored reke; inace na tlu.</summary>
+        private float PobednikLift(RouteLandmark l)
+        {
+            if (l.name != "LM_Pobednik" || l.x > -175f) return 0f;
+            foreach (var (a, _) in rivers)
+                if (l.y > a - 260f && l.y < a + 22f) return RiverBanks.KalemegdanTop;
+            return 0f;
         }
 
         /// <summary>Da li je u opsegu (ili do 60 m od njega) segment mosta.</summary>

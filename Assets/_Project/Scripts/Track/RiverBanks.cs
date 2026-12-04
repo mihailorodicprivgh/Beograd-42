@@ -132,26 +132,57 @@ namespace Beograd42.Track
         {
             var stone = B("Stone", new Color(0.62f, 0.56f, 0.46f));
             var grass = B("Grass", new Color(0.24f, 0.42f, 0.16f));
-            float z0 = a - 260f, z1 = a + 100f, x0 = -1150f, x1 = -170f;   // rt ulazi u reku (Pobednik stoji na njemu)
-            float zc = (z0 + z1) / 2, xc = (x0 + x1) / 2;
-            stone.Cube(new Vector3(xc, (waterY + landY) / 2, zc), new Vector3(x1 - x0, landY - waterY, z1 - z0));
-            grass.Cube(new Vector3(xc, landY + 0.06f, zc), new Vector3(x1 - x0 - 4f, 0.1f, z1 - z0 - 4f));
-            // bedemi uz ivicu rta (prema reci i prema mostu) sa kruznim kulama (uglaste)
-            stone.Cube(new Vector3(xc, landY + 5f, z1 - 4f), new Vector3(x1 - x0 - 10f, 10f, 4f));
-            stone.Cube(new Vector3(x1 - 4f, landY + 5f, zc), new Vector3(4f, 10f, z1 - z0 - 10f));
-            for (float x = x0 + 40f; x < x1; x += 90f)
+            var roof = B("Roof", new Color(0.30f, 0.32f, 0.30f));
+            float z0 = a - 260f, z1 = a + 110f, x0 = -1150f, x1 = -150f;
+            // podnozje rta: kej od vode do nivoa ulice (Donji grad)
+            stone.Cube(new Vector3((x0 + x1) / 2, (waterY + landY) / 2, (z0 + z1) / 2), new Vector3(x1 - x0, landY - waterY, z1 - z0));
+            grass.Cube(new Vector3((x0 + x1) / 2, landY + 0.06f, (z0 + z1) / 2), new Vector3(x1 - x0 - 4f, 0.1f, z1 - z0 - 4f));
+            // brdo u 4 terase (bedemi jedan iznad drugog, kao Kalemegdan iznad uca), vrh na KalemegdanTop
+            float step = KalemegdanTop / Tiers;
+            float tx = 0f, tz = 0f;
+            for (int i = 0; i < Tiers; i++)
             {
-                stone.Cube(new Vector3(x, landY + 7f, z1 - 4f), new Vector3(12f, 14f, 12f));
-                for (float k = -4.5f; k <= 4.5f; k += 3f)   // kruna (zupci)
-                    stone.Cube(new Vector3(x + k, landY + 14.6f, z1 - 4f), new Vector3(1.6f, 1.2f, 12f));
+                tx = -175f - i * 22f;          // ivica terase ka mostu
+                tz = z1 - 22f - i * 22f;       // ivica terase ka reci
+                float top = landY + step * (i + 1);
+                stone.Cube(new Vector3((x0 + tx) / 2, (landY + top) / 2, (z0 + tz) / 2), new Vector3(tx - x0, top - landY, tz - z0));
+                grass.Cube(new Vector3((x0 + tx) / 2 - 1f, top + 0.06f, (z0 + tz) / 2 - 1f), new Vector3(tx - x0 - 2f, 0.1f, tz - z0 - 2f));
+                for (float x = x0 + 30f; x < tx - 6f; x += Lerp(rnd, 14f, 26f))   // drvece na terasi
+                    Tree(rnd, new Vector3(x, top, tz - Lerp(rnd, 4f, 16f)));
             }
-            for (float z = z0 + 50f; z < z1; z += 85f)
-                stone.Cube(new Vector3(x1 - 4f, landY + 7f, z), new Vector3(12f, 14f, 12f));
-            // Sahat kula i drvece parka u unutrasnjosti
-            stone.Cube(new Vector3(x1 - 90f, landY + 12f, zc + 30f), new Vector3(9f, 24f, 9f));
-            B("Roof", new Color(0.30f, 0.32f, 0.30f)).Cube(new Vector3(x1 - 90f, landY + 26f, zc + 30f), new Vector3(6f, 4f, 6f));
-            for (int i = 0; i < 70; i++)
-                Tree(rnd, new Vector3(Lerp(rnd, x0 + 20f, x1 - 20f), landY, Lerp(rnd, z0 + 20f, z1 - 25f)));
+            float y = landY + KalemegdanTop;
+            // gornji bedem sa kulama i zupcima uz obe ivice vrha
+            stone.Cube(new Vector3((x0 + tx) / 2, y + 4f, tz - 2f), new Vector3(tx - x0, 8f, 3f));
+            stone.Cube(new Vector3(tx - 2f, y + 4f, (z0 + tz) / 2), new Vector3(3f, 8f, tz - z0));
+            for (float x = tx - 2f; x > x0; x -= 70f) Tower(stone, roof, new Vector3(x, y, tz - 2f));
+            for (float z = tz - 72f; z > z0; z -= 70f) Tower(stone, roof, new Vector3(tx - 2f, y, z));
+            for (float x = tx - 4f; x > x0; x -= 3f)   // zupci
+                stone.Cube(new Vector3(x, y + 8.6f, tz - 2f), new Vector3(1.4f, 1.2f, 3f));
+            // Sahat kula, Rimski bunar (kocka) i park na vrhu
+            stone.Cube(new Vector3(tx - 120f, y + 14f, tz - 90f), new Vector3(10f, 28f, 10f));
+            roof.Cube(new Vector3(tx - 120f, y + 30f, tz - 90f), new Vector3(7f, 4f, 7f));
+            roof.Cube(new Vector3(tx - 120f, y + 33.5f, tz - 90f), new Vector3(2.5f, 3f, 2.5f));
+            for (int i = 0; i < 90; i++)
+            {
+                var p = new Vector3(Lerp(rnd, x0 + 20f, tx - 25f), y, Lerp(rnd, z0 + 15f, tz - 25f));
+                if (Mathf.Abs(p.x - tx + 25f) < 20f && Mathf.Abs(p.z - (a + 12f)) < 20f) continue;   // mesto za Pobednika
+                Tree(rnd, p);
+            }
+        }
+
+        /// <summary>Visina vrha Kalemegdana iznad ulice (Pobednik se postavlja na vrh, vidi TrackSpawner).</summary>
+        public const float KalemegdanTop = 32f;
+        private const int Tiers = 4;
+
+        /// <summary>Uglasta kula bedema sa zupcima i krovom.</summary>
+        private static void Tower(Batch stone, Batch roof, Vector3 p)
+        {
+            stone.Cube(p + new Vector3(0f, 6f, 0f), new Vector3(13f, 12f, 13f));
+            for (float k = -5f; k <= 5f; k += 3.3f)
+            {
+                stone.Cube(p + new Vector3(k, 12.6f, -6f), new Vector3(1.5f, 1.2f, 1.2f));
+                stone.Cube(p + new Vector3(k, 12.6f, 6f), new Vector3(1.5f, 1.2f, 1.2f));
+            }
         }
 
         /// <summary>Beograd na vodi: niz staklenih kula uz desnu obalu i jedna visoka, uvijena kula.</summary>
