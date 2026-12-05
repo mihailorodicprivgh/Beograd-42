@@ -16,7 +16,8 @@ namespace Beograd42.Track
         [Tooltip("Ista sirina trake kao u RunnerConfig")]
         public float laneWidth = 2.5f;
         [Tooltip("Brzina sporog trkaca (m/s) kad mu se igrac priblizi")]
-        public float slowRunnerSpeed = 2f;
+        public float slowRunnerSpeed = 6f;
+        private const float SlowRunnerMeetDistance = 40f;
         [Tooltip("Od ovog udela staze pocinje finis oluja: gustina prepreka se vraca na pocetnu")]
         public float finishStormStart = 0.94f;
 
@@ -92,6 +93,15 @@ namespace Beograd42.Track
         {
             var prefab = catalog.Get(model);
             if (prefab == null) return null;
+            if (kind == ObstacleKind.SlowRunner)
+            {
+                // spori trkac trci od trenutka kad se pojavi (ranije je stajao u mestu do 40 m ispred igraca).
+                // Pomeri ga unazad tako da na planirano mesto stigne kad mu igrac bude 40 m iza - isti raspored
+                // traka kao pre, samo sto se vidi kako trci.
+                float gap = pos.z - session.Distance - SlowRunnerMeetDistance;
+                float playerSpeed = Mathf.Max(1f, session.Difficulty.baseSpeed * session.SpeedRamp);
+                if (gap > 0f) pos.z -= gap * slowRunnerSpeed / playerSpeed;
+            }
             // na usponu/spustu tlo nije na 0: prepreka stoji na asfaltu, ne utonula u brdo
             pos.y += track.GroundHeightAt(pos.z);
             var go = pool.Get(prefab, pos, Quaternion.identity);

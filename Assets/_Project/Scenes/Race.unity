@@ -756,7 +756,7 @@ MonoBehaviour:
   track: {fileID: 176916882}
   catalog: {fileID: 11400000, guid: 7c3bef279a6295e429eab96917d6a61f, type: 2}
   laneWidth: 2.5
-  slowRunnerSpeed: 2
+  slowRunnerSpeed: 6
   finishStormStart: 0.94
   dogChance: 0.12
   extraSlowRunnerChance: 0.55

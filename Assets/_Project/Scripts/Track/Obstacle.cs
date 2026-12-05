@@ -34,7 +34,7 @@ namespace Beograd42.Track
         {
             if (forwardSpeed <= 0f) return;
             var session = Core.RaceSession.Current;
-            if (session == null || transform.position.z - session.Distance > wakeDistance) return;
+            if (session == null) return;   // trci od pojavljivanja (ObstacleSpawner ga postavi unazad)
             var p = transform.position + Vector3.forward * (forwardSpeed * Time.deltaTime);
             // spori trkac prati tlo (uspon/spust), da ne propadne u brdo dok trci
             var track = TrackSpawner.Instance;

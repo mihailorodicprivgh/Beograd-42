@@ -22,6 +22,8 @@ namespace Beograd42.Crowd
             int pick = Random.Range(0, n);
             for (int i = 0; i < n; i++) transform.GetChild(i).gameObject.SetActive(i == pick);
             anim = transform.GetChild(pick).GetComponent<Animator>();
+            // Jog_Fwd_Loop je pravljen za ~4 m/s; trkac sada ide 6 m/s, pa korak mora brze da noge ne klize
+            if (anim != null) anim.speed = 1.4f;
             bumpTime = -1f;
             transform.rotation = Quaternion.identity;
         }
@@ -46,7 +48,8 @@ namespace Beograd42.Crowd
             float k = Mathf.Clamp01(bumpTime / 0.5f);
             var p = transform.position;
             p.x = startX + side * 0.9f * Mathf.Sin(k * Mathf.PI * 0.5f);
-            p.z += 1.2f * Time.deltaTime;   // nastavlja sporo da trci
+            // nastavlja da trci istom brzinom (Obstacle je ugasen posle udarca, pa ga ovde pomeramo)
+            p.z += (TryGetComponent(out Track.Obstacle o) ? o.forwardSpeed : 6f) * Time.deltaTime;
             transform.position = p;
             float yaw = side * 25f * Mathf.Sin(Mathf.Clamp01(bumpTime / 0.9f) * Mathf.PI);
             transform.rotation = Quaternion.Euler(0f, yaw, 0f);
