@@ -160,6 +160,8 @@ namespace Beograd42.Track
             while (nextItem < items.Count && items[nextItem].start - items[nextItem].ahead <= d)
             {
                 var it = items[nextItem++];
+                // posle preskoka napred (snimanje, teleport) stare delove samo preskoci - nisu vise u kadru
+                if (it.end < d - keepBehind) continue;
                 var prefab = catalog.Get(it.model);
                 if (prefab == null) { Debug.LogWarning($"TrackCatalog: nema modela {it.model}"); continue; }
                 var go = pool.Get(prefab, it.pos, Quaternion.Euler(0, it.yaw, 0));
@@ -176,6 +178,15 @@ namespace Beograd42.Track
                     live.RemoveAt(i);
                 }
             }
+        }
+
+        /// <summary>Preskok na drugu distancu (snimanje, teleport): vrati sve u pool i postavi stazu oko tacke.</summary>
+        public void ResetTo(float d)
+        {
+            foreach (var p in live) pool.Release(p.go);
+            live.Clear();
+            nextItem = 0;
+            Refresh(d);
         }
 
         /// <summary>Visina tla na distanci z (uspon 0 -> 1.5 m, spust 1.5 -> 0 m, inace 0).</summary>

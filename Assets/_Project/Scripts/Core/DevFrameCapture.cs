@@ -183,6 +183,7 @@ namespace Beograd42.Core
             foreach (var p in progress)
             {
                 prop.SetValue(session, p * track.Route.lengthMeters);
+                track.ResetTo(p * track.Route.lengthMeters);
                 yield return new WaitForSecondsRealtime(1.2f);
                 cap.Save(Camera.main, rt, tex, $"tour_{Mathf.RoundToInt(p * 1000):0000}.png");
                 // dodatni pogledi levo/desno (npr. sa mosta) - privremena kamera iznad trkaca

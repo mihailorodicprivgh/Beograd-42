@@ -32,6 +32,8 @@ namespace Beograd42.Runner
         public Obstacle LastHit { get; private set; }
         /// <summary>A/D ne menjaju traku (npr. dok traje zid, gde se A/D koriste za probijanje).</summary>
         public bool SteerLocked { get; set; }
+        /// <summary>Snimanje promotivnog snimka: nema sudara (trkac prolazi kroz prepreke).</summary>
+        public static bool Cinematic;
         /// <summary>Bocni pomeraj modela (bez promene trake) - trkac pridje ogradi za bacanje pet.</summary>
         public float VisualOffsetX { get; set; }
 
@@ -106,7 +108,7 @@ namespace Beograd42.Runner
         /// <summary>Sudar: ista traka (po X), preklapanje po Z i trkac nije dovoljno visoko za preskok.</summary>
         private void CheckObstacles()
         {
-            if (obstacles == null || invulnerable > 0f || !session.IsRunning) return;
+            if (obstacles == null || invulnerable > 0f || !session.IsRunning || Cinematic) return;
             foreach (var o in obstacles.Active)
             {
                 if (!o.enabled) continue; // npr. razmazan trag posle okliznuca
