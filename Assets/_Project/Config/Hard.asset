@@ -17,6 +17,8 @@ MonoBehaviour:
   raceLengthKm: 42.195
   route: {fileID: 4900000, guid: 41c14af12df2b714f8a7720cd021c0d6, type: 3}
   baseSpeed: 13
+  speedRampMax: 1.35
+  speedRampExponent: 0.85
   raceDurationSeconds: 450
   timeFactor: 32
   energyDrainPerSecond: 0.9
@@ -46,11 +48,11 @@ MonoBehaviour:
   finishStormBoostSeconds: 1.5
   stormMissMultiplier: 0.6
   stormMissSeconds: 1.6
-  obstaclesMin: 2
-  obstaclesMax: 3
-  obstaclesMinPeak: 4
+  obstaclesMin: 3
+  obstaclesMax: 4
+  obstaclesMinPeak: 5
   obstaclesMaxPeak: 6
-  doubleRowChance: 0.15
-  doubleRowChancePeak: 0.55
-  obstacleRampExponent: 1.1
-  safeStartSegments: 4
+  doubleRowChance: 0.22
+  doubleRowChancePeak: 0.6
+  obstacleRampExponent: 0.7
+  safeStartSegments: 3

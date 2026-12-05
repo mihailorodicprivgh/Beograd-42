@@ -42,7 +42,7 @@ namespace Beograd42.Crowd
                     break;
                 case "Seg_Water":
                     foreach (var y in new[] { 8f, 15f, 22f })   // volonteri iza stola (sto je na x = 5.25)
-                        Place(rnd, new Vector3(6.35f, h + CurbH, z0 + y), -90f, Pick(rnd, VolunteerClips), 1f);
+                        Place(rnd, new Vector3(6.35f, h + CurbH + track.GroundHeightAt(z0 + y), z0 + y), -90f, Pick(rnd, VolunteerClips), 1f);
                     Row(rnd, -1, z0, h, RowX, CurbH, 0.45f);
                     break;
                 // obicne ulice: publika duz ograde sa obe strane (u grupicama), ponegde i drugi red
@@ -66,7 +66,8 @@ namespace Beograd42.Crowd
             {
                 if (rnd.NextDouble() < density)
                 {
-                    var pos = new Vector3(side * (x + (float)(rnd.NextDouble() - 0.5) * 0.3f), h + y, z0 + z);
+                    // h + visina tla (uspon/spust), da publika ne stoji utonula u trotoar na brdu
+                    var pos = new Vector3(side * (x + (float)(rnd.NextDouble() - 0.5) * 0.3f), h + y + track.GroundHeightAt(z0 + z), z0 + z);
                     float yaw = (side < 0 ? 90f : -90f) + (float)(rnd.NextDouble() - 0.5) * 40f;
                     Place(rnd, pos, yaw, Pick(rnd, FanClips), 0.95f + (float)rnd.NextDouble() * 0.1f);
                 }

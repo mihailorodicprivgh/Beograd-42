@@ -64,8 +64,12 @@ namespace Beograd42.Track
             public float end;
         }
 
+        /// <summary>Staza aktivne trke (za visinu tla kod pokretnih prepreka).</summary>
+        public static TrackSpawner Instance { get; private set; }
+
         private void Awake()
         {
+            Instance = this;
             session = FindFirstObjectByType<RaceSession>();
             pool = new ObjectPool(transform);
             Route = RouteData.FromJson(session.Difficulty.route);

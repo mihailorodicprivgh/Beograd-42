@@ -92,6 +92,8 @@ namespace Beograd42.Track
         {
             var prefab = catalog.Get(model);
             if (prefab == null) return null;
+            // na usponu/spustu tlo nije na 0: prepreka stoji na asfaltu, ne utonula u brdo
+            pos.y += track.GroundHeightAt(pos.z);
             var go = pool.Get(prefab, pos, Quaternion.identity);
             if (!go.TryGetComponent(out Obstacle o)) o = go.AddComponent<Obstacle>();
             o.kind = kind;
@@ -220,7 +222,9 @@ namespace Beograd42.Track
         {
             HitCount++;
             if (o.kind != ObstacleKind.DogPoop) return;
-            var smear = Spawn(SmearModel, o.transform.position, ObstacleKind.DogPoop, true, 0f, null);
+            var sp = o.transform.position;
+            sp.y -= track.GroundHeightAt(sp.z);   // Spawn ponovo dodaje visinu tla
+            var smear = Spawn(SmearModel, sp, ObstacleKind.DogPoop, true, 0f, null);
             if (smear != null) smear.enabled = false; // trag vise nije prepreka (depth 0 + ugasen)
             active.Remove(o);
             pool.Release(o.gameObject);

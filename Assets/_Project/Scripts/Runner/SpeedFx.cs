@@ -30,7 +30,7 @@ namespace Beograd42.Runner
         {
             var s = RaceSession.Current;
             if (s == null) return;
-            float target = s.IsRunning ? Mathf.Clamp01((s.CurrentSpeed / Mathf.Max(1f, s.Difficulty.baseSpeed) - 1f) / 0.25f) : 0f;
+            float target = s.IsRunning ? Mathf.Clamp01((s.CurrentSpeed / Mathf.Max(1f, s.Difficulty.baseSpeed * s.SpeedRamp) - 1f) / 0.25f) : 0f;
             boost = Mathf.MoveTowards(boost, target, Time.unscaledDeltaTime * 2.5f);
             follow.ExtraFov = boost * maxExtraFov;
             if (wind == null) return;

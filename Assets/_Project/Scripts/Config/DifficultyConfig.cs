@@ -22,6 +22,10 @@ namespace Beograd42.Config
         [Header("Brzina i trajanje")]
         [Tooltip("Bazna brzina trkaca u jedinicama (m) u sekundi")]
         public float baseSpeed = 13f;
+        [Tooltip("Ubrzanje kroz trku (kao Subway Surfers): na cilju je brzina baseSpeed * ovaj mnozilac, raste glatko od starta")]
+        public float speedRampMax = 1.3f;
+        [Tooltip("Oblik ubrzanja: 1 = linearno, <1 = brze ubrzava na pocetku")]
+        public float speedRampExponent = 0.85f;
         [Tooltip("Ciljno trajanje trke u sekundama (duzina staze = baseSpeed * trajanje)")]
         public float raceDurationSeconds = 450f;
         [Tooltip("Prikazano trkacko vreme = vreme igre * faktor")]

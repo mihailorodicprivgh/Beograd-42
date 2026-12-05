@@ -63,6 +63,9 @@ namespace Beograd42.Core
             if (Current == this) Current = null;
         }
 
+        /// <summary>Mnozilac brzine od napretka: sto dalje u trci, to brze (1 na startu -> speedRampMax na cilju).</summary>
+        public float SpeedRamp => Mathf.Lerp(1f, Mathf.Max(1f, Difficulty.speedRampMax), Mathf.Pow(Progress, Difficulty.speedRampExponent));
+
         public void StartRace()
         {
             IsRunning = true;
@@ -89,7 +92,7 @@ namespace Beograd42.Core
                 m.remaining -= dt;
                 if (m.remaining <= 0) timedModifiers.RemoveAt(i); else timedModifiers[i] = m;
             }
-            CurrentSpeed = Difficulty.baseSpeed * mult;
+            CurrentSpeed = Difficulty.baseSpeed * SpeedRamp * mult;
 
             Distance = Mathf.Min(Distance + CurrentSpeed * dt, TrackLength);
             RaceTime += dt;

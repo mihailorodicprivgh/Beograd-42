@@ -35,7 +35,11 @@ namespace Beograd42.Track
             if (forwardSpeed <= 0f) return;
             var session = Core.RaceSession.Current;
             if (session == null || transform.position.z - session.Distance > wakeDistance) return;
-            transform.position += Vector3.forward * (forwardSpeed * Time.deltaTime);
+            var p = transform.position + Vector3.forward * (forwardSpeed * Time.deltaTime);
+            // spori trkac prati tlo (uspon/spust), da ne propadne u brdo dok trci
+            var track = TrackSpawner.Instance;
+            if (track != null) p.y += track.GroundHeightAt(p.z) - track.GroundHeightAt(transform.position.z);
+            transform.position = p;
         }
     }
 }

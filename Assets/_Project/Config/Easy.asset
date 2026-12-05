@@ -17,6 +17,8 @@ MonoBehaviour:
   raceLengthKm: 5
   route: {fileID: 4900000, guid: a7bc35a15ae5eb64ea0a38e952024ed1, type: 3}
   baseSpeed: 10
+  speedRampMax: 1.15
+  speedRampExponent: 0.85
   raceDurationSeconds: 120
   timeFactor: 15
   energyDrainPerSecond: 0.6
