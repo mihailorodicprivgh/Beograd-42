@@ -42,6 +42,9 @@ namespace Beograd42.Crowd
 
         private void Update()
         {
+            // korak prati brzinu ovog trkaca (svaki ima svoj tempo): 6 m/s -> 1.4x animacija
+            if (anim != null && TryGetComponent(out Track.Obstacle ob) && ob.forwardSpeed > 0f)
+                anim.speed = 1.4f * ob.forwardSpeed / 6f;
             if (bumpTime < 0f) return;
             bumpTime += Time.deltaTime;
             // teturanje u stranu (~0,9 m za 0,5 s) i okret tela od udarca, pa nazad u trcanje napred

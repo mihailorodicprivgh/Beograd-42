@@ -17,6 +17,8 @@ namespace Beograd42.Track
         public float laneWidth = 2.5f;
         [Tooltip("Brzina sporog trkaca (m/s) kad mu se igrac priblizi")]
         public float slowRunnerSpeed = 6f;
+        [Tooltip("Rasipanje brzine sporih trkaca (0.3 = od 70% do 130% slowRunnerSpeed)")]
+        [Range(0f, 0.6f)] public float slowRunnerSpread = 0.3f;
         private const float SlowRunnerMeetDistance = 40f;
         [Tooltip("Od ovog udela staze pocinje finis oluja: gustina prepreka se vraca na pocetnu")]
         public float finishStormStart = 0.94f;
@@ -93,6 +95,10 @@ namespace Beograd42.Track
         {
             var prefab = catalog.Get(model);
             if (prefab == null) return null;
+            // svaki spori trkac ima svoj tempo (rekreativci nisu isti): +-30% oko slowRunnerSpeed
+            float runSpeed = kind == ObstacleKind.SlowRunner
+                ? slowRunnerSpeed * Mathf.Lerp(1f - slowRunnerSpread, 1f + slowRunnerSpread, (float)rnd.NextDouble())
+                : 0f;
             if (kind == ObstacleKind.SlowRunner)
             {
                 // spori trkac trci od trenutka kad se pojavi (ranije je stajao u mestu do 40 m ispred igraca).
@@ -100,7 +106,7 @@ namespace Beograd42.Track
                 // traka kao pre, samo sto se vidi kako trci.
                 float gap = pos.z - session.Distance - SlowRunnerMeetDistance;
                 float playerSpeed = Mathf.Max(1f, session.Difficulty.baseSpeed * session.SpeedRamp);
-                if (gap > 0f) pos.z -= gap * slowRunnerSpeed / playerSpeed;
+                if (gap > 0f) pos.z -= gap * runSpeed / playerSpeed;
             }
             // na usponu/spustu tlo nije na 0: prepreka stoji na asfaltu, ne utonula u brdo
             pos.y += track.GroundHeightAt(pos.z);
@@ -110,7 +116,7 @@ namespace Beograd42.Track
             o.jumpable = jumpable;
             o.depth = depth;
             o.lesson = lesson;
-            o.forwardSpeed = kind == ObstacleKind.SlowRunner ? slowRunnerSpeed : 0f;
+            o.forwardSpeed = runSpeed;
             o.enabled = true;
             active.Add(o);
             return o;
