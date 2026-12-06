@@ -102,6 +102,7 @@ namespace Beograd42.Runner
             {
                 jumpTime = 0f;
                 JumpCount++;
+                Core.AudioManager.Play(Core.Sfx.Jump, 0.7f);
             }
         }
 
@@ -124,6 +125,7 @@ namespace Beograd42.Runner
         {
             invulnerable = config.invulnerableTime;
             LastHit = o;
+            Core.AudioManager.PlayObstacleHit(o.kind);
             if (o.kind == ObstacleKind.SlowRunner)
             {
                 // obojica reaguju: igrac se trgne i uspori, spori trkac zatetura u stranu

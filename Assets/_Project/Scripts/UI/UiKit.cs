@@ -117,7 +117,8 @@ namespace Beograd42.UI
             var pop = rt.gameObject.AddComponent<ButtonPop>();
             pop.bg = img;
             pop.label = label;
-            if (onClick != null) b.onClick.AddListener(() => onClick());
+            b.onClick.AddListener(() => Core.AudioManager.Play(Core.Sfx.Click, 0.8f));
+        if (onClick != null) b.onClick.AddListener(() => onClick());
             return b;
         }
 

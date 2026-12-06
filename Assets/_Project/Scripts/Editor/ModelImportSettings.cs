@@ -44,6 +44,9 @@ namespace Beograd42.EditorTools
             if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", 0f);
 
             string n = description.materialName;
+            // plava linija maratona na asfaltu je uklonjena (vise se ne vidi): materijal linije = boja asfalta
+            if (n.Contains("RaceBlue") && material.HasProperty("_BaseColor"))
+                material.SetColor("_BaseColor", new Color(0.09f, 0.09f, 0.10f).gamma);   // Blender (linearno) -> sRGB, kao M_Asphalt
             string texPath = n.StartsWith("M_Facade") ? FacadeTexturePath
                 : n.StartsWith("M_Shop") ? ShopTexturePath
                 : n.StartsWith("M_Modern") ? ModernTexturePath

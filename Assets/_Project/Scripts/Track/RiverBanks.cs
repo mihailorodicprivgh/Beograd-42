@@ -137,42 +137,46 @@ namespace Beograd42.Track
             // podnozje rta: kej od vode do nivoa ulice (Donji grad)
             stone.Cube(new Vector3((x0 + x1) / 2, (waterY + landY) / 2, (z0 + z1) / 2), new Vector3(x1 - x0, landY - waterY, z1 - z0));
             grass.Cube(new Vector3((x0 + x1) / 2, landY + 0.06f, (z0 + z1) / 2), new Vector3(x1 - x0 - 4f, 0.1f, z1 - z0 - 4f));
-            // brdo u 4 terase (bedemi jedan iznad drugog, kao Kalemegdan iznad uca), vrh na KalemegdanTop
-            float step = KalemegdanTop / Tiers;
-            float tx = 0f, tz = 0f;
-            for (int i = 0; i < Tiers; i++)
+            // brdo: blage zelene padine ka reci i ka mostu, ravan vrh na KalemegdanTop (Pobednik je na vrhu, a + 12)
+            float tx = -245f, tz = a + 27f;        // ivica ravnog vrha (prema mostu / prema reci)
+            float Hill(float x, float z)
             {
-                tx = -175f - i * 22f;          // ivica terase ka mostu
-                tz = z1 - 22f - i * 22f;       // ivica terase ka reci
-                float top = landY + step * (i + 1);
-                stone.Cube(new Vector3((x0 + tx) / 2, (landY + top) / 2, (z0 + tz) / 2), new Vector3(tx - x0, top - landY, tz - z0));
-                grass.Cube(new Vector3((x0 + tx) / 2 - 1f, top + 0.06f, (z0 + tz) / 2 - 1f), new Vector3(tx - x0 - 2f, 0.1f, tz - z0 - 2f));
-                for (float x = x0 + 30f; x < tx - 6f; x += Lerp(rnd, 14f, 26f))   // drvece na terasi
-                    Tree(rnd, new Vector3(x, top, tz - Lerp(rnd, 4f, 16f)));
+                float u = Mathf.Clamp01((-150f - x) / 95f);
+                float v = Mathf.Clamp01((a + 105f - z) / 78f);
+                float s = Mathf.Min(u, v);
+                float h = KalemegdanTop * (s * s * (3f - 2f * s));
+                // blago talasanje padine (da ne izgleda kao glatka rampa); ne na vrhu i u podnozju
+                return h + Mathf.Sin(x * 0.11f) * Mathf.Sin(z * 0.09f) * 1.6f * Mathf.Sin(s * Mathf.PI);
             }
+            grass.Grid(x0 + 2f, x1 - 2f, z0 + 2f, z1 - 2f, 10f, (x, z) => landY + 0.08f + Hill(x, z));
             float y = landY + KalemegdanTop;
-            // gornji bedem sa kulama i zupcima uz obe ivice vrha
-            stone.Cube(new Vector3((x0 + tx) / 2, y + 4f, tz - 2f), new Vector3(tx - x0, 8f, 3f));
-            stone.Cube(new Vector3(tx - 2f, y + 4f, (z0 + tz) / 2), new Vector3(3f, 8f, tz - z0));
-            for (float x = tx - 2f; x > x0; x -= 70f) Tower(stone, roof, new Vector3(x, y, tz - 2f));
-            for (float z = tz - 72f; z > z0; z -= 70f) Tower(stone, roof, new Vector3(tx - 2f, y, z));
-            for (float x = tx - 4f; x > x0; x -= 3f)   // zupci
-                stone.Cube(new Vector3(x, y + 8.6f, tz - 2f), new Vector3(1.4f, 1.2f, 3f));
-            // Sahat kula, Rimski bunar (kocka) i park na vrhu
+            // bedem samo uz ivicu ravnog vrha (ne kao stepenice niz brdo), kule na svakih ~90 m
+            stone.Cube(new Vector3((x0 + tx) / 2, y + 3f, tz), new Vector3(tx - x0, 6f, 2.6f));
+            stone.Cube(new Vector3(tx, y + 3f, (z0 + tz) / 2), new Vector3(2.6f, 6f, tz - z0));
+            for (float x = tx; x > x0 + 20f; x -= 90f) Tower(stone, roof, new Vector3(x, y, tz));
+            for (float z = tz - 90f; z > z0 + 20f; z -= 90f) Tower(stone, roof, new Vector3(tx, y, z));
+            for (float x = tx - 3f; x > x0; x -= 3f)   // zupci
+                stone.Cube(new Vector3(x, y + 6.5f, tz), new Vector3(1.4f, 1.1f, 2.6f));
+            // Sahat kula i crkva Ruzica sa zvonikom na vrhu
             stone.Cube(new Vector3(tx - 120f, y + 14f, tz - 90f), new Vector3(10f, 28f, 10f));
             roof.Cube(new Vector3(tx - 120f, y + 30f, tz - 90f), new Vector3(7f, 4f, 7f));
             roof.Cube(new Vector3(tx - 120f, y + 33.5f, tz - 90f), new Vector3(2.5f, 3f, 2.5f));
-            for (int i = 0; i < 90; i++)
+            var wall = B("ChurchWall", new Color(0.86f, 0.82f, 0.72f));
+            wall.Cube(new Vector3(tx - 60f, y + 5f, tz - 40f), new Vector3(16f, 10f, 11f));
+            roof.Cube(new Vector3(tx - 60f, y + 11f, tz - 40f), new Vector3(17f, 2.4f, 12f));
+            wall.Cube(new Vector3(tx - 60f, y + 10f, tz - 33f), new Vector3(5f, 18f, 5f));
+            roof.Cube(new Vector3(tx - 60f, y + 20.5f, tz - 33f), new Vector3(5.6f, 2.5f, 5.6f));
+            for (int i = 0; i < 200; i++)   // drvece po padinama i parku
             {
-                var p = new Vector3(Lerp(rnd, x0 + 20f, tx - 25f), y, Lerp(rnd, z0 + 15f, tz - 25f));
-                if (Mathf.Abs(p.x - tx + 25f) < 20f && Mathf.Abs(p.z - (a + 12f)) < 20f) continue;   // mesto za Pobednika
-                Tree(rnd, p);
+                float px = Lerp(rnd, x0 + 20f, x1 - 25f), pz = Lerp(rnd, z0 + 15f, z1 - 15f);
+                if (px < tx + 5f && px > tx - 35f && Mathf.Abs(pz - (a + 12f)) < 22f) continue;   // mesto za Pobednika
+                if (px < tx + 5f && px > tx - 80f && pz < tz - 20f && pz > tz - 60f) continue;     // crkva
+                Tree(rnd, new Vector3(px, landY + Hill(px, pz), pz));
             }
         }
 
         /// <summary>Visina vrha Kalemegdana iznad ulice (Pobednik se postavlja na vrh, vidi TrackSpawner).</summary>
         public const float KalemegdanTop = 32f;
-        private const int Tiers = 4;
 
         /// <summary>Uglasta kula bedema sa zupcima i krovom.</summary>
         private static void Tower(Batch stone, Batch roof, Vector3 p)
@@ -260,6 +264,27 @@ namespace Beograd42.Track
                     // namotaj: w = nrm x u, pa je redosled 0-1-2 u smeru kazaljke gledano spolja (Unity front face)
                     t.AddRange(new[] { k, k + 1, k + 2, k, k + 2, k + 3 });
                 }
+            }
+
+            /// <summary>Teren iz funkcije visine (mreza ćelija cell m); normale iz razlike visina, lice gore.</summary>
+            public void Grid(float xa, float xb, float za, float zb, float cell, System.Func<float, float, float> h)
+            {
+                int nx = Mathf.Max(1, Mathf.CeilToInt((xb - xa) / cell)), nz = Mathf.Max(1, Mathf.CeilToInt((zb - za) / cell));
+                int k0 = v.Count;
+                for (int j = 0; j <= nz; j++)
+                    for (int i = 0; i <= nx; i++)
+                    {
+                        float x = Mathf.Lerp(xa, xb, i / (float)nx), z = Mathf.Lerp(za, zb, j / (float)nz);
+                        v.Add(new Vector3(x, h(x, z), z));
+                        float dx = h(x + 1f, z) - h(x - 1f, z), dz = h(x, z + 1f) - h(x, z - 1f);
+                        n.Add(new Vector3(-dx, 2f, -dz).normalized);
+                    }
+                for (int j = 0; j < nz; j++)
+                    for (int i = 0; i < nx; i++)
+                    {
+                        int a = k0 + j * (nx + 1) + i, b = a + 1, d = a + nx + 1, c = d + 1;
+                        t.AddRange(new[] { a, d, c, a, c, b });   // u smeru kazaljke gledano odozgo
+                    }
             }
 
             public void Emit(Transform parent, string name, Material mat)
