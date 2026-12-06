@@ -31,6 +31,8 @@ namespace Beograd42.Core
         {
             var s = RaceSession.Current;
             if (s == null || saved) return;
+            // skill check usporava vreme na ~0.2 i vraca na 1: ubrzanje vracamo samo kad je igra na 1
+            if (Mathf.Approximately(Time.timeScale, 1f) && timeScale > 1f) Time.timeScale = timeScale;
             if (s.RaceTime >= next)
             {
                 next += 1f;
