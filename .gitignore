@@ -46,3 +46,5 @@ __pycache__/
 # OS
 Thumbs.db
 .DS_Store
+
+/Builds/
