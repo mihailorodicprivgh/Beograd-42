@@ -30,8 +30,21 @@ namespace Beograd42.Track
         /// <summary>Kratka "pouka" za HUD kad igrac naleti na prepreku (prljave ulice Beograda).</summary>
         public string lesson;
 
+        // spori trkac se po potrebi skloni ka ivici staze (umesto da nestane pred igracem)
+        private float asideX = float.NaN;
+        private const float AsideSpeed = 3.5f;
+        public bool SteppingAside => !float.IsNaN(asideX);
+        public void StepAside(float x) => asideX = x;
+        public void ClearAside() => asideX = float.NaN;
+
         private void Update()
         {
+            if (SteppingAside)
+            {
+                var q = transform.position;
+                q.x = Mathf.MoveTowards(q.x, asideX, AsideSpeed * Time.deltaTime);
+                transform.position = q;
+            }
             if (forwardSpeed <= 0f) return;
             var session = Core.RaceSession.Current;
             if (session == null) return;   // trci od pojavljivanja (ObstacleSpawner ga postavi unazad)

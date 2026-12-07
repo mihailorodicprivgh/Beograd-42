@@ -129,6 +129,7 @@ namespace Beograd42.Track
             o.depth = depth;
             o.lesson = lesson;
             o.forwardSpeed = runSpeed;
+            o.ClearAside();   // objekat iz poola mozda je ranije bio sklonjen u stranu
             o.enabled = true;
             active.Add(o);
             return o;
@@ -258,11 +259,10 @@ namespace Beograd42.Track
             pool.Release(o.gameObject);
         }
 
-        [Tooltip("Ako su sve tri trake zatvorene ovoliko metara ispred igraca, jedna prepreka se uklanja (mora da postoji prolaz)")]
-        public float mercyWindow = 30f;
-        /// <summary>Koliko puta je igra morala da otvori prolaz (dijagnostika balansa).</summary>
+        [Tooltip("Do ovoliko metara ispred igraca se trazi zid bez prolaza (spori trkac se tada skloni u stranu)")]
+        public float mercyWindow = 50f;
+        /// <summary>Koliko puta je spori trkac morao da se skloni (dijagnostika balansa).</summary>
         public static int TotalMercyRemovals;
-        private RunnerController mercyRunner;
 
         /// <summary>
         /// Garancija prolaza: spojevi duplih redova i sporih trkaca umeju da zatvore sve tri trake.
@@ -270,27 +270,49 @@ namespace Beograd42.Track
         /// </summary>
         private void Mercy(float d)
         {
-            int[] near = { int.MaxValue, int.MaxValue, int.MaxValue };
-            var who = new Obstacle[3];
-            foreach (var o in active)
+            // Pravi zid = sve tri trake zauzete u uskom pojasu (wallBand), i bar jedna prepreka je spori trkac
+            // (staticne prepreke spawner vec rasporedjuje sa slobodnom trakom). Nista se ne brise pred igracem:
+            // spori trkac se skloni ka ivici staze, sto izgleda prirodno.
+            foreach (var a in active)
             {
-                if (!o.isActiveAndEnabled) continue;
-                int lane = Mathf.Clamp(Mathf.RoundToInt(o.transform.position.x / laneWidth), -1, 1) + 1;
-                int dz = Mathf.RoundToInt(o.transform.position.z - d);
-                if (dz < 3 || dz > mercyWindow) continue;
-                if (dz < near[lane]) { near[lane] = dz; who[lane] = o; }
+                if (!a.isActiveAndEnabled || a.kind != ObstacleKind.SlowRunner || a.SteppingAside) continue;
+                float az = a.transform.position.z - d;
+                if (az < 6f || az > mercyWindow) continue;
+                int aLane = LaneOf(a);
+                if (aLane == NoLane) continue;
+                var blocked = new bool[3];
+                blocked[aLane + 1] = true;
+                foreach (var o in active)
+                {
+                    if (o == a || !o.isActiveAndEnabled || o.SteppingAside) continue;
+                    if (Mathf.Abs(o.transform.position.z - a.transform.position.z) > wallBand) continue;
+                    int l = LaneOf(o);
+                    if (l != NoLane) blocked[l + 1] = true;
+                }
+                if (!(blocked[0] && blocked[1] && blocked[2])) continue;
+                TotalMercyRemovals++;
+                a.StepAside(CurbX(aLane));
+                return;   // jedan po frejmu je dovoljno
             }
-            if (who[0] == null || who[1] == null || who[2] == null) return;   // ima prolaz
+        }
 
-            if (mercyRunner == null) mercyRunner = FindFirstObjectByType<RunnerController>();
-            int own = mercyRunner != null ? mercyRunner.Lane + 1 : 1;
-            // prvo otvori traku u kojoj igrac trci (ako je tu prepreka), inace najblizu
-            int k = who[own] != null ? own : (near[0] <= near[1] ? (near[0] <= near[2] ? 0 : 2) : (near[1] <= near[2] ? 1 : 2));
-            var victim = who[k];
-            if (victim == null) return;
-            TotalMercyRemovals++;
-            active.Remove(victim);
-            pool.Release(victim.gameObject);
+        private const int NoLane = 99;
+        [Tooltip("Sirina pojasa (m) u kom tri zauzete trake cine zid bez prolaza")]
+        public float wallBand = 7f;
+
+        /// <summary>Traka prepreke (-1/0/1) ili NoLane ako je van traka (npr. sklonjena na ivicu).</summary>
+        private int LaneOf(Obstacle o)
+        {
+            float lx = o.transform.position.x / laneWidth;
+            if (Mathf.Abs(lx) > 1.3f) return NoLane;
+            return Mathf.Clamp(Mathf.RoundToInt(lx), -1, 1);
+        }
+
+        /// <summary>X ivice staze na koju se trkac iz trake lane sklanja (srednja traka bira stranu nasumicno).</summary>
+        private float CurbX(int lane)
+        {
+            int side = lane != 0 ? lane : (rnd.Next(2) == 0 ? -1 : 1);
+            return side * laneWidth * 1.6f;
         }
 
         /// <summary>
@@ -308,13 +330,13 @@ namespace Beograd42.Track
                 for (int i = active.Count - 1; i >= 0; i--)
                 {
                     var o = active[i];
-                    if (!o.isActiveAndEnabled) continue;
+                    // samo spori trkaci (oni ulecu u traku zone); skloni se ka ivici, ne nestaje
+                    if (!o.isActiveAndEnabled || o.kind != ObstacleKind.SlowRunner || o.SteppingAside) continue;
                     float z = o.transform.position.z;
                     if (z < zn.start - zoneClearDistance || z > zn.start + 32f) continue;
-                    if (Mathf.RoundToInt(o.transform.position.x / laneWidth) != zn.lane) continue;
+                    if (LaneOf(o) != zn.lane) continue;
                     TotalMercyRemovals++;
-                    active.RemoveAt(i);
-                    pool.Release(o.gameObject);
+                    o.StepAside(CurbX(zn.lane));
                 }
             }
         }
