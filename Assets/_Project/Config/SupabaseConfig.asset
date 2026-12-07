@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d82b9d1651c39c640b77d04685d1d7cb, type: 3}
   m_Name: SupabaseConfig
   m_EditorClassIdentifier: Assembly-CSharp::Beograd42.Config.SupabaseConfig
-  url: 
-  anonKey: 
+  url: https://mgawsngqsakabsncseux.supabase.co
+  anonKey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1nYXdzbmdxc2FrYWJzbmNzZXV4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2Mjk4OTQsImV4cCI6MjExMjIwNTg5NH0.L2X69l5BrTdWnpufkRjEFL7SggHSkVTJqjjtDFBpXRY
