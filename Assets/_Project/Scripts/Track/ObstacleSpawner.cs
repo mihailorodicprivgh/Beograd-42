@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Beograd42.Core;
+using Beograd42.Runner;
 using UnityEngine;
 
 namespace Beograd42.Track
@@ -95,6 +96,17 @@ namespace Beograd42.Track
         {
             var prefab = catalog.Get(model);
             if (prefab == null) return null;
+            // spori trkaci se ne gomilaju: ako je u susednoj traci vec trkac blizu, ovaj se preskace
+            if (kind == ObstacleKind.SlowRunner)
+            {
+                foreach (var a in active)
+                {
+                    if (!a.isActiveAndEnabled || a.kind != ObstacleKind.SlowRunner) continue;
+                    if (Mathf.Abs(a.transform.position.z - pos.z) > 11f) continue;
+                    if (Mathf.Abs(a.transform.position.x - pos.x) > laneWidth * 0.5f) continue;
+                    return null;
+                }
+            }
             // svaki spori trkac ima svoj tempo (rekreativci nisu isti): +-30% oko slowRunnerSpeed
             float runSpeed = kind == ObstacleKind.SlowRunner
                 ? slowRunnerSpeed * Mathf.Lerp(1f - slowRunnerSpread, 1f + slowRunnerSpread, (float)rnd.NextDouble())
@@ -246,6 +258,67 @@ namespace Beograd42.Track
             pool.Release(o.gameObject);
         }
 
+        [Tooltip("Ako su sve tri trake zatvorene ovoliko metara ispred igraca, jedna prepreka se uklanja (mora da postoji prolaz)")]
+        public float mercyWindow = 30f;
+        /// <summary>Koliko puta je igra morala da otvori prolaz (dijagnostika balansa).</summary>
+        public static int TotalMercyRemovals;
+        private RunnerController mercyRunner;
+
+        /// <summary>
+        /// Garancija prolaza: spojevi duplih redova i sporih trkaca umeju da zatvore sve tri trake.
+        /// U tom slucaju se uklanja prepreka koja igracu najvise smeta (u njegovoj traci, ako tu postoji).
+        /// </summary>
+        private void Mercy(float d)
+        {
+            int[] near = { int.MaxValue, int.MaxValue, int.MaxValue };
+            var who = new Obstacle[3];
+            foreach (var o in active)
+            {
+                if (!o.isActiveAndEnabled) continue;
+                int lane = Mathf.Clamp(Mathf.RoundToInt(o.transform.position.x / laneWidth), -1, 1) + 1;
+                int dz = Mathf.RoundToInt(o.transform.position.z - d);
+                if (dz < 3 || dz > mercyWindow) continue;
+                if (dz < near[lane]) { near[lane] = dz; who[lane] = o; }
+            }
+            if (who[0] == null || who[1] == null || who[2] == null) return;   // ima prolaz
+
+            if (mercyRunner == null) mercyRunner = FindFirstObjectByType<RunnerController>();
+            int own = mercyRunner != null ? mercyRunner.Lane + 1 : 1;
+            // prvo otvori traku u kojoj igrac trci (ako je tu prepreka), inace najblizu
+            int k = who[own] != null ? own : (near[0] <= near[1] ? (near[0] <= near[2] ? 0 : 2) : (near[1] <= near[2] ? 1 : 2));
+            var victim = who[k];
+            if (victim == null) return;
+            TotalMercyRemovals++;
+            active.Remove(victim);
+            pool.Release(victim.gameObject);
+        }
+
+        /// <summary>
+        /// Skill check zona mora da bude dostupna: spori trkaci (koji se pomeraju) umeju da uđu u njenu traku
+        /// bas kad igrac treba tamo da pređe. Zato se iz trake zone uklanja sve sto se tu nadje pre izazova.
+        /// </summary>
+        private void ZoneGuard(float d)
+        {
+            zones ??= Gameplay.SkillCheckDirector.ZonesFor(track.Route);
+            foreach (var zn in zones)
+            {
+                if (zn.done) continue;
+                if (zn.start < d - 10f) continue;
+                if (zn.start > d + 60f) break;
+                for (int i = active.Count - 1; i >= 0; i--)
+                {
+                    var o = active[i];
+                    if (!o.isActiveAndEnabled) continue;
+                    float z = o.transform.position.z;
+                    if (z < zn.start - zoneClearDistance || z > zn.start + 32f) continue;
+                    if (Mathf.RoundToInt(o.transform.position.x / laneWidth) != zn.lane) continue;
+                    TotalMercyRemovals++;
+                    active.RemoveAt(i);
+                    pool.Release(o.gameObject);
+                }
+            }
+        }
+
         private void LateUpdate()
         {
             // prepreke koje su ostale iza trkaca vracaju se u pool
@@ -258,6 +331,8 @@ namespace Beograd42.Track
                     active.RemoveAt(i);
                 }
             }
+            ZoneGuard(d);
+            Mercy(d);
         }
     }
 }

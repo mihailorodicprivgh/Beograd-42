@@ -14,7 +14,7 @@ namespace Beograd42.Core
     {
         public string path;
         public float timeScale = 2.5f;
-        private readonly StringBuilder sb = new("t,dist,progress,speed,ramp,energy,hits,state\n");
+        private readonly StringBuilder sb = new("t,dist,progress,speed,ramp,energy,hits,mercy,state\n");
         private float next;
         private bool saved;
 
@@ -39,7 +39,7 @@ namespace Beograd42.Core
                 var runner = FindFirstObjectByType<RunnerController>();
                 var obs = FindFirstObjectByType<Track.ObstacleSpawner>();
                 var en = FindFirstObjectByType<Gameplay.EnergySystem>();
-                sb.Append($"{s.RaceTime:0},{s.Distance:0},{s.Progress:0.000},{s.CurrentSpeed:0.0},{s.SpeedRamp:0.00},{(en != null ? en.Normalized : 0f):0.00},{(obs != null ? obs.HitCount : 0)},{runner?.StateMachine?.Current?.GetType().Name}\n");
+                sb.Append($"{s.RaceTime:0},{s.Distance:0},{s.Progress:0.000},{s.CurrentSpeed:0.0},{s.SpeedRamp:0.00},{(en != null ? en.Normalized : 0f):0.00},{(obs != null ? obs.HitCount : 0)},{Track.ObstacleSpawner.TotalMercyRemovals},{runner?.StateMachine?.Current?.GetType().Name}\n");
             }
             if (s.IsFinished)
             {
