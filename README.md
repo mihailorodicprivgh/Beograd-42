@@ -50,6 +50,7 @@ Svi spoljni resursi su CC0 (javno dobro), osim podataka iz OpenStreetMap-a.
 - Muzika, Freesound (CC0):
   - trka: „Cyber Race" – jammerboy70 (https://freesound.org/s/398640/)
   - meni: „Lofi Beat C Major 70bpm" – Seth_Makes_Sounds (https://freesound.org/s/659440/)
+  - adrenalinski finiš: „Chiptuned ROck Music" – Bertsz (https://freesound.org/s/545455/)
 - Zvučni efekti, Freesound (CC0): „Jump - Platformer" – colorsCrimsonTears (580309); „BodyHit1" – Shakedown_M (685204);
   „Gulp, single swallow" – UnderASpell (693249); „Short Crowd Cheer" – qubodup (182571); „Click - Basic" – GameAudio (220197);
   „Correct Answer Ding" i „8-Bit Error Buzz" – Qvantor (878603, 878325); „Game Success Fanfare Short" – el_boss (677858);

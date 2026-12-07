@@ -19,9 +19,10 @@ namespace Beograd42.Core
     {
         public static AudioManager Instance { get; private set; }
 
-        private const float MenuMusicVolume = 0.35f, RaceMusicVolume = 0.28f, SfxVolume = 0.8f;
+        private const float MenuMusicVolume = 0.35f, RaceMusicVolume = 0.28f, AdrenalineMusicVolume = 0.55f, SfxVolume = 0.8f;
         private AudioSource music, sfx;
-        private AudioClip menuMusic, raceMusic;
+        private AudioClip menuMusic, raceMusic, adrenalineMusic;
+        private Gameplay.EnergySystem raceEnergy;
         private readonly AudioClip[] clips = new AudioClip[System.Enum.GetValues(typeof(Sfx)).Length];
         private bool muted;
         private string currentTrack;
@@ -44,6 +45,7 @@ namespace Beograd42.Core
             sfx.playOnAwake = false;
             menuMusic = Resources.Load<AudioClip>("Audio/Music/menu_music");
             raceMusic = Resources.Load<AudioClip>("Audio/Music/race_music");
+            adrenalineMusic = Resources.Load<AudioClip>("Audio/Music/adrenaline_music");
             foreach (Sfx s in System.Enum.GetValues(typeof(Sfx)))
                 clips[(int)s] = Resources.Load<AudioClip>("Audio/Sfx/" + s.ToString().ToLowerInvariant());
             SceneManager.sceneLoaded += OnSceneLoaded;
@@ -87,8 +89,28 @@ namespace Beograd42.Core
             var kb = Keyboard.current;
             if (kb != null && kb.mKey.wasPressedThisFrame) SetMuted(!muted);
             // usporenje (skill check) spusta i ton muzike: prirodnije od naglog prekida
-            if (music.isPlaying && currentTrack == "race")
+            if (music.isPlaying && currentTrack != "menu")
                 music.pitch = Mathf.Lerp(music.pitch, Mathf.Clamp(Time.timeScale, 0.55f, 1f), 6f * Time.unscaledDeltaTime);
+            // adrenalinski finis: brza, zescja pesma do cilja (kratko utisavanje stare, pa nova)
+            if (currentTrack == "race" && raceEnergy != null && raceEnergy.Adrenaline && adrenalineMusic != null)
+                StartCoroutine(SwitchToAdrenaline());
+        }
+
+        private IEnumerator SwitchToAdrenaline()
+        {
+            currentTrack = "adrenaline";
+            float v0 = music.volume;
+            for (float t = 0f; t < 0.15f; t += Time.unscaledDeltaTime)   // kratko utisavanje stare pesme
+            {
+                music.volume = Mathf.Lerp(v0, 0f, t / 0.15f);
+                yield return null;
+            }
+            // nova pesma krece odmah punom jacinom (klip je isecen na najzesci deo, bez tihog uvoda)
+            music.clip = adrenalineMusic;
+            music.time = 0f;
+            music.volume = AdrenalineMusicVolume;
+            music.Play();
+            Play(Sfx.Cheer, 0.8f);
         }
 
         private void SetMuted(bool m)
@@ -100,6 +122,8 @@ namespace Beograd42.Core
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
             bool race = scene.name == Scenes.Race;
+            raceEnergy = null;
+            if (race) currentTrack = null;   // ponovna trka (posle adrenalina) krece od obicne trkacke pesme
             SetTrack(race ? "race" : "menu");
             if (race) StartCoroutine(HookRace());
         }
@@ -121,6 +145,7 @@ namespace Beograd42.Core
             yield return null;
             var session = RaceSession.Current;
             var dir = FindFirstObjectByType<SkillCheckDirector>();
+            raceEnergy = FindFirstObjectByType<EnergySystem>();
             if (session == null) yield break;
             session.OnRaceStarted += () => Play(Sfx.Beep);
             session.OnRaceFinished += () => { Play(Sfx.Finish); Play(Sfx.Cheer, 0.9f); };
